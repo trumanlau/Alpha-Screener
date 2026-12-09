@@ -16,6 +16,7 @@ import json
 import os
 import smtplib
 import time
+import urllib.request
 from datetime import datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -326,7 +327,19 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
     smtp_email = os.environ.get("SMTP_EMAIL", "").strip()
     smtp_pass = os.environ.get("SMTP_APP_PASSWORD", "").strip()
     to_email = os.environ.get("ALERT_TO_EMAIL", smtp_email).strip()
-
+  
+    resend_key = os.environ.get("RESEND_API_KEY", "").strip()
+    if resend_key and to_email:
+        try:
+            top = signals_to_alert[0]
+            subj = f"[ALPHA BUY ALERT] {top['ticker']} ({top['conviction']}/10) - {top['strategy']}"
+            body = {"from": "Alpha Screener <onboarding@resend.dev>", "to": [to_email], "subject": subj, "html": f"<p>Found {len(signals_to_alert)} setups &ge; 8.0/10. Top: <b>{top['ticker']}</b> ({top['conviction']}/10) @ {top['price']} | SL: {top['stopLoss']} | T1: {top['target1']}</p><p><a href='https://trumanlau.github.io/Alpha-Screener/'>Open Live Dashboard</a></p>"}
+            req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(req, timeout=20)
+            print(f"[EMAIL] Sent via Resend -> {to_email}")
+            return True
+        except Exception as exc:
+            print(f"[RESEND ERROR] {exc}")
     if not smtp_email or not smtp_pass or not to_email:
         print("[EMAIL] Skipped: SMTP_EMAIL / SMTP_APP_PASSWORD not set in environment.")
         return False
