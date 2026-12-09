@@ -388,12 +388,19 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
     msg["To"] = to_email
     msg.attach(MIMEText(html, "html", "utf-8"))
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as server:
-        server.login(smtp_email, smtp_pass)
-        server.sendmail(smtp_email, [to_email], msg.as_string())
-
-    print(f"[EMAIL] Sent alert for {[s['ticker'] for s in signals_to_alert]} -> {to_email}")
-    return True
+    smtp_pass_clean = "".join(smtp_pass.split())
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(smtp_email, smtp_pass_clean)
+            server.sendmail(smtp_email, [to_email], msg.as_string())
+        print(f"[EMAIL] Sent alert for {[s['ticker'] for s in signals_to_alert]} -> {to_email}")
+        return True
+    except Exception as exc:
+        print(f"[EMAIL ERROR] Could not send email ({exc}). Dashboard will still update.")
+        return False
 
 
 def run_scan(force_region: Optional[str] = None) -> None:
