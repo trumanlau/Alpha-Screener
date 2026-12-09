@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK & US Alpha Screener — 2-Month Competition Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #0a0f1a;
+      --bg-panel: #111827;
+      --bg-card: #161f31;
+      --border-subtle: #1f2d45;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-indigo: #6366f1;
+    }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .panel {
+      background: linear-gradient(180deg, #121b2d 0%, #0f1726 100%);
+      border: 1px solid var(--border-subtle);
+    }
+    .subcard {
+      background-color: #0c1322;
+      border: 1px solid #1e293b;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #24324a;
+      border-radius: 9999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: #334766;
+    }
+    .row-selected {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
+      border-left: 3px solid #10b981;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-200 antialiased">
+
+  <!-- Top Guardrail Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight text-white">HK &amp; US Alpha Screener</h1>
+            <span id="feedBadge" class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Simulated Feed</span>
+          </div>
+          <p id="appSubtitle" class="text-[11px] text-slate-400">2-Month Absolute Return Competition &bull; Intraday Auto-Alert Prototype</p>
+        </div>
+      </div>
+
+      <!-- Competition Guardrail Badges -->
+      <div id="guardrailBar" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Populated dynamically by renderGuardrails() -->
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Language Toggle EN / 繁中 -->
+        <div class="inline-flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 text-[11px] font-semibold">
+          <button id="btnLangEn" type="button" class="px-2 py-1 rounded-md bg-slate-700 text-white cursor-pointer transition">EN</button>
+          <button id="btnLangZh" type="button" class="px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition">繁中</button>
+        </div>
+
+        <button id="btnAutoScan" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25">
+          <span id="scanDot" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+          <span id="scanLabel">Auto-Alerts: ON</span>
+        </button>
+
+        <button id="btnSimAlert" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/25 transition cursor-pointer" title="Trigger a simulated intraday buy alert">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span id="lblTestAlert" class="hidden sm:inline">Test Alert</span>
+        </button>
+
+        <button id="btnAlertsDrawer" type="button" class="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-200 border border-slate-700 hover:bg-slate-700/80 transition cursor-pointer">
+          <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="lblAlertsBtn" class="hidden md:inline">Alerts</span>
+          <span id="alertBadgeCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950">0</span>
+        </button>
+
+        <button id="btnPortfolioModal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-200 border border-slate-700 hover:bg-slate-700/80 transition cursor-pointer">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span id="lblPortfolioBtn" class="hidden md:inline">Portfolio / Rules</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Session & FX Strip -->
+    <div class="border-t border-slate-800/70 bg-[#080d18]">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <strong id="lblHkSession" class="text-slate-200">HKEX Regular:</strong> 09:30–12:00, 13:00–16:00 HKT
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            <strong id="lblUsSession" class="text-slate-200">US Regular:</strong> <span id="lblUsSessionHours">22:30–05:00 HKT (No Pre/After-Hours)</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>USD/HKD: <strong class="text-slate-200">7.78</strong></span>
+          <span><span id="lblAlertThresh">Alert Threshold:</span> <strong id="headerThresholdLabel" class="text-emerald-400">&ge; 8.0 / 10</strong></span>
+          <span><span id="lblInterval">Interval:</span> <strong id="headerIntervalLabel" class="text-slate-200">15m</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN: Buy Signals & Pattern Scanner -->
+    <section class="xl:col-span-6 panel rounded-xl flex flex-col overflow-hidden">
+      <!-- Scanner Header & Controls -->
+      <div class="p-3.5 border-b border-slate-800/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="scan-line" class="w-4 h-4 text-emerald-400"></i>
+              <span id="lblScannerTitle">Buy Signals &amp; Pattern Scanner</span>
+            </h2>
+            <p id="lblScannerSub" class="text-[11px] text-slate-400 mt-0.5">Click any setup to inspect pattern structure, conviction breakdown &amp; stop-loss plan</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="filterRegion" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="ALL">All Markets (HK &amp; US)</option>
+              <option value="HK">HKEX Only</option>
+              <option value="US">US Only</option>
+            </select>
+            <select id="sortBy" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="conviction">Sort: Conviction</option>
+              <option value="rvol">Sort: Rel Vol</option>
+              <option value="rr">Sort: R:R Ratio</option>
+              <option value="time">Sort: Latest Signal</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Strategy Filter Pills & Search -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="strategyPills" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-strategy="ALL" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">All</button>
+            <button type="button" data-strategy="VCP Breakout" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">VCP Breakout</button>
+            <button type="button" data-strategy="15m ORB" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">15m ORB</button>
+            <button type="button" data-strategy="Trend Pullback" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">Trend Pullback</button>
+            <button type="button" data-strategy="CBBC Amplifier" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">CBBC Amplifier</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input id="searchInput" type="text" placeholder="Filter ticker..." class="w-32 sm:w-40 bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-2.5 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <span id="lblMinConv">Min:</span>
+              <select id="filterMinConv" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-md px-1.5 py-1 focus:outline-none focus:border-emerald-500">
+                <option value="0">Any</option>
+                <option value="7">7+/10</option>
+                <option value="8">8+/10</option>
+                <option value="9">9+/10</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signals Table -->
+      <div class="overflow-x-auto flex-1 scrollbar-thin">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800/90 text-[10px] uppercase tracking-wider text-slate-400 bg-[#0d1424]">
+              <th id="thTicker" class="py-2.5 pl-3 pr-1.5 font-semibold">Ticker</th>
+              <th id="thStrategy" class="py-2.5 px-1.5 font-semibold">Strategy</th>
+              <th id="thPrice" class="py-2.5 px-1.5 font-semibold text-right">Price</th>
+              <th id="thRvol" class="py-2.5 px-1.5 font-semibold text-right">RVol</th>
+              <th id="thConv" class="py-2.5 px-1.5 font-semibold text-center">Conviction</th>
+              <th id="thRR" class="py-2.5 px-1.5 font-semibold text-right">R:R</th>
+              <th id="thMaxBuy" class="py-2.5 pl-1.5 pr-3 font-semibold text-right whitespace-nowrap">Max Buy</th>
+            </tr>
+          </thead>
+          <tbody id="signalsTableBody" class="divide-y divide-slate-800/60 text-xs">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Footer -->
+      <div class="px-3.5 py-2.5 border-t border-slate-800/80 bg-[#0d1424] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span id="tableSummary">Showing 0 signals</span>
+        <span class="inline-flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="lblFooterCap">All max sizes auto-capped at <strong class="text-slate-200">20% of NAV</strong></span>
+        </span>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Chart + Signal Intelligence & Risk Plan -->
+    <section class="xl:col-span-6 flex flex-col gap-4">
+
+      <!-- TOP RIGHT: Interactive Candlestick & Pattern Chart -->
+      <div class="panel rounded-xl p-3.5 flex flex-col">
+        <!-- Chart Header -->
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="chartRegionBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">HKEX</span>
+              <h2 id="chartTitle" class="text-base font-bold text-white">0700.HK &bull; Tencent Holdings</h2>
+              <span id="chartStrategyBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">15m ORB</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mt-1 text-xs">
+              <span id="chartPrice" class="font-bold text-white text-sm">HK$422.40</span>
+              <span id="chartChange" class="font-semibold text-emerald-400">+2.15%</span>
+              <span class="text-slate-400"><span id="lblChartRvol">Rel Vol:</span> <strong id="chartRvol" class="text-emerald-300">2.6x</strong></span>
+              <span class="text-slate-400"><span id="lblChartPattern">Pattern:</span> <strong id="chartPatternName" class="text-amber-300">Breakout Triangle</strong></span>
+            </div>
+          </div>
+
+          <!-- Timeframe & Overlay Toggles -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 text-[11px]">
+              <button type="button" data-tf="5m" class="tf-btn px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">5m</button>
+              <button type="button" data-tf="15m" class="tf-btn px-2 py-1 rounded-md bg-slate-700 text-white font-semibold cursor-pointer">15m</button>
+              <button type="button" data-tf="1H" class="tf-btn px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">1H</button>
+              <button type="button" data-tf="1D" class="tf-btn px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">1D</button>
+            </div>
+            <button id="togglePattern" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium border bg-amber-500/15 text-amber-300 border-amber-500/40 cursor-pointer">Pattern</button>
+            <button id="toggleLevels" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/40 cursor-pointer">SL / Targets</button>
+          </div>
+        </div>
+
+        <!-- Canvas Chart Container -->
+        <div id="chartWrapper" class="relative w-full h-[300px] sm:h-[330px] rounded-lg bg-[#090e19] border border-slate-800/80 overflow-hidden">
+          <canvas id="priceCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          <!-- Hover Tooltip -->
+          <div id="chartTooltip" class="pointer-events-none hidden absolute top-2 left-2 z-10 px-2.5 py-1.5 rounded-lg bg-slate-900/95 border border-slate-700 text-[11px] font-mono text-slate-200 shadow-xl"></div>
+        </div>
+
+        <!-- Legend Strip -->
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>EMA 20</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-indigo-400 inline-block"></span>SMA 50</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span id="legPattern">Pattern Structure</span></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span><span id="legStop">Stop-Loss</span></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span><span id="legTargets">Targets (T1 / T2)</span></span>
+          </div>
+          <span id="rsiReadout" class="font-mono text-cyan-300">RSI(14): 64.2</span>
+        </div>
+      </div>
+
+      <!-- BOTTOM RIGHT: Signal Intelligence, Conviction & Stop-Loss / Exit Plan -->
+      <div class="panel rounded-xl p-4 flex-1 flex flex-col gap-3.5">
+        <!-- Header Row: Title + Conviction Badge -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i>
+              <h3 id="lblSignalIntelTitle" class="text-sm font-bold text-white">Signal Intelligence &amp; Exit Plan</h3>
+            </div>
+            <p id="signalThesis" class="text-xs text-slate-400 mt-1 leading-relaxed"></p>
+          </div>
+
+          <!-- Conviction Dial / Score -->
+          <div id="convictionBox" class="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 shrink-0">
+            <div class="text-right">
+              <div id="lblConvictionTitle" class="text-[10px] uppercase tracking-wider font-semibold text-emerald-300">Conviction</div>
+              <div id="convictionVerdict" class="text-[11px] font-medium text-slate-300">High Confidence</div>
+            </div>
+            <div class="flex items-baseline gap-0.5">
+              <span id="convictionScore" class="text-2xl font-extrabold text-emerald-400 leading-none">9.2</span>
+              <span class="text-xs font-semibold text-slate-400">/10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Factor Conviction Breakdown -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="factorGrid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Entry, Stop-Loss & Exit Strategy Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- Entry Zone -->
+          <div class="subcard rounded-lg p-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span id="lblEntryZone" class="font-semibold uppercase tracking-wider">Entry Zone</span>
+              <i data-lucide="log-in" class="w-3.5 h-3.5 text-cyan-400"></i>
+            </div>
+            <div id="planEntry" class="text-sm font-bold text-white font-mono">HK$420.00 – 423.50</div>
+            <div id="planEntryNote" class="text-[11px] text-slate-400 mt-1">Breakout pivot retest</div>
+          </div>
+
+          <!-- Stop-Loss / Invalidation -->
+          <div class="subcard rounded-lg p-3 border-rose-500/30 bg-rose-950/15">
+            <div class="flex items-center justify-between text-[11px] text-rose-300 mb-1">
+              <span id="lblStopLoss" class="font-semibold uppercase tracking-wider">Stop-Loss (Exit)</span>
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-400"></i>
+            </div>
+            <div class="flex items-baseline justify-between gap-1">
+              <span id="planStop" class="text-sm font-bold text-rose-300 font-mono">HK$408.20</span>
+              <span id="planStopPct" class="text-xs font-semibold text-rose-400">-3.36%</span>
+            </div>
+            <div id="planStopRule" class="text-[11px] text-slate-400 mt-1">Below triangle support / 1.5x ATR</div>
+          </div>
+
+          <!-- Take-Profit / Trailing Exit -->
+          <div class="subcard rounded-lg p-3 border-emerald-500/30 bg-emerald-950/15">
+            <div class="flex items-center justify-between text-[11px] text-emerald-300 mb-1">
+              <span id="lblExitTargets" class="font-semibold uppercase tracking-wider">Exit / Targets</span>
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-400"></i>
+            </div>
+            <div class="flex items-baseline justify-between gap-1">
+              <span id="planTarget1" class="text-sm font-bold text-emerald-300 font-mono">T1: 446.80</span>
+              <span id="planRR" class="text-xs font-bold text-emerald-400">2.6R</span>
+            </div>
+            <div id="planExitRule" class="text-[11px] text-slate-400 mt-1">Trim 50% at T1, trail rest w/ 10-EMA</div>
+          </div>
+        </div>
+
+        <!-- Competition Compliance & Manual Sizing Helper (No Broker Execution) -->
+        <div id="complianceCard" class="rounded-lg p-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-500/10 border-emerald-500/30">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="complianceBadge" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                RULE CHECK: PASS
+              </span>
+              <span id="complianceReason" class="text-[11px] text-slate-300">Within 20% NAV cap &amp; regular session</span>
+            </div>
+            <div id="sizingDetail" class="text-xs text-slate-300 font-mono">
+              Max Position: HK$208,500 (~493 shares) &bull; Max Risk at SL: -HK$7,005 (-0.67% NAV)
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnCopyPlan" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 transition cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span id="lblCopyPlan">Copy Plan</span>
+            </button>
+            <button id="btnLogTrade" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer" title="Record this position in your simulated portfolio tracker">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span id="lblTrackPos">Track Position</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification Container (Intraday Auto-Alerts) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Alerts History & Webhook Config Drawer -->
+  <div id="alertsDrawerOverlay" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0e1525] border-l border-slate-800 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
+            <span id="lblDrawerTitle">Intraday Auto-Alert Feed &amp; Rules</span>
+          </h3>
+          <p id="lblDrawerSub" class="text-[11px] text-slate-400 mt-0.5">Configure conviction triggers &amp; preview Telegram/Discord payloads</p>
+        </div>
+        <button id="btnCloseAlerts" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Alert Settings -->
+      <div class="p-4 border-b border-slate-800 bg-[#0b1120] space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lblDrawerMinConv" class="block text-[11px] text-slate-400 mb-1">Min Conviction to Alert</label>
+            <select id="alertThresholdSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="7.5">7.5 / 10 (More Signals)</option>
+              <option value="8.0" selected>8.0 / 10 (Recommended)</option>
+              <option value="8.5">8.5 / 10 (High Conviction)</option>
+              <option value="9.0">9.0 / 10 (A+ Only)</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblDrawerCadence" class="block text-[11px] text-slate-400 mb-1">Intraday Scan Cadence</label>
+            <select id="scanIntervalSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="5m">Every 5 min (Aggressive)</option>
+              <option value="15m" selected>Every 15 min (ORB Optimal)</option>
+              <option value="30m">Every 30 min (Swing)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span id="lblDrawerChannel" class="text-slate-400">Target Channel (for Python backend):</span>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">Telegram</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-medium">Discord</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Log -->
+      <div id="alertFeedList" class="flex-1 overflow-y-auto p-4 space-y-2.5 scrollbar-thin">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="p-3 border-t border-slate-800 flex items-center justify-between">
+        <button id="btnClearAlerts" type="button" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">Clear History</button>
+        <button id="btnDrawerTestAlert" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Fire Test Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portfolio & Competition Rules Modal -->
+  <div id="portfolioModalOverlay" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-xl bg-[#0e1525] border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-4 h-4 text-cyan-400"></i>
+            <span id="lblModalTitle">Competition Portfolio &amp; Rule Guardrails</span>
+          </h3>
+          <p id="lblModalSub" class="text-[11px] text-slate-400 mt-0.5">Update your actual competition numbers to recalculate all 20% max buy sizes &amp; rule checks</p>
+        </div>
+        <button id="btnClosePortfolio" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="portfolioForm" class="p-4 space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lblInputNav" class="block text-slate-400 mb-1">Current NAV (HKD)</label>
+            <input id="inputNav" type="number" step="1000" min="100000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label id="lblInputCash" class="block text-slate-400 mb-1">Cash Ratio (%)</label>
+            <input id="inputCashPct" type="number" step="1" min="0" max="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label id="lblInputStocks" class="block text-slate-400 mb-1">Individual Stocks Held (&ge; 3)</label>
+            <input id="inputStockCount" type="number" step="1" min="0" max="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label id="lblInputWeek" class="block text-slate-400 mb-1">Competition Week (1–8)</label>
+            <input id="inputWeek" type="number" step="1" min="1" max="8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lblInputViol" class="block text-slate-400 mb-1">Violations Count (Max 2 allowed)</label>
+            <select id="inputViolations" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+              <option value="0">0 / 3 (Clean)</option>
+              <option value="1">1 / 3 (Caution)</option>
+              <option value="2">2 / 3 (Final Strike!)</option>
+              <option value="3">3 / 3 (Disqualified)</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblInputSession" class="block text-slate-400 mb-1">Simulated Market Session</label>
+            <select id="inputSession" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+              <option value="HK_OPEN">HK Regular Open (09:30–16:00)</option>
+              <option value="US_OPEN">US Regular Open (22:30–05:00)</option>
+              <option value="CLOSED">Off-Hours / Pre-Market (Blocked)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 space-y-1">
+          <div class="font-semibold text-slate-200">Hardcoded Competition Rules (3.1 交易限制):</div>
+          <div>&bull; Starting Principal: HK$1,000,000 &bull; Absolute Return Only</div>
+          <div>&bull; Single Stock / ETF / CBBC / Warrant: &le; 20% of Total NAV at buy</div>
+          <div>&bull; Individual Stocks Held: &ge; 3 &bull; Cash &le; 50% after Week 2</div>
+          <div>&bull; Regular Session Only (No US Pre/After-Hours) &bull; 3 Violations = DQ</div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnResetPortfolio" type="button" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white cursor-pointer">Reset Defaults</button>
+          <button id="btnSavePortfolio" type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Save &amp; Recalculate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SIMULATED SIGNAL DATASET (HK & US Competition Setups)
+    // =========================================================================
+    const USD_HKD = 7.78;
+
+    // =========================================================================
+    // I18N DICTIONARY (English & Traditional Chinese / 繁體中文)
+    // =========================================================================
+    const I18N = {
+      en: {
+        appTitle: 'HK & US Alpha Screener',
+        feedBadge: 'Simulated Feed',
+        appSubtitle: '2-Month Absolute Return Competition • Intraday Auto-Alert Prototype',
+        autoOn: 'Auto-Alerts: ON',
+        autoOff: 'Auto-Alerts: PAUSED',
+        testAlert: 'Test Alert',
+        alertsBtn: 'Alerts',
+        portfolioBtn: 'Portfolio / Rules',
+        hkSession: 'HKEX Regular:',
+        usSession: 'US Regular:',
+        usSessionHours: '22:30–05:00 HKT (No Pre/After-Hours)',
+        alertThresh: 'Alert Threshold:',
+        interval: 'Interval:',
+        scannerTitle: 'Buy Signals & Pattern Scanner',
+        scannerSub: 'Click any setup to inspect pattern structure, conviction breakdown & stop-loss plan',
+        regionAll: 'All Markets (HK & US)',
+        regionHK: 'HKEX Only',
+        regionUS: 'US Only',
+        sortConv: 'Sort: Conviction',
+        sortRvol: 'Sort: Rel Vol',
+        sortRR: 'Sort: R:R Ratio',
+        sortTime: 'Sort: Latest Signal',
+        searchPh: 'Filter ticker...',
+        minConv: 'Min:',
+        minAny: 'Any',
+        thTicker: 'Ticker',
+        thStrategy: 'Strategy',
+        thPrice: 'Price',
+        thRvol: 'RVol',
+        thConv: 'Conviction',
+        thRR: 'R:R',
+        thMaxBuy: 'Max Buy',
+        footerCapHtml: 'All max sizes auto-capped at <strong class="text-slate-200">20% of NAV</strong>',
+        chartRvol: 'Rel Vol:',
+        chartPattern: 'Pattern:',
+        togglePattern: 'Pattern',
+        toggleLevels: 'SL / Targets',
+        legPattern: 'Pattern Structure',
+        legStop: 'Stop-Loss',
+        legTargets: 'Targets (T1 / T2)',
+        canvasStop: 'STOP-LOSS',
+        canvasTarget1: 'TARGET 1',
+        signalIntelTitle: 'Signal Intelligence & Exit Plan',
+        convictionTitle: 'Conviction',
+        convHigh: 'A+ High Conviction',
+        convStrong: 'Strong Setup',
+        convMod: 'Moderate / Watch',
+        entryZone: 'Entry Zone',
+        stopLoss: 'Stop-Loss (Exit)',
+        exitTargets: 'Exit / Targets',
+        copyPlan: 'Copy Plan',
+        trackPos: 'Track Position',
+        drawerTitle: 'Intraday Auto-Alert Feed & Rules',
+        drawerSub: 'Configure conviction triggers & preview Telegram/Discord payloads',
+        drawerMinConv: 'Min Conviction to Alert',
+        drawerCadence: 'Intraday Scan Cadence',
+        drawerChannel: 'Target Channel (for Python backend):',
+        clearHistory: 'Clear History',
+        fireTestAlert: 'Fire Test Alert',
+        modalTitle: 'Competition Portfolio & Rule Guardrails',
+        modalSub: 'Update your actual competition numbers to recalculate all 20% max buy sizes & rule checks',
+        inputNav: 'Current NAV (HKD)',
+        inputCash: 'Cash Ratio (%)',
+        inputStocks: 'Individual Stocks Held (≥ 3)',
+        inputWeek: 'Competition Week (1–8)',
+        inputViol: 'Violations Count (Max 2 allowed)',
+        inputSession: 'Simulated Market Session',
+        resetDefaults: 'Reset Defaults',
+        saveRecalc: 'Save & Recalculate',
+        noSignals: 'No signals match your current filters.',
+        noAlerts: 'No alerts yet. Click "Fire Test Alert" to simulate an intraday trigger.',
+        inspect: 'Inspect →',
+        routed: 'Routed:',
+        navLbl: 'NAV',
+        cashLbl: 'Cash',
+        stocksLbl: 'Stocks',
+        violLbl: 'Violations',
+        wkPrefix: 'Wk ',
+        showing: (a, b) => `Showing ${a} of ${b} active setups`,
+        sizing: (cost, shares, risk, navPct) => `Max Buy: ${cost} (~${shares} sh) • Risk at SL: -${risk} (-${navPct}% NAV)`,
+        ruleDQ: 'RULE CHECK: DISQUALIFIED',
+        ruleDQReason: '3/3 violations reached',
+        ruleClosed: 'RULE CHECK: BLOCKED',
+        ruleClosedReason: 'Outside regular HK/US trading hours (no pre/after-hours)',
+        ruleWait: 'SESSION WAIT',
+        ruleWaitHK: 'HKEX closed during US session — queue for 09:30 HKT open',
+        ruleWaitUS: 'US market closed during HK session — queue for 22:30 HKT open',
+        ruleLowCash: 'LOW CASH',
+        ruleLowCashReason: 'Free up cash first (keep >= 3 individual stocks)',
+        ruleStockFloor: 'STOCK FLOOR WARN',
+        ruleStockFloorReason: 'Hold >= 3 individual stocks before allocating to CBBC/ETF',
+        rulePassDeploy: 'RULE CHECK: PASS (DEPLOY CASH)',
+        rulePassDeployReason: (c) => `Cash ${c}% > 50% post-Week 2 limit — deploying improves compliance`,
+        rulePass: 'RULE CHECK: PASS',
+        rulePassReason: (cap, reg) => `Within 20% NAV cap (${cap}) & active ${reg} session`,
+        strategies: {
+          'ALL': 'All',
+          'VCP Breakout': 'VCP Breakout',
+          '15m ORB': '15m ORB',
+          'Trend Pullback': 'Trend Pullback',
+          'CBBC Amplifier': 'CBBC Amplifier'
+        },
+        factors: {
+          'Pattern Quality': 'Pattern Quality',
+          'Volume Surge': 'Volume Surge',
+          'Momentum / RSI': 'Momentum / RSI',
+          'Sector Regime': 'Sector Regime'
+        }
+      },
+      zh: {
+        appTitle: '港美股 Alpha 選股監控台',
+        feedBadge: '模擬行情數據',
+        appSubtitle: '兩個月絕對回報大賽 • 盤中自動預警原型',
+        autoOn: '自動預警: 開啟',
+        autoOff: '自動預警: 暫停',
+        testAlert: '模擬預警',
+        alertsBtn: '預警記錄',
+        portfolioBtn: '持倉與規則',
+        hkSession: '港股盤中:',
+        usSession: '美股盤中:',
+        usSessionHours: '22:30–05:00 HKT (不支援盤前盤後)',
+        alertThresh: '預警門檻:',
+        interval: '掃描頻率:',
+        scannerTitle: '買入信號與形態掃描器',
+        scannerSub: '點擊任意標的查看技術形態結構、信心評分拆解與止盈止損計劃',
+        regionAll: '全部市場 (港股及美股)',
+        regionHK: '僅港股 (HKEX)',
+        regionUS: '僅美股 (US)',
+        sortConv: '排序: 信心評分',
+        sortRvol: '排序: 相對成交量',
+        sortRR: '排序: 盈虧比',
+        sortTime: '排序: 最新信號',
+        searchPh: '搜尋代碼或名稱...',
+        minConv: '最低:',
+        minAny: '全部',
+        thTicker: '標的',
+        thStrategy: '策略',
+        thPrice: '現價',
+        thRvol: '量比',
+        thConv: '信心評分',
+        thRR: '盈虧比',
+        thMaxBuy: '買入上限',
+        footerCapHtml: '單一買入上限自動鎖定於<strong class="text-slate-200">總資產 20%</strong>',
+        chartRvol: '量比:',
+        chartPattern: '形態:',
+        togglePattern: '技術形態',
+        toggleLevels: '止損 / 目標',
+        legPattern: '形態結構',
+        legStop: '止損位',
+        legTargets: '目標位 (T1 / T2)',
+        canvasStop: '止損位',
+        canvasTarget1: '目標一',
+        signalIntelTitle: '信號深度分析與止盈止損計劃',
+        convictionTitle: '信心評分',
+        convHigh: 'A+ 極高信心',
+        convStrong: '強勢形態',
+        convMod: '中等 / 觀察',
+        entryZone: '參考買入區間',
+        stopLoss: '止損位 (失效離場)',
+        exitTargets: '止盈與離場策略',
+        copyPlan: '複製計劃',
+        trackPos: '記錄模擬持倉',
+        drawerTitle: '盤中自動預警記錄與規則',
+        drawerSub: '設定信心評分觸發門檻，預覽 Telegram / Discord 推送內容',
+        drawerMinConv: '最低預警信心評分',
+        drawerCadence: '盤中掃描頻率',
+        drawerChannel: '推送渠道 (Python 後端):',
+        clearHistory: '清除記錄',
+        fireTestAlert: '發送模擬預警',
+        modalTitle: '大賽持倉狀態與合規風控',
+        modalSub: '輸入你的真實比賽數據，即時重算所有 20% 買入上限與規則檢查',
+        inputNav: '目前總資產 (HKD)',
+        inputCash: '現金比例 (%)',
+        inputStocks: '持倉個股數量 (≥ 3 隻)',
+        inputWeek: '賽程週數 (第 1–8 週)',
+        inputViol: '累計違規次數 (滿 3 次取消資格)',
+        inputSession: '模擬交易時段',
+        resetDefaults: '恢復預設',
+        saveRecalc: '儲存並重算',
+        noSignals: '沒有符合目前篩選條件的買入信號。',
+        noAlerts: '暫無預警記錄。點擊「發送模擬預警」測試盤中即時推送。',
+        inspect: '查看詳情 →',
+        routed: '已推送:',
+        navLbl: '總資產',
+        cashLbl: '現金',
+        stocksLbl: '持股',
+        violLbl: '違規',
+        wkPrefix: '第',
+        showing: (a, b) => `顯示 ${a} / ${b} 個活躍買入信號`,
+        sizing: (cost, shares, risk, navPct) => `買入上限: ${cost} (約 ${shares} 股) • 止損最大風險: -${risk} (-${navPct}% 總資產)`,
+        ruleDQ: '合規檢查: 已取消資格',
+        ruleDQReason: '累計違規已達 3/3 次',
+        ruleClosed: '合規檢查: 禁止交易',
+        ruleClosedReason: '非港美股正常盤中時段 (不支援盤前盤後)',
+        ruleWait: '等待開市',
+        ruleWaitHK: '美股時段港股休市 — 請待 09:30 HKT 開盤執行',
+        ruleWaitUS: '港股時段美股休市 — 請待 22:30 HKT 開盤執行',
+        ruleLowCash: '現金不足',
+        ruleLowCashReason: '請先釋放現金 (同時保持不少於 3 隻個股)',
+        ruleStockFloor: '個股下限提醒',
+        ruleStockFloorReason: '建議先持有不少於 3 隻個股，再配置牛熊證或 ETF',
+        rulePassDeploy: '合規檢查: 通過 (建議加倉)',
+        rulePassDeployReason: (c) => `目前現金 ${c}% 高於開賽兩週後 50% 上限 — 建倉有助符合規則`,
+        rulePass: '合規檢查: 通過',
+        rulePassReason: (cap, reg) => `符合單一 20% 上限 (${cap}) 及 ${reg === 'HK' ? '港股' : '美股'}盤中時段`,
+        strategies: {
+          'ALL': '全部',
+          'VCP Breakout': 'VCP 突破',
+          '15m ORB': '15分開盤突破',
+          'Trend Pullback': '趨勢回踩',
+          'CBBC Amplifier': '牛熊證放大'
+        },
+        factors: {
+          'Pattern Quality': '形態質量',
+          'Volume Surge': '量能爆發',
+          'Momentum / RSI': '動能 / RSI',
+          'Sector Regime': '板塊強弱'
+        }
+      }
+    };
+
+    const SIGNAL_ZH = {
+      'NVDA': {
+        name: '英偉達 NVIDIA',
+        patternName: '三段式波動率收縮 (VCP)',
+        entryNote: '放量 3.8 倍突破 145.60 樞紐位',
+        stopRule: '跌破最後一個 VCP 高低點及 10 日均線 (-5.18%)',
+        exitRule: 'T1 (2.0R) 先止盈 40%，餘下 60% 以 10-EMA 移動止盈',
+        thesis: '連續三週波動收斂 (11% → 6% → 2.8%) 於美股開盤放量向上突破。高 Beta AI 龍頭，非常適合兩個月絕對回報衝刺。'
+      },
+      '0700.HK': {
+        name: '騰訊控股',
+        patternName: '15分鐘開盤突破 + 上升三角形',
+        entryNote: '突破 420.20 開盤區間高點，伴隨南向資金流入',
+        stopRule: '跌破開盤區間中軸及盤中 20-EMA 支撐',
+        exitRule: '446.80 (1.7R) 先減倉 50%，餘倉以 1.5 倍 ATR 追蹤止盈',
+        thesis: '清晰的 15 分鐘開盤區間突破，同步走出 5 日上升三角形，相對恒生科技指數表現強勢。'
+      },
+      'PLTR': {
+        name: 'Palantir 科技',
+        patternName: '10-EMA 強勢旗形回踩反彈',
+        entryNote: '縮量回調 4 日後重新站上 10-EMA',
+        stopRule: '硬止損設於回調低點及 20-EMA 下方',
+        exitRule: '86.50 (2.2R) 先獲利 50%，餘下以前一日低點追蹤',
+        thesis: '高 Beta 動能龍頭精準回踩上升中的 10-EMA 並放量反抽，中短線盈虧比具吸引力。'
+      },
+      '9988.HK': {
+        name: '阿里巴巴 (牛熊證放大)',
+        patternName: '底部突破 → 5倍槓桿牛證',
+        entryNote: '正股突破；挑選收回價 ≤ 84.0 的活躍牛證',
+        stopRule: '若正股 9988.HK 收低於 90.40 立即離場 (遠離收回價)',
+        exitRule: '牛證盈利達 +40% (T1) 先鎖定一半，止損上移至成本價',
+        thesis: '高信心正股突破搭配約 5 倍實際槓桿牛證 (距收回價有 11% 安全墊)，在 20% 上限內放大絕對回報。'
+      },
+      '3690.HK': {
+        name: '美團',
+        patternName: '跳空高開開盤突破',
+        entryNote: '站穩 167.40 的 15 分鐘開盤高點上方',
+        stopRule: '跌破 VWAP 均價線及早盤低點',
+        exitRule: '181.50 (2.0R) 先止盈 50%，餘下以 20-EMA 追蹤',
+        thesis: '跳空站上 50 日均線，港股開盤首 30 分鐘穩守 VWAP，資金承接力強。'
+      },
+      'TSLA': {
+        name: '特斯拉 Tesla',
+        patternName: '杯柄形態緊密樞紐突破',
+        entryNote: '放量突破 378.50 柄部阻力，看漲期權資金活躍',
+        stopRule: '跌破柄部低點及 1.5 倍 ATR (-5.39%)',
+        exitRule: '425.00 (2.1R) 減倉 40%，餘下跟隨 10-EMA 捕捉主升浪',
+        thesis: '經歷兩週緊密柄部整理後向上擴張，美股最具爆發力的高流動性標的之一。'
+      },
+      '1810.HK': {
+        name: '小米集團',
+        patternName: '20-EMA 較高底反彈',
+        entryNote: '回踩上升 20-EMA 反彈；留意量比能否放大至 >2.0x',
+        stopRule: '收市跌破 20-EMA 及近期波段低點 (-5.18%)',
+        exitRule: '35.20 (2.0R) 止盈 50%，餘倉以 20-EMA 追蹤',
+        thesis: '受電動車催化支撐維持穩健升勢，惟盤中量能溫和，適合作為核心打底倉位而非滿格重倉。'
+      },
+      'AMD': {
+        name: '超微半導體 AMD',
+        patternName: '15分鐘開盤區間突破',
+        entryNote: '盤中新觸發開盤區間放量突破',
+        stopRule: '跌破盤中樞紐位及 1.5 倍 ATR',
+        exitRule: 'T1 先止盈 50%，餘下以 10-EMA 追蹤',
+        thesis: '半導體板塊聯動突破，以 3.1 倍相對成交量站上 15 分鐘開盤高點。'
+      },
+      '1211.HK': {
+        name: '比亞迪股份',
+        patternName: '多週平台突破',
+        entryNote: '放量突破 285 港元三週整理平台',
+        stopRule: '跌破盤中樞紐位及 1.5 倍 ATR',
+        exitRule: 'T1 先止盈 50%，餘下以 10-EMA 追蹤',
+        thesis: '機構資金推動突破三週緊密平台，動能與成交量同步放大。'
+      },
+      'META': {
+        name: 'Meta Platforms',
+        patternName: '10-EMA 盤中收復',
+        entryNote: '美股早盤放量回踩 10-EMA 後反抽',
+        stopRule: '跌破盤中樞紐位及 1.5 倍 ATR',
+        exitRule: 'T1 先止盈 50%，餘下以 10-EMA 追蹤',
+        thesis: '清晰的較高底結構配合早盤買盤回流，適合穩健趨勢加倉。'
+      }
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function sigField(sig, field) {
+      if (state.lang === 'zh' && SIGNAL_ZH[sig.ticker] && SIGNAL_ZH[sig.ticker][field]) {
+        return SIGNAL_ZH[sig.ticker][field];
+      }
+      return sig[field];
+    }
+
+    const SIGNALS = [
+      {
+        id: 'NVDA',
+        ticker: 'NVDA',
+        name: 'NVIDIA Corp',
+        region: 'US',
+        currency: 'USD',
+        instrumentType: 'STOCK',
+        strategy: 'VCP Breakout',
+        patternName: '3-Stage Volatility Contraction',
+        signalTime: '22:47 HKT',
+        price: 146.80,
+        changePct: 3.42,
+        rvol: 3.8,
+        conviction: 9.4,
+        factors: [
+          { label: 'Pattern Quality', score: 9.6 },
+          { label: 'Volume Surge', score: 9.8 },
+          { label: 'Momentum / RSI', score: 9.0 },
+          { label: 'Sector Regime', score: 9.2 }
+        ],
+        entryLow: 145.50,
+        entryHigh: 147.40,
+        entryNote: 'Breakout above 145.60 pivot on 3.8x RVOL',
+        stopLoss: 139.20,
+        stopRule: 'Below final VCP higher-low & 10-EMA (-5.18%)',
+        target1: 162.00,
+        target2: 174.50,
+        exitRule: 'Take 40% at T1 (2.0R), trail 60% using 10-EMA close',
+        rsi: 68.4,
+        thesis: 'Tight 3-week contraction (11% -> 6% -> 2.8% range) resolving upward at US open with institutional accumulation. High-beta AI leader ideal for 2-month absolute return sprint.',
+        patternType: 'triangle',
+        seed: 101
+      },
+      {
+        id: '0700.HK',
+        ticker: '0700.HK',
+        name: 'Tencent Holdings',
+        region: 'HK',
+        currency: 'HKD',
+        instrumentType: 'STOCK',
+        strategy: '15m ORB',
+        patternName: 'Opening Range Breakout + Triangle',
+        signalTime: '09:46 HKT',
+        price: 422.40,
+        changePct: 2.15,
+        rvol: 2.6,
+        conviction: 9.1,
+        factors: [
+          { label: 'Pattern Quality', score: 9.2 },
+          { label: 'Volume Surge', score: 8.9 },
+          { label: 'Momentum / RSI', score: 9.1 },
+          { label: 'Sector Regime', score: 9.2 }
+        ],
+        entryLow: 420.00,
+        entryHigh: 423.60,
+        entryNote: '15m high cleared at 420.20 with Southbound inflow',
+        stopLoss: 408.20,
+        stopRule: 'Below ORB midpoint & 20-EMA intraday support',
+        target1: 446.80,
+        target2: 462.00,
+        exitRule: 'Trim 50% at 446.80 (1.7R), trail remainder with 1.5x ATR',
+        rsi: 64.2,
+        thesis: 'Clean 15-minute opening range breakout out of a 5-day ascending triangle. Strong relative strength vs Hang Seng Tech Index.',
+        patternType: 'orb',
+        seed: 202
+      },
+      {
+        id: 'PLTR',
+        ticker: 'PLTR',
+        name: 'Palantir Technologies',
+        region: 'US',
+        currency: 'USD',
+        instrumentType: 'STOCK',
+        strategy: 'Trend Pullback',
+        patternName: '10-EMA Power Flag Reclaim',
+        signalTime: '22:55 HKT',
+        price: 76.40,
+        changePct: 2.88,
+        rvol: 2.2,
+        conviction: 8.7,
+        factors: [
+          { label: 'Pattern Quality', score: 8.8 },
+          { label: 'Volume Surge', score: 8.2 },
+          { label: 'Momentum / RSI', score: 8.9 },
+          { label: 'Sector Regime', score: 8.9 }
+        ],
+        entryLow: 75.20,
+        entryHigh: 76.90,
+        entryNote: 'Reclaim of 10-EMA after orderly 4-day dry-up',
+        stopLoss: 71.80,
+        stopRule: 'Hard stop below pullback low & 20-EMA',
+        target1: 86.50,
+        target2: 94.00,
+        exitRule: 'Trim 50% at 86.50 (2.2R), trail rest below prior day low',
+        rsi: 61.5,
+        thesis: 'High-beta momentum leader bouncing cleanly off rising 10-EMA on expanding volume. Strong asymmetry for multi-week swing.',
+        patternType: 'pullback',
+        seed: 303
+      },
+      {
+        id: '9988.HK',
+        ticker: '9988.HK',
+        name: 'Alibaba Group (CBBC Idea)',
+        region: 'HK',
+        currency: 'HKD',
+        instrumentType: 'CBBC',
+        strategy: 'CBBC Amplifier',
+        patternName: 'Base Breakout -> 5x Bull CBBC',
+        signalTime: '10:05 HKT',
+        price: 94.60,
+        changePct: 3.10,
+        rvol: 2.4,
+        conviction: 8.4,
+        factors: [
+          { label: 'Pattern Quality', score: 8.5 },
+          { label: 'Volume Surge', score: 8.6 },
+          { label: 'Momentum / RSI', score: 8.1 },
+          { label: 'Sector Regime', score: 8.4 }
+        ],
+        entryLow: 93.80,
+        entryHigh: 95.10,
+        entryNote: 'Underlying breakout; select Bull CBBC with call <= 84.0',
+        stopLoss: 90.40,
+        stopRule: 'Exit CBBC immediately if 9988.HK closes below 90.40 (well above call)',
+        target1: 103.50,
+        target2: 110.00,
+        exitRule: 'Scale out 50% at +40% CBBC gain (T1), tighten stop to breakeven',
+        rsi: 63.0,
+        thesis: 'High-conviction underlying breakout paired with ~5x effective gearing Bull CBBC (11% buffer to call price) to amplify 2-month absolute return within the 20% cap.',
+        patternType: 'triangle',
+        seed: 404
+      },
+      {
+        id: '3690.HK',
+        ticker: '3690.HK',
+        name: 'Meituan',
+        region: 'HK',
+        currency: 'HKD',
+        instrumentType: 'STOCK',
+        strategy: '15m ORB',
+        patternName: 'Gap & Go Opening Breakout',
+        signalTime: '09:48 HKT',
+        price: 168.50,
+        changePct: 2.45,
+        rvol: 1.9,
+        conviction: 8.1,
+        factors: [
+          { label: 'Pattern Quality', score: 8.3 },
+          { label: 'Volume Surge', score: 7.8 },
+          { label: 'Momentum / RSI', score: 8.2 },
+          { label: 'Sector Regime', score: 8.1 }
+        ],
+        entryLow: 167.20,
+        entryHigh: 169.00,
+        entryNote: 'Above 15m ORB high of 167.40',
+        stopLoss: 162.00,
+        stopRule: 'Below VWAP & session opening low',
+        target1: 181.50,
+        target2: 189.00,
+        exitRule: 'Trim 50% at 181.50 (2.0R), trail rest with 20-EMA',
+        rsi: 59.8,
+        thesis: 'Constructive gap above 50-day SMA holding VWAP cleanly during first 30 minutes of HK session.',
+        patternType: 'orb',
+        seed: 505
+      },
+      {
+        id: 'TSLA',
+        ticker: 'TSLA',
+        name: 'Tesla Inc',
+        region: 'US',
+        currency: 'USD',
+        instrumentType: 'STOCK',
+        strategy: 'VCP Breakout',
+        patternName: 'Cup & Handle Tight Pivot',
+        signalTime: '23:10 HKT',
+        price: 382.10,
+        changePct: 4.12,
+        rvol: 2.9,
+        conviction: 8.9,
+        factors: [
+          { label: 'Pattern Quality', score: 8.7 },
+          { label: 'Volume Surge', score: 9.3 },
+          { label: 'Momentum / RSI', score: 8.8 },
+          { label: 'Sector Regime', score: 8.8 }
+        ],
+        entryLow: 378.00,
+        entryHigh: 384.00,
+        entryNote: 'Handle breakout above 378.50 with heavy call flow',
+        stopLoss: 361.50,
+        stopRule: 'Below handle low & 1.5x ATR (-5.39%)',
+        target1: 425.00,
+        target2: 458.00,
+        exitRule: 'Trim 40% at 425.00 (2.1R), ride momentum with 10-EMA trail',
+        rsi: 66.7,
+        thesis: 'High-beta range expansion out of a 2-week handle. One of the fastest-moving liquid US names for an absolute-return contest.',
+        patternType: 'triangle',
+        seed: 606
+      },
+      {
+        id: '1810.HK',
+        ticker: '1810.HK',
+        name: 'Xiaomi Corp',
+        region: 'HK',
+        currency: 'HKD',
+        instrumentType: 'STOCK',
+        strategy: 'Trend Pullback',
+        patternName: '20-EMA Higher-Low Bounce',
+        signalTime: '10:22 HKT',
+        price: 31.85,
+        changePct: 1.76,
+        rvol: 1.6,
+        conviction: 7.4,
+        factors: [
+          { label: 'Pattern Quality', score: 7.6 },
+          { label: 'Volume Surge', score: 6.9 },
+          { label: 'Momentum / RSI', score: 7.5 },
+          { label: 'Sector Regime', score: 7.6 }
+        ],
+        entryLow: 31.40,
+        entryHigh: 32.10,
+        entryNote: 'Bounce off rising 20-EMA; watch for RVOL > 2.0x',
+        stopLoss: 30.20,
+        stopRule: 'Close below 20-EMA & recent swing low (-5.18%)',
+        target1: 35.20,
+        target2: 37.50,
+        exitRule: 'Exit 50% at 35.20 (2.0R), trail rest with 20-EMA',
+        rsi: 56.4,
+        thesis: 'Steady uptrend with EV catalyst support, though intraday volume is moderate—better as a secondary core stock than a max-size bet.',
+        patternType: 'pullback',
+        seed: 707
+      }
+    ];
+
+    // Extra pool for simulated live intraday alerts
+    const LIVE_ALERT_POOL = [
+      {
+        ticker: 'AMD',
+        name: 'Advanced Micro Devices',
+        region: 'US',
+        currency: 'USD',
+        instrumentType: 'STOCK',
+        strategy: '15m ORB',
+        patternName: '15m Opening Range Breakout',
+        price: 158.40,
+        changePct: 3.65,
+        rvol: 3.1,
+        conviction: 8.8,
+        stopLoss: 151.90,
+        target1: 172.00,
+        target2: 181.00,
+        thesis: 'Semiconductor sympathy breakout clearing 15m ORB high on 3.1x relative volume.'
+      },
+      {
+        ticker: '1211.HK',
+        name: 'BYD Company',
+        region: 'HK',
+        currency: 'HKD',
+        instrumentType: 'STOCK',
+        strategy: 'VCP Breakout',
+        patternName: 'Multi-Week Base Breakout',
+        price: 288.60,
+        changePct: 2.95,
+        rvol: 2.7,
+        conviction: 8.6,
+        stopLoss: 276.40,
+        target1: 315.00,
+        target2: 332.00,
+        thesis: 'Breaking out of 3-week tight shelf above 285 HKD with strong institutional volume.'
+      },
+      {
+        ticker: 'META',
+        name: 'Meta Platforms',
+        region: 'US',
+        currency: 'USD',
+        instrumentType: 'STOCK',
+        strategy: 'Trend Pullback',
+        patternName: '10-EMA Intraday Reclaim',
+        price: 628.50,
+        changePct: 1.92,
+        rvol: 2.3,
+        conviction: 8.3,
+        stopLoss: 608.00,
+        target1: 672.00,
+        target2: 695.00,
+        thesis: 'Clean higher-low bounce off 10-EMA with expanding US morning volume.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const DEFAULT_PORTFOLIO = {
+      nav: 1042500,
+      cashPct: 28,
+      stockCount: 4,
+      week: 3,
+      violations: 0,
+      session: 'HK_OPEN'
+    };
+
+    function loadLang() {
+      try {
+        const l = localStorage.getItem('alpha_comp_lang_v1');
+        if (l === 'zh' || l === 'en') return l;
+      } catch (e) {}
+      return 'en';
+    }
+    function saveLang(l) {
+      try { localStorage.setItem('alpha_comp_lang_v1', l); } catch (e) {}
+    }
+
+    let state = {
+      lang: loadLang(),
+      portfolio: loadPortfolio(),
+      signals: [...SIGNALS],
+      selectedId: '0700.HK',
+      timeframe: '15m',
+      showPattern: true,
+      showLevels: true,
+      filterRegion: 'ALL',
+      filterStrategy: 'ALL',
+      filterMinConv: 0,
+      searchQuery: '',
+      sortBy: 'conviction',
+      autoAlertsOn: true,
+      alertThreshold: 8.0,
+      scanInterval: '15m',
+      alerts: [
+        {
+          id: 'init-1',
+          time: '09:46 HKT',
+          ticker: '0700.HK',
+          strategy: '15m ORB',
+          conviction: 9.1,
+          price: 'HK$422.40',
+          stop: 'HK$408.20',
+          target: 'HK$446.80',
+          channel: 'Telegram + Dashboard',
+          unread: true
+        },
+        {
+          id: 'init-2',
+          time: '22:47 HKT',
+          ticker: 'NVDA',
+          strategy: 'VCP Breakout',
+          conviction: 9.4,
+          price: '$146.80',
+          stop: '$139.20',
+          target: '$162.00',
+          channel: 'Telegram + Dashboard',
+          unread: true
+        }
+      ],
+      simIndex: 0
+    };
+
+    let autoAlertTimer = null;
+    let currentBars = [];
+    let hoveredBarIdx = -1;
+
+    function loadPortfolio() {
+      try {
+        const raw = localStorage.getItem('alpha_comp_portfolio_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_PORTFOLIO, ...parsed };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_PORTFOLIO };
+    }
+
+    function savePortfolio() {
+      try {
+        localStorage.setItem('alpha_comp_portfolio_v1', JSON.stringify(state.portfolio));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. HELPERS & CALCULATIONS
+    // =========================================================================
+    function fmtCurrency(val, currency = 'HKD') {
+      const sym = currency === 'USD' ? '$' : 'HK$';
+      return sym + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtHKDInt(val) {
+      return 'HK$' + Math.round(val).toLocaleString('en-US');
+    }
+
+    function calcRR(sig) {
+      const risk = Math.max(0.01, sig.price - sig.stopLoss);
+      const reward = Math.max(0.01, sig.target1 - sig.price);
+      return (reward / risk);
+    }
+
+    function calcStopPct(sig) {
+      return ((sig.stopLoss - sig.price) / sig.price) * 100;
+    }
+
+    function getMaxBuyHKD() {
+      const cap20 = state.portfolio.nav * 0.20;
+      const availableCash = state.portfolio.nav * (state.portfolio.cashPct / 100);
+      return {
+        cap20,
+        availableCash,
+        executableMax: Math.min(cap20, availableCash)
+      };
+    }
+
+    function evaluateCompliance(sig) {
+      const p = state.portfolio;
+      const { cap20, availableCash } = getMaxBuyHKD();
+
+      if (p.violations >= 3) {
+        return { status: 'BLOCK', label: t('ruleDQ'), reason: t('ruleDQReason'), tone: 'rose' };
+      }
+      if (p.session === 'CLOSED') {
+        return { status: 'BLOCK', label: t('ruleClosed'), reason: t('ruleClosedReason'), tone: 'rose' };
+      }
+      if (sig.region === 'HK' && p.session === 'US_OPEN') {
+        return { status: 'WARN', label: t('ruleWait'), reason: t('ruleWaitHK'), tone: 'amber' };
+      }
+      if (sig.region === 'US' && p.session === 'HK_OPEN') {
+        return { status: 'WARN', label: t('ruleWait'), reason: t('ruleWaitUS'), tone: 'amber' };
+      }
+      if (availableCash < 10000) {
+        return { status: 'WARN', label: t('ruleLowCash'), reason: t('ruleLowCashReason'), tone: 'amber' };
+      }
+      if (p.stockCount < 3 && sig.instrumentType !== 'STOCK') {
+        return { status: 'WARN', label: t('ruleStockFloor'), reason: t('ruleStockFloorReason'), tone: 'amber' };
+      }
+      if (p.week > 2 && p.cashPct > 50) {
+        return { status: 'PASS', label: t('rulePassDeploy'), reason: t('rulePassDeployReason')(p.cashPct), tone: 'emerald' };
+      }
+      return {
+        status: 'PASS',
+        label: t('rulePass'),
+        reason: t('rulePassReason')(fmtHKDInt(cap20), sig.region),
+        tone: 'emerald'
+      };
+    }
+
+    function strategyBadgeClass(strategy) {
+      switch (strategy) {
+        case 'VCP Breakout': return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35';
+        case '15m ORB': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        case 'Trend Pullback': return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35';
+        case 'CBBC Amplifier': return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+        default: return 'bg-slate-700/40 text-slate-300 border-slate-600';
+      }
+    }
+
+    function convictionStyle(score) {
+      if (score >= 9.0) return { text: 'text-emerald-400', bg: 'bg-emerald-500/15 border-emerald-500/40', label: t('convHigh') };
+      if (score >= 8.0) return { text: 'text-cyan-400', bg: 'bg-cyan-500/15 border-cyan-500/40', label: t('convStrong') };
+      return { text: 'text-amber-400', bg: 'bg-amber-500/15 border-amber-500/40', label: t('convMod') };
+    }
+
+    // =========================================================================
+    // 4. SYNTHETIC OHLCV GENERATOR (Deterministic per ticker + timeframe)
+    // =========================================================================
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function generateBars(sig, tf) {
+      const tfOffset = { '5m': 11, '15m': 23, '1H': 37, '1D': 53 }[tf] || 23;
+      const rand = seededRandom(sig.seed * 17 + tfOffset);
+      const count = 56;
+      const bars = [];
+      const volScale = { '5m': 0.0045, '15m': 0.0075, '1H': 0.012, '1D': 0.021 }[tf] || 0.0075;
+
+      // Start ~8% lower and shape a realistic consolidation -> breakout ending at sig.price
+      let p = sig.price * (sig.patternType === 'pullback' ? 0.93 : 0.91);
+      for (let i = 0; i < count; i++) {
+        let drift = 0.0016;
+        let localVol = volScale;
+
+        if (sig.patternType === 'triangle') {
+          if (i >= 24 && i < 48) {
+            drift = 0.0004;
+            localVol = volScale * (1 - ((i - 24) / 34)); // tightening range
+          } else if (i >= 48) {
+            drift = 0.0048; // breakout impulse
+            localVol = volScale * 1.15;
+          }
+        } else if (sig.patternType === 'orb') {
+          if (i >= 32 && i < 46) {
+            drift = 0.0002;
+            localVol = volScale * 0.65;
+          } else if (i >= 46) {
+            drift = 0.0042;
+            localVol = volScale * 1.2;
+          }
+        } else {
+          // pullback
+          if (i >= 28 && i < 44) {
+            drift = -0.0022;
+            localVol = volScale * 0.7;
+          } else if (i >= 44) {
+            drift = 0.0045;
+          }
+        }
+
+        const open = p;
+        const move = (rand() - 0.46) * localVol * 2 + drift;
+        const close = Math.max(sig.price * 0.78, open * (1 + move));
+        const high = Math.max(open, close) * (1 + rand() * localVol * 0.8);
+        const low = Math.min(open, close) * (1 - rand() * localVol * 0.8);
+        const baseVol = (i >= 47) ? (1.8 + rand() * 1.9) : (0.6 + rand() * 0.9);
+
+        bars.push({ idx: i, open, high, low, close, vol: baseVol });
+        p = close;
+      }
+
+      // Scale all bars smoothly so last bar close equals sig.price
+      const scale = sig.price / bars[bars.length - 1].close;
+      for (const b of bars) {
+        b.open *= scale;
+        b.high *= scale;
+        b.low *= scale;
+        b.close *= scale;
+      }
+
+      // Compute EMA 20 and SMA 50
+      const k20 = 2 / (20 + 1);
+      let ema20 = bars[0].close;
+      for (let i = 0; i < bars.length; i++) {
+        ema20 = bars[i].close * k20 + ema20 * (1 - k20);
+        bars[i].ema20 = ema20;
+        const start = Math.max(0, i - 29);
+        let sum = 0;
+        for (let j = start; j <= i; j++) sum += bars[j].close;
+        bars[i].sma50 = sum / (i - start + 1);
+      }
+      return bars;
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderGuardrails() {
+      const p = state.portfolio;
+      const retPct = ((p.nav - 1000000) / 1000000) * 100;
+      const retSign = retPct >= 0 ? '+' : '';
+      const cashOk = p.week <= 2 || p.cashPct <= 50;
+      const stocksOk = p.stockCount >= 3;
+      const violOk = p.violations < 3;
+      const violWarn = p.violations === 2;
+
+      const badge = (icon, text, tone) => {
+        const cls = {
+          emerald: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/35',
+          amber: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+          rose: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+          cyan: 'bg-cyan-500/12 text-cyan-300 border-cyan-500/35'
+        }[tone];
+        return `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${cls}">
+          <i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>${text}</span>
+        </div>`;
+      };
+
+      const wkLabel = state.lang === 'zh' ? `第${p.week}週` : `Wk ${p.week}`;
+      const html = [
+        badge('trending-up', `${t('navLbl')}: ${fmtHKDInt(p.nav)} (${retSign}${retPct.toFixed(2)}%)`, retPct >= 0 ? 'emerald' : 'rose'),
+        badge(cashOk ? 'check-circle-2' : 'alert-triangle', `${t('cashLbl')}: ${p.cashPct}% (${p.week > 2 ? '≤50%' : wkLabel})`, cashOk ? 'emerald' : 'rose'),
+        badge(stocksOk ? 'check-circle-2' : 'alert-triangle', `${t('stocksLbl')}: ${p.stockCount}${state.lang === 'zh' ? '隻' : ''} (≥3)`, stocksOk ? 'emerald' : 'rose'),
+        badge(violOk ? 'shield-check' : 'shield-x', `${t('violLbl')}: ${p.violations}/3`, !violOk ? 'rose' : (violWarn ? 'amber' : 'emerald'))
+      ].join('');
+
+      document.getElementById('guardrailBar').innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function getFilteredSignals() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.signals.filter(s => {
+        if (state.filterRegion !== 'ALL' && s.region !== state.filterRegion) return false;
+        if (state.filterStrategy !== 'ALL' && s.strategy !== state.filterStrategy) return false;
+        if (s.conviction < state.filterMinConv) return false;
+        if (q && !s.ticker.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.sortBy === 'conviction') return b.conviction - a.conviction;
+        if (state.sortBy === 'rvol') return b.rvol - a.rvol;
+        if (state.sortBy === 'rr') return calcRR(b) - calcRR(a);
+        return b.signalTime.localeCompare(a.signalTime);
+      });
+      return list;
+    }
+
+    function renderTable() {
+      const list = getFilteredSignals();
+      const tbody = document.getElementById('signalsTableBody');
+      const { cap20 } = getMaxBuyHKD();
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">${t('noSignals')}</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(sig => {
+          const isSelected = sig.id === state.selectedId;
+          const conv = convictionStyle(sig.conviction);
+          const rr = calcRR(sig).toFixed(1);
+          const regCls = sig.region === 'HK'
+            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+            : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+
+          return `<tr data-id="${sig.id}" class="signal-row cursor-pointer transition hover:bg-slate-800/50 ${isSelected ? 'row-selected' : ''}">
+            <td class="py-2.5 pl-3 pr-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[9px] font-bold px-1 py-0.5 rounded border shrink-0 ${regCls}">${sig.region}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-white leading-tight whitespace-nowrap">${sig.ticker}</div>
+                  <div class="text-[10px] text-slate-400 truncate max-w-[96px]">${sigField(sig, 'name')}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-1.5">
+              <span class="inline-block px-1.5 py-0.5 rounded-md border text-[10px] font-semibold whitespace-nowrap ${strategyBadgeClass(sig.strategy)}">${(t('strategies')[sig.strategy] || sig.strategy)}</span>
+              <div class="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">${sig.signalTime}</div>
+            </td>
+            <td class="py-2.5 px-1.5 text-right font-mono whitespace-nowrap">
+              <div class="font-semibold text-white text-[11px]">${fmtCurrency(sig.price, sig.currency)}</div>
+              <div class="text-[10px] text-emerald-400">+${sig.changePct.toFixed(2)}%</div>
+            </td>
+            <td class="py-2.5 px-1.5 text-right font-mono text-[11px] font-semibold whitespace-nowrap ${sig.rvol >= 2.5 ? 'text-emerald-400' : 'text-slate-300'}">${sig.rvol.toFixed(1)}x</td>
+            <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border font-mono font-bold text-[11px] ${conv.bg} ${conv.text}">
+                ${sig.conviction.toFixed(1)}<span class="text-[9px] opacity-70">/10</span>
+              </span>
+            </td>
+            <td class="py-2.5 px-1.5 text-right font-mono text-[11px] font-semibold text-cyan-300 whitespace-nowrap">${rr}R</td>
+            <td class="py-2.5 pl-1.5 pr-3 text-right font-mono text-[11px] text-slate-200 font-semibold whitespace-nowrap">${fmtHKDInt(cap20)}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('tableSummary').textContent = t('showing')(list.length, state.signals.length);
+
+      // Bind row clicks
+      tbody.querySelectorAll('.signal-row').forEach(row => {
+        row.addEventListener('click', () => {
+          state.selectedId = row.dataset.id;
+          renderTable();
+          renderSelectedDetail();
+        });
+      });
+    }
+
+    function renderSelectedDetail() {
+      const sig = state.signals.find(s => s.id === state.selectedId) || state.signals[0];
+      if (!sig) return;
+
+      // Top Chart Header
+      const regBadge = document.getElementById('chartRegionBadge');
+      regBadge.textContent = sig.region === 'HK' ? 'HKEX' : 'US';
+      regBadge.className = sig.region === 'HK'
+        ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30'
+        : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30';
+
+      document.getElementById('chartTitle').textContent = `${sig.ticker} \u2022 ${sigField(sig, 'name')}`;
+      const stratBadge = document.getElementById('chartStrategyBadge');
+      stratBadge.textContent = t('strategies')[sig.strategy] || sig.strategy;
+      stratBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-md border ${strategyBadgeClass(sig.strategy)}`;
+
+      document.getElementById('chartPrice').textContent = fmtCurrency(sig.price, sig.currency);
+      document.getElementById('chartChange').textContent = `+${sig.changePct.toFixed(2)}%`;
+      document.getElementById('chartRvol').textContent = `${sig.rvol.toFixed(1)}x`;
+      document.getElementById('chartPatternName').textContent = sigField(sig, 'patternName');
+      document.getElementById('rsiReadout').textContent = `RSI(14): ${sig.rsi.toFixed(1)}`;
+
+      // Bottom-Right Signal Intelligence & Exit Plan
+      document.getElementById('signalThesis').textContent = sigField(sig, 'thesis');
+
+      const conv = convictionStyle(sig.conviction);
+      const convBox = document.getElementById('convictionBox');
+      convBox.className = `flex items-center gap-3 px-3.5 py-2 rounded-xl border shrink-0 ${conv.bg}`;
+      document.getElementById('convictionScore').textContent = sig.conviction.toFixed(1);
+      document.getElementById('convictionScore').className = `text-2xl font-extrabold leading-none ${conv.text}`;
+      document.getElementById('convictionVerdict').textContent = conv.label;
+
+      // 4-Factor Breakdown
+      document.getElementById('factorGrid').innerHTML = sig.factors.map(f => {
+        const pct = Math.min(100, Math.round(f.score * 10));
+        const barCol = f.score >= 9 ? 'bg-emerald-400' : (f.score >= 8 ? 'bg-cyan-400' : 'bg-amber-400');
+        return `<div class="subcard rounded-lg px-2.5 py-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-400 truncate">${t('factors')[f.label] || f.label}</span>
+            <span class="font-mono font-bold text-slate-200">${f.score.toFixed(1)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
+            <div class="h-full rounded-full ${barCol}" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Entry / Stop / Targets
+      document.getElementById('planEntry').textContent = `${fmtCurrency(sig.entryLow, sig.currency)} – ${fmtCurrency(sig.entryHigh, sig.currency)}`;
+      document.getElementById('planEntryNote').textContent = sigField(sig, 'entryNote');
+
+      const stopPct = calcStopPct(sig);
+      document.getElementById('planStop').textContent = fmtCurrency(sig.stopLoss, sig.currency);
+      document.getElementById('planStopPct').textContent = `${stopPct.toFixed(2)}%`;
+      document.getElementById('planStopRule').textContent = sigField(sig, 'stopRule');
+
+      const rr = calcRR(sig);
+      document.getElementById('planTarget1').textContent = `T1: ${fmtCurrency(sig.target1, sig.currency)}`;
+      document.getElementById('planRR').textContent = `${rr.toFixed(1)}R`;
+      document.getElementById('planExitRule').textContent = `${sigField(sig, 'exitRule')} (T2: ${fmtCurrency(sig.target2, sig.currency)})`;
+
+      // Compliance & Manual Sizing Helper
+      const check = evaluateCompliance(sig);
+      const { executableMax } = getMaxBuyHKD();
+      const priceInHKD = sig.currency === 'USD' ? sig.price * USD_HKD : sig.price;
+      const maxShares = Math.max(0, Math.floor(executableMax / priceInHKD));
+      const actualCostHKD = maxShares * priceInHKD;
+      const riskAtStopHKD = actualCostHKD * (Math.abs(stopPct) / 100);
+      const riskNavPct = state.portfolio.nav > 0 ? (riskAtStopHKD / state.portfolio.nav) * 100 : 0;
+
+      const toneMap = {
+        emerald: { card: 'bg-emerald-500/10 border-emerald-500/35', text: 'text-emerald-300', icon: 'check-circle-2' },
+        amber: { card: 'bg-amber-500/10 border-amber-500/35', text: 'text-amber-300', icon: 'alert-triangle' },
+        rose: { card: 'bg-rose-500/10 border-rose-500/35', text: 'text-rose-300', icon: 'x-octagon' }
+      }[check.tone];
+
+      const compCard = document.getElementById('complianceCard');
+      compCard.className = `rounded-lg p-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${toneMap.card}`;
+      document.getElementById('complianceBadge').className = `inline-flex items-center gap-1 text-xs font-bold ${toneMap.text}`;
+      document.getElementById('complianceBadge').innerHTML = `<i data-lucide="${toneMap.icon}" class="w-4 h-4"></i> ${check.label}`;
+      document.getElementById('complianceReason').textContent = check.reason;
+      document.getElementById('sizingDetail').textContent =
+        t('sizing')(fmtHKDInt(actualCostHKD), maxShares.toLocaleString(), fmtHKDInt(riskAtStopHKD), riskNavPct.toFixed(2));
+
+      // Use real 15m OHLCV bars from live feed when available, else fallback to generator
+      currentBars = (Array.isArray(sig.bars) && sig.bars.length >= 15 && state.timeframe === '15m') ? sig.bars : generateBars(sig, state.timeframe);
+      hoveredBarIdx = -1;
+      drawChart(sig);
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. CANVAS CANDLESTICK + PATTERN + SL/TARGET CHART
+    // =========================================================================
+    function drawChart(sig) {
+      const canvas = document.getElementById('priceCanvas');
+      const wrap = document.getElementById('chartWrapper');
+      if (!canvas || !wrap || !currentBars.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // Clear background
+      ctx.fillStyle = '#090e19';
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { top: 18, right: 64, bottom: 26, left: 12 };
+      const plotW = w - pad.left - pad.right;
+      const priceH = (h - pad.top - pad.bottom) * 0.76;
+      const volTop = pad.top + priceH + 10;
+      const volH = (h - pad.top - pad.bottom) * 0.20;
+
+      // Determine price min/max (include stopLoss and target1 if levels toggled)
+      let minP = Infinity, maxP = -Infinity, maxV = 0;
+      for (const b of currentBars) {
+        if (b.low < minP) minP = b.low;
+        if (b.high > maxP) maxP = b.high;
+        if (b.vol > maxV) maxV = b.vol;
+      }
+      if (state.showLevels) {
+        minP = Math.min(minP, sig.stopLoss * 0.992);
+        maxP = Math.max(maxP, sig.target1 * 1.008);
+      }
+      const pRange = Math.max(0.01, maxP - minP);
+      minP -= pRange * 0.05;
+      maxP += pRange * 0.05;
+
+      const xFor = (i) => pad.left + (i + 0.5) * (plotW / currentBars.length);
+      const yFor = (price) => pad.top + ((maxP - price) / (maxP - minP)) * priceH;
+
+      // Horizontal Grid Lines & Right Price Axis
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+
+      const steps = 5;
+      for (let s = 0; s <= steps; s++) {
+        const val = minP + ((maxP - minP) * s) / steps;
+        const y = yFor(val);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(2), w - pad.right + 6, y + 3);
+      }
+
+      // Draw Pattern Recognition Overlay
+      if (state.showPattern) {
+        ctx.save();
+        if (sig.patternType === 'triangle') {
+          const iStart = 24, iEnd = 49;
+          const x1 = xFor(iStart), x2 = xFor(iEnd);
+          const hi1 = Math.max(...currentBars.slice(22, 32).map(b => b.high));
+          const hi2 = Math.max(...currentBars.slice(42, 48).map(b => b.high));
+          const lo1 = Math.min(...currentBars.slice(22, 32).map(b => b.low));
+          const lo2 = Math.min(...currentBars.slice(42, 48).map(b => b.low));
+
+          // Shaded triangle fill
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.07)';
+          ctx.beginPath();
+          ctx.moveTo(x1, yFor(hi1));
+          ctx.lineTo(x2, yFor(hi2));
+          ctx.lineTo(x2, yFor(lo2));
+          ctx.lineTo(x1, yFor(lo1));
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, yFor(hi1));
+          ctx.lineTo(x2 + 18, yFor(hi2));
+          ctx.moveTo(x1, yFor(lo1));
+          ctx.lineTo(x2 + 18, yFor(lo2));
+          ctx.stroke();
+        } else if (sig.patternType === 'orb') {
+          const x1 = xFor(32), x2 = xFor(46);
+          const hi = Math.max(...currentBars.slice(32, 46).map(b => b.high));
+          const lo = Math.min(...currentBars.slice(32, 46).map(b => b.low));
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.09)';
+          ctx.fillRect(x1, yFor(hi), x2 - x1, yFor(lo) - yFor(hi));
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(x1, yFor(hi), x2 - x1, yFor(lo) - yFor(hi));
+        } else {
+          // Pullback channel
+          const x1 = xFor(28), x2 = xFor(45);
+          const hi1 = currentBars[28].high, hi2 = currentBars[45].high;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, yFor(hi1));
+          ctx.lineTo(x2 + 15, yFor(hi2));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw Stop-Loss and Target 1 Horizontal Lines
+      if (state.showLevels) {
+        const drawLevelLine = (price, color, label) => {
+          const y = yFor(price);
+          if (y < pad.top || y > pad.top + priceH) return;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = color;
+          ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
+          ctx.fillText(`${label} ${price.toFixed(2)}`, pad.left + 6, y - 4);
+          ctx.restore();
+        };
+        drawLevelLine(sig.stopLoss, '#f43f5e', t('canvasStop'));
+        drawLevelLine(sig.target1, '#10b981', t('canvasTarget1'));
+      }
+
+      // Draw EMA 20 & SMA 50
+      const drawLine = (key, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        currentBars.forEach((b, i) => {
+          const x = xFor(i), y = yFor(b[key]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      drawLine('ema20', 'rgba(6, 182, 212, 0.85)');
+      drawLine('sma50', 'rgba(99, 102, 241, 0.75)');
+
+      // Draw Candlesticks & Volume Bars
+      const barW = Math.max(2, (plotW / currentBars.length) * 0.62);
+      currentBars.forEach((b, i) => {
+        const x = xFor(i);
+        const up = b.close >= b.open;
+        const col = up ? '#10b981' : '#f43f5e';
+
+        // Wick
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yFor(b.high));
+        ctx.lineTo(x, yFor(b.low));
+        ctx.stroke();
+
+        // Body
+        const yOpen = yFor(b.open);
+        const yClose = yFor(b.close);
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+        ctx.fillStyle = col;
+        ctx.fillRect(x - barW / 2, bodyTop, barW, bodyH);
+
+        // Volume bar
+        const vh = (b.vol / (maxV || 1)) * volH;
+        ctx.fillStyle = up ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)';
+        ctx.fillRect(x - barW / 2, volTop + volH - vh, barW, vh);
+      });
+
+      // Current Price Tag on Right Axis
+      const lastY = yFor(sig.price);
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(w - pad.right + 2, lastY - 8, pad.right - 4, 16);
+      ctx.fillStyle = '#052e16';
+      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(sig.price.toFixed(2), w - pad.right + 6, lastY + 3);
+
+      // Hover Crosshair
+      if (hoveredBarIdx >= 0 && hoveredBarIdx < currentBars.length) {
+        const hb = currentBars[hoveredBarIdx];
+        const hx = xFor(hoveredBarIdx);
+        const hy = yFor(hb.close);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, volTop + volH);
+        ctx.moveTo(pad.left, hy);
+        ctx.lineTo(w - pad.right, hy);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 7. INTRADAY AUTO-ALERTS & TOASTS
+    // =========================================================================
+    function showToast(title, body, tone = 'emerald', onClick = null) {
+      const container = document.getElementById('toastContainer');
+      const toneCls = {
+        emerald: 'border-emerald-500/50 bg-[#0d1b1e]',
+        amber: 'border-amber-500/50 bg-[#1c170d]',
+        cyan: 'border-cyan-500/50 bg-[#0c1a24]'
+      }[tone] || 'border-slate-700 bg-slate-900';
+
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto rounded-xl border p-3 shadow-2xl ${toneCls} ${onClick ? 'cursor-pointer hover:brightness-110' : ''}`;
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="text-xs font-bold text-white">${title}</div>
+          <button type="button" class="toast-close text-slate-400 hover:text-white text-xs leading-none cursor-pointer">&times;</button>
+        </div>
+        <div class="text-[11px] text-slate-300 mt-1 leading-snug">${body}</div>
+      `;
+
+      toast.querySelector('.toast-close').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toast.remove();
+      });
+
+      if (onClick) {
+        toast.addEventListener('click', () => {
+          onClick();
+          toast.remove();
+        });
+      }
+
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 6500);
+    }
+
+    function renderAlertFeed() {
+      const unreadCount = state.alerts.filter(a => a.unread).length;
+      const badge = document.getElementById('alertBadgeCount');
+      badge.textContent = unreadCount;
+      badge.classList.toggle('hidden', unreadCount === 0);
+
+      const listEl = document.getElementById('alertFeedList');
+      if (state.alerts.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-500 py-10">${t('noAlerts')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.alerts.map(a => `
+        <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white text-xs">${a.ticker}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded border ${strategyBadgeClass(a.strategy)}">${t('strategies')[a.strategy] || a.strategy}</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400">${a.time}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span class="text-emerald-400 font-bold">Conviction: ${a.conviction.toFixed(1)}/10</span>
+            <span class="text-slate-300">Entry ${a.price}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span class="text-rose-400">SL: ${a.stop}</span>
+            <span class="text-emerald-300">T1: ${a.target}</span>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-800/80 flex items-center justify-between">
+            <span>${t('routed')} ${a.channel}</span>
+            <button type="button" data-ticker="${a.ticker}" class="alert-jump text-cyan-400 hover:underline cursor-pointer">${t('inspect')}</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.alert-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = state.signals.find(s => s.ticker === btn.dataset.ticker);
+          if (found) {
+            state.selectedId = found.id;
+            renderTable();
+            renderSelectedDetail();
+            document.getElementById('alertsDrawerOverlay').classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    function triggerSimulatedAlert() {
+      const tpl = LIVE_ALERT_POOL[state.simIndex % LIVE_ALERT_POOL.length];
+      state.simIndex++;
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hh}:${mm} HKT`;
+
+      // Add to signals list if not already present
+      if (!state.signals.some(s => s.id === tpl.ticker)) {
+        state.signals.unshift({
+          id: tpl.ticker,
+          ticker: tpl.ticker,
+          name: tpl.name,
+          region: tpl.region,
+          currency: tpl.currency,
+          instrumentType: tpl.instrumentType,
+          strategy: tpl.strategy,
+          patternName: tpl.patternName,
+          signalTime: timeStr,
+          price: tpl.price,
+          changePct: tpl.changePct,
+          rvol: tpl.rvol,
+          conviction: tpl.conviction,
+          factors: [
+            { label: 'Pattern Quality', score: +(tpl.conviction + 0.1).toFixed(1) },
+            { label: 'Volume Surge', score: +(tpl.conviction + 0.2).toFixed(1) },
+            { label: 'Momentum / RSI', score: +(tpl.conviction - 0.2).toFixed(1) },
+            { label: 'Sector Regime', score: +(tpl.conviction - 0.1).toFixed(1) }
+          ],
+          entryLow: +(tpl.price * 0.994).toFixed(2),
+          entryHigh: +(tpl.price * 1.005).toFixed(2),
+          entryNote: 'Fresh intraday breakout trigger',
+          stopLoss: tpl.stopLoss,
+          stopRule: 'Below intraday pivot / 1.5x ATR',
+          target1: tpl.target1,
+          target2: tpl.target2,
+          exitRule: 'Trim 50% at T1, trail remainder w/ 10-EMA',
+          rsi: 65.4,
+          thesis: tpl.thesis,
+          patternType: tpl.strategy === '15m ORB' ? 'orb' : (tpl.strategy === 'Trend Pullback' ? 'pullback' : 'triangle'),
+          seed: 800 + state.simIndex * 31
+        });
+        renderTable();
+      }
+
+      if (tpl.conviction >= state.alertThreshold) {
+        const alertObj = {
+          id: 'al-' + Date.now(),
+          time: timeStr,
+          ticker: tpl.ticker,
+          strategy: tpl.strategy,
+          conviction: tpl.conviction,
+          price: fmtCurrency(tpl.price, tpl.currency),
+          stop: fmtCurrency(tpl.stopLoss, tpl.currency),
+          target: fmtCurrency(tpl.target1, tpl.currency),
+          channel: 'Telegram + Dashboard',
+          unread: true
+        };
+        state.alerts.unshift(alertObj);
+        renderAlertFeed();
+
+        showToast(
+          `BUY ALERT: ${tpl.ticker} (${tpl.conviction.toFixed(1)}/10)`,
+          `${tpl.strategy} @ ${alertObj.price} &bull; SL ${alertObj.stop} &bull; T1 ${alertObj.target}. Click to inspect.`,
+          'emerald',
+          () => {
+            state.selectedId = tpl.ticker;
+            renderTable();
+            renderSelectedDetail();
+          }
+        );
+      } else {
+        showToast(
+          `Filtered Signal: ${tpl.ticker} (${tpl.conviction.toFixed(1)}/10)`,
+          `Below your ${state.alertThreshold.toFixed(1)}/10 auto-alert threshold.`,
+          'amber'
+        );
+      }
+    }
+
+    function syncAutoScanTimer() {
+      if (autoAlertTimer) {
+        clearInterval(autoAlertTimer);
+        autoAlertTimer = null;
+      }
+      if (state.autoAlertsOn) {
+        // Gentle demo cadence (every 45s) so it feels alive without spamming
+        autoAlertTimer = setInterval(() => {
+          if (state.autoAlertsOn && state.simIndex < LIVE_ALERT_POOL.length) {
+            triggerSimulatedAlert();
+          }
+        }, 45000);
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+
+      setText('appTitle', t('appTitle'));
+      setText('feedBadge', t('feedBadge'));
+      setText('appSubtitle', t('appSubtitle'));
+      setText('scanLabel', state.autoAlertsOn ? t('autoOn') : t('autoOff'));
+      setText('lblTestAlert', t('testAlert'));
+      setText('lblAlertsBtn', t('alertsBtn'));
+      setText('lblPortfolioBtn', t('portfolioBtn'));
+      setText('lblHkSession', t('hkSession'));
+      setText('lblUsSession', t('usSession'));
+      setText('lblUsSessionHours', t('usSessionHours'));
+      setText('lblAlertThresh', t('alertThresh'));
+      setText('lblInterval', t('interval'));
+
+      setText('lblScannerTitle', t('scannerTitle'));
+      setText('lblScannerSub', t('scannerSub'));
+      setText('lblMinConv', t('minConv'));
+      setText('thTicker', t('thTicker'));
+      setText('thStrategy', t('thStrategy'));
+      setText('thPrice', t('thPrice'));
+      setText('thRvol', t('thRvol'));
+      setText('thConv', t('thConv'));
+      setText('thRR', t('thRR'));
+      setText('thMaxBuy', t('thMaxBuy'));
+      setHtml('lblFooterCap', t('footerCapHtml'));
+
+      // Dropdown options & search placeholder
+      const regSel = document.getElementById('filterRegion');
+      if (regSel && regSel.options.length >= 3) {
+        regSel.options[0].textContent = t('regionAll');
+        regSel.options[1].textContent = t('regionHK');
+        regSel.options[2].textContent = t('regionUS');
+      }
+      const sortSel = document.getElementById('sortBy');
+      if (sortSel && sortSel.options.length >= 4) {
+        sortSel.options[0].textContent = t('sortConv');
+        sortSel.options[1].textContent = t('sortRvol');
+        sortSel.options[2].textContent = t('sortRR');
+        sortSel.options[3].textContent = t('sortTime');
+      }
+      const minSel = document.getElementById('filterMinConv');
+      if (minSel && minSel.options.length >= 1) {
+        minSel.options[0].textContent = t('minAny');
+      }
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.placeholder = t('searchPh');
+
+      // Strategy pills
+      document.querySelectorAll('.strat-pill').forEach(btn => {
+        const key = btn.dataset.strategy;
+        btn.textContent = t('strategies')[key] || key;
+      });
+
+      // Chart & Bottom-Right Card
+      setText('lblChartRvol', t('chartRvol'));
+      setText('lblChartPattern', t('chartPattern'));
+      setText('togglePattern', t('togglePattern'));
+      setText('toggleLevels', t('toggleLevels'));
+      setText('legPattern', t('legPattern'));
+      setText('legStop', t('legStop'));
+      setText('legTargets', t('legTargets'));
+      setText('lblSignalIntelTitle', t('signalIntelTitle'));
+      setText('lblConvictionTitle', t('convictionTitle'));
+      setText('lblEntryZone', t('entryZone'));
+      setText('lblStopLoss', t('stopLoss'));
+      setText('lblExitTargets', t('exitTargets'));
+      setText('lblCopyPlan', t('copyPlan'));
+      setText('lblTrackPos', t('trackPos'));
+
+      // Alerts Drawer & Portfolio Modal
+      setText('lblDrawerTitle', t('drawerTitle'));
+      setText('lblDrawerSub', t('drawerSub'));
+      setText('lblDrawerMinConv', t('drawerMinConv'));
+      setText('lblDrawerCadence', t('drawerCadence'));
+      setText('lblDrawerChannel', t('drawerChannel'));
+      setText('btnClearAlerts', t('clearHistory'));
+      setText('btnDrawerTestAlert', t('fireTestAlert'));
+
+      setText('lblModalTitle', t('modalTitle'));
+      setText('lblModalSub', t('modalSub'));
+      setText('lblInputNav', t('inputNav'));
+      setText('lblInputCash', t('inputCash'));
+      setText('lblInputStocks', t('inputStocks'));
+      setText('lblInputWeek', t('inputWeek'));
+      setText('lblInputViol', t('inputViol'));
+      setText('lblInputSession', t('inputSession'));
+      setText('btnResetPortfolio', t('resetDefaults'));
+      setText('btnSavePortfolio', t('saveRecalc'));
+
+      // Toggle Button Active Styles
+      const enBtn = document.getElementById('btnLangEn');
+      const zhBtn = document.getElementById('btnLangZh');
+      if (enBtn && zhBtn) {
+        const isEn = state.lang === 'en';
+        enBtn.className = isEn
+          ? 'px-2 py-1 rounded-md bg-slate-700 text-white cursor-pointer transition'
+          : 'px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition';
+        zhBtn.className = !isEn
+          ? 'px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer transition'
+          : 'px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition';
+      }
+
+      renderGuardrails();
+      renderTable();
+      renderSelectedDetail();
+      renderAlertFeed();
+    }
+
+    function initEvents() {
+      // Language Switcher
+      document.getElementById('btnLangEn').addEventListener('click', () => {
+        if (state.lang !== 'en') {
+          state.lang = 'en';
+          saveLang('en');
+          applyLanguage();
+        }
+      });
+      document.getElementById('btnLangZh').addEventListener('click', () => {
+        if (state.lang !== 'zh') {
+          state.lang = 'zh';
+          saveLang('zh');
+          applyLanguage();
+        }
+      });
+      // Region, Sort, Search, Min Conviction
+      document.getElementById('filterRegion').addEventListener('change', (e) => {
+        state.filterRegion = e.target.value;
+        renderTable();
+      });
+      document.getElementById('sortBy').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderTable();
+      });
+      document.getElementById('filterMinConv').addEventListener('change', (e) => {
+        state.filterMinConv = Number(e.target.value);
+        renderTable();
+      });
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderTable();
+      });
+
+      // Strategy Pills
+      document.querySelectorAll('.strat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStrategy = btn.dataset.strategy;
+          document.querySelectorAll('.strat-pill').forEach(b => {
+            const active = b.dataset.strategy === state.filterStrategy;
+            b.className = active
+              ? 'strat-pill px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer'
+              : 'strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer';
+          });
+          renderTable();
+        });
+      });
+
+      // Timeframe Buttons
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeframe = btn.dataset.tf;
+          document.querySelectorAll('.tf-btn').forEach(b => {
+            const active = b.dataset.tf === state.timeframe;
+            b.className = active
+              ? 'tf-btn px-2 py-1 rounded-md bg-slate-700 text-white font-semibold cursor-pointer'
+              : 'tf-btn px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer';
+          });
+          renderSelectedDetail();
+        });
+      });
+
+      // Chart Overlays
+      document.getElementById('togglePattern').addEventListener('click', (e) => {
+        state.showPattern = !state.showPattern;
+        e.currentTarget.className = state.showPattern
+          ? 'px-2 py-1 rounded-lg text-[11px] font-medium border bg-amber-500/15 text-amber-300 border-amber-500/40 cursor-pointer'
+          : 'px-2 py-1 rounded-lg text-[11px] font-medium border bg-slate-900 text-slate-400 border-slate-700 cursor-pointer';
+        drawChart(state.signals.find(s => s.id === state.selectedId));
+      });
+
+      document.getElementById('toggleLevels').addEventListener('click', (e) => {
+        state.showLevels = !state.showLevels;
+        e.currentTarget.className = state.showLevels
+          ? 'px-2 py-1 rounded-lg text-[11px] font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/40 cursor-pointer'
+          : 'px-2 py-1 rounded-lg text-[11px] font-medium border bg-slate-900 text-slate-400 border-slate-700 cursor-pointer';
+        drawChart(state.signals.find(s => s.id === state.selectedId));
+      });
+
+      // Canvas Hover Tooltip
+      const canvas = document.getElementById('priceCanvas');
+      const tooltip = document.getElementById('chartTooltip');
+      canvas.addEventListener('mousemove', (e) => {
+        if (!currentBars.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const padLeft = 12, padRight = 64;
+        const plotW = rect.width - padLeft - padRight;
+        if (x < padLeft || x > rect.width - padRight) {
+          tooltip.classList.add('hidden');
+          hoveredBarIdx = -1;
+          return;
+        }
+        const idx = Math.min(currentBars.length - 1, Math.max(0, Math.floor(((x - padLeft) / plotW) * currentBars.length)));
+        hoveredBarIdx = idx;
+        const b = currentBars[idx];
+        const sig = state.signals.find(s => s.id === state.selectedId);
+        tooltip.classList.remove('hidden');
+        tooltip.innerHTML = `O: ${b.open.toFixed(2)} &nbsp;H: ${b.high.toFixed(2)} &nbsp;L: ${b.low.toFixed(2)} &nbsp;C: <strong class="${b.close >= b.open ? 'text-emerald-400' : 'text-rose-400'}">${b.close.toFixed(2)}</strong> &nbsp;RVol: ${b.vol.toFixed(1)}x`;
+        drawChart(sig);
+      });
+      canvas.addEventListener('mouseleave', () => {
+        tooltip.classList.add('hidden');
+        hoveredBarIdx = -1;
+        drawChart(state.signals.find(s => s.id === state.selectedId));
+      });
+
+      // Auto-Alerts Toggle
+      document.getElementById('btnAutoScan').addEventListener('click', () => {
+        state.autoAlertsOn = !state.autoAlertsOn;
+        const btn = document.getElementById('btnAutoScan');
+        const dot = document.getElementById('scanDot');
+        const lbl = document.getElementById('scanLabel');
+        if (state.autoAlertsOn) {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+          lbl.textContent = t('autoOn');
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          lbl.textContent = t('autoOff');
+        }
+        syncAutoScanTimer();
+      });
+
+      // Test Alert Buttons
+      document.getElementById('btnSimAlert').addEventListener('click', triggerSimulatedAlert);
+      document.getElementById('btnDrawerTestAlert').addEventListener('click', triggerSimulatedAlert);
+
+      // Copy Trade Plan
+      document.getElementById('btnCopyPlan').addEventListener('click', () => {
+        const sig = state.signals.find(s => s.id === state.selectedId);
+        if (!sig) return;
+        const { executableMax } = getMaxBuyHKD();
+        const text = `[${sig.ticker} | ${sig.strategy}] Conviction: ${sig.conviction}/10 | Entry: ${fmtCurrency(sig.entryLow, sig.currency)}-${fmtCurrency(sig.entryHigh, sig.currency)} | Stop-Loss: ${fmtCurrency(sig.stopLoss, sig.currency)} (${calcStopPct(sig).toFixed(2)}%) | T1: ${fmtCurrency(sig.target1, sig.currency)} (${calcRR(sig).toFixed(1)}R) | Exit: ${sig.exitRule} | Max Size: ${fmtHKDInt(executableMax)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+        showToast('Trade Plan Copied', `${sig.ticker} entry, stop-loss & exit rules copied to clipboard.`, 'cyan');
+      });
+
+      // Track Position (Updates Simulated Cash & Stock Count)
+      document.getElementById('btnLogTrade').addEventListener('click', () => {
+        const sig = state.signals.find(s => s.id === state.selectedId);
+        if (!sig) return;
+        const check = evaluateCompliance(sig);
+        if (check.status === 'BLOCK') {
+          showToast('Blocked by Competition Rules', check.reason, 'amber');
+          return;
+        }
+        const deployPct = Math.min(20, state.portfolio.cashPct);
+        if (deployPct <= 0) {
+          showToast('No Available Cash', 'Update your Cash % in Portfolio / Rules before tracking a new entry.', 'amber');
+          return;
+        }
+        state.portfolio.cashPct = Math.max(0, state.portfolio.cashPct - deployPct);
+        if (sig.instrumentType === 'STOCK') {
+          state.portfolio.stockCount += 1;
+        }
+        savePortfolio();
+        renderGuardrails();
+        renderSelectedDetail();
+        showToast('Position Tracked', `Allocated ${deployPct}% NAV to ${sig.ticker}. Cash is now ${state.portfolio.cashPct}% (${state.portfolio.stockCount} stocks).`, 'emerald');
+      });
+
+      // Alerts Drawer
+      const alertsOverlay = document.getElementById('alertsDrawerOverlay');
+      document.getElementById('btnAlertsDrawer').addEventListener('click', () => {
+        state.alerts.forEach(a => a.unread = false);
+        renderAlertFeed();
+        alertsOverlay.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseAlerts').addEventListener('click', () => alertsOverlay.classList.add('hidden'));
+      alertsOverlay.addEventListener('click', (e) => { if (e.target === alertsOverlay) alertsOverlay.classList.add('hidden'); });
+
+      document.getElementById('alertThresholdSelect').addEventListener('change', (e) => {
+        state.alertThreshold = Number(e.target.value);
+        document.getElementById('headerThresholdLabel').innerHTML = `&ge; ${state.alertThreshold.toFixed(1)} / 10`;
+      });
+      document.getElementById('scanIntervalSelect').addEventListener('change', (e) => {
+        state.scanInterval = e.target.value;
+        document.getElementById('headerIntervalLabel').textContent = state.scanInterval;
+      });
+      document.getElementById('btnClearAlerts').addEventListener('click', () => {
+        state.alerts = [];
+        renderAlertFeed();
+      });
+
+      // Portfolio Modal
+      const portOverlay = document.getElementById('portfolioModalOverlay');
+      document.getElementById('btnPortfolioModal').addEventListener('click', () => {
+        document.getElementById('inputNav').value = state.portfolio.nav;
+        document.getElementById('inputCashPct').value = state.portfolio.cashPct;
+        document.getElementById('inputStockCount').value = state.portfolio.stockCount;
+        document.getElementById('inputWeek').value = state.portfolio.week;
+        document.getElementById('inputViolations').value = state.portfolio.violations;
+        document.getElementById('inputSession').value = state.portfolio.session;
+        portOverlay.classList.remove('hidden');
+      });
+      document.getElementById('btnClosePortfolio').addEventListener('click', () => portOverlay.classList.add('hidden'));
+      portOverlay.addEventListener('click', (e) => { if (e.target === portOverlay) portOverlay.classList.add('hidden'); });
+
+      document.getElementById('btnResetPortfolio').addEventListener('click', () => {
+        state.portfolio = { ...DEFAULT_PORTFOLIO };
+        savePortfolio();
+        renderGuardrails();
+        renderTable();
+        renderSelectedDetail();
+        portOverlay.classList.add('hidden');
+        showToast('Portfolio Reset', 'Restored default competition metrics.', 'cyan');
+      });
+
+      document.getElementById('portfolioForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.portfolio.nav = Math.max(100000, Number(document.getElementById('inputNav').value) || 1000000);
+        state.portfolio.cashPct = Math.min(100, Math.max(0, Number(document.getElementById('inputCashPct').value) || 0));
+        state.portfolio.stockCount = Math.max(0, Number(document.getElementById('inputStockCount').value) || 0);
+        state.portfolio.week = Math.min(8, Math.max(1, Number(document.getElementById('inputWeek').value) || 1));
+        state.portfolio.violations = Number(document.getElementById('inputViolations').value) || 0;
+        state.portfolio.session = document.getElementById('inputSession').value;
+        savePortfolio();
+        renderGuardrails();
+        renderTable();
+        renderSelectedDetail();
+        portOverlay.classList.add('hidden');
+        showToast('Guardrails Updated', 'Recalculated all 20% position caps and rule checks.', 'emerald');
+      });
+
+      // Responsive canvas redraw
+      window.addEventListener('resize', () => {
+        const sig = state.signals.find(s => s.id === state.selectedId);
+        if (sig) drawChart(sig);
+      });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+
+    // =========================================================================
+    // LIVE CLOUD FEED LOADER (Reads ./data/signals.json from GitHub Actions)
+    // =========================================================================
+    async function loadLiveSignals(manual = false) {
+      try {
+        const res = await fetch('./data/signals.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return false;
+        const payload = await res.json();
+        if (!payload || !Array.isArray(payload.signals) || payload.signals.length === 0) return false;
+
+        // Register dynamic Chinese translations from signals.json into SIGNAL_ZH
+        for (const s of payload.signals) {
+          if (s.name_zh || s.thesis_zh) {
+            SIGNAL_ZH[s.ticker] = {
+              name: s.name_zh || s.name,
+              patternName: s.patternName_zh || s.patternName,
+              entryNote: s.entryNote_zh || s.entryNote,
+              stopRule: s.stopRule_zh || s.stopRule,
+              exitRule: s.exitRule_zh || s.exitRule,
+              thesis: s.thesis_zh || s.thesis
+            };
+          }
+        }
+
+        state.signals = payload.signals;
+        if (!state.signals.some(x => x.id === state.selectedId)) {
+          state.selectedId = state.signals[0].id;
+        }
+        if (Array.isArray(payload.recent_alerts) && payload.recent_alerts.length > 0) {
+          state.alerts = payload.recent_alerts;
+        }
+
+        const badge = document.getElementById('feedBadge');
+        if (badge) {
+          badge.textContent = (state.lang === 'zh' ? '實時雲端行情 • ' : 'LIVE CLOUD • ') + (payload.updated_at_hkt || '');
+          badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+        renderTable();
+        renderSelectedDetail();
+        renderAlertFeed();
+        if (manual) {
+          showToast(
+            state.lang === 'zh' ? '已刷新雲端實時信號' : 'Live Feed Refreshed',
+            (state.lang === 'zh' ? '最新掃描時間: ' : 'Updated: ') + payload.updated_at_hkt,
+            'emerald'
+          );
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      applyLanguage();
+      syncAutoScanTimer();
+      lucide.createIcons();
+      loadLiveSignals(false);
+      setInterval(() => loadLiveSignals(false), 5 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>
