@@ -1,0 +1,52 @@
+name: HK & US Intraday Alpha Scanner
+
+on:
+  schedule:
+    # HKEX Regular Hours: Mon-Fri 09:30-16:15 HKT (01:30-08:15 UTC)
+    - cron: '*/15 1-8 * * 1-5'
+    # US Regular Hours: Mon-Fri 21:30-05:15 HKT (13:30-21:15 UTC)
+    - cron: '*/15 13-21 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force_region:
+        description: 'Force scan region (ALL, HK, US) or leave empty for auto'
+        required: false
+        default: 'ALL'
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 15-minute HK & US Pattern Scanner
+        env:
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.force_region }}" ]; then
+            python scanner.py --force "${{ github.event.inputs.force_region }}"
+          else
+            python scanner.py
+          fi
+
+      - name: Commit updated live signals to GitHub Pages
+        run: |
+          git config user.name "alpha-screener-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: update intraday signals [skip ci]"
+          git push
