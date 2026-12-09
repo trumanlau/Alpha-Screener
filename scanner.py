@@ -334,7 +334,7 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
             top = signals_to_alert[0]
             subj = f"[ALPHA BUY ALERT] {top['ticker']} ({top['conviction']}/10) - {top['strategy']}"
             body = {"from": "Alpha Screener <onboarding@resend.dev>", "to": [to_email], "subject": subj, "html": f"<p>Found {len(signals_to_alert)} setups &ge; 8.0/10. Top: <b>{top['ticker']}</b> ({top['conviction']}/10) @ {top['price']} | SL: {top['stopLoss']} | T1: {top['target1']}</p><p><a href='https://trumanlau.github.io/Alpha-Screener/'>Open Live Dashboard</a></p>"}
-            req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"}, method="POST")
+            req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json", "User-Agent": "AlphaScreener/1.0"}, method="POST")
             urllib.request.urlopen(req, timeout=20)
             print(f"[EMAIL] Sent via Resend -> {to_email}")
             return True
