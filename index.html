@@ -131,15 +131,26 @@
       <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <div class="flex flex-wrap items-center gap-3">
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="hkSessionDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <strong id="lblHkSession" class="text-slate-200">HKEX Regular:</strong> 09:30–12:00, 13:00–16:00 HKT
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            <span id="usSessionDot" class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
             <strong id="lblUsSession" class="text-slate-200">US Regular:</strong> <span id="lblUsSessionHours">22:30–05:00 HKT (No Pre/After-Hours)</span>
           </span>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Live HKT Clock & Next Scan Countdown -->
+          <span id="hktClockBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-slate-200 font-mono tabular-nums" title="Hong Kong Time (UTC+8)">
+            <i data-lucide="clock" class="w-3 h-3 text-cyan-400 shrink-0"></i>
+            <span id="hktClockText">--:--:-- HKT</span>
+          </span>
+          <span id="nextScanBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono tabular-nums" title="Countdown to next scheduled scan">
+            <span id="nextScanDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot shrink-0"></span>
+            <span id="lblNextScan" class="font-sans font-medium">Next Scan:</span>
+            <strong id="nextScanCountdown">--:--</strong>
+          </span>
+          <span class="hidden sm:inline text-slate-700">|</span>
           <span>USD/HKD: <strong class="text-slate-200">7.78</strong></span>
           <span><span id="lblAlertThresh">Alert Threshold:</span> <strong id="headerThresholdLabel" class="text-emerald-400">&ge; 8.0 / 10</strong></span>
           <span><span id="lblInterval">Interval:</span> <strong id="headerIntervalLabel" class="text-slate-200">15m</strong></span>
@@ -545,6 +556,12 @@
         usSessionHours: '22:30–05:00 HKT (No Pre/After-Hours)',
         alertThresh: 'Alert Threshold:',
         interval: 'Interval:',
+        nextScan: 'Next Scan',
+        nextScanTooltip: 'Next scheduled scan',
+        marketHK: 'HKEX',
+        marketUS: 'US',
+        daySuffix: 'd',
+        weekdays: { Sun: 'Sun', Mon: 'Mon', Tue: 'Tue', Wed: 'Wed', Thu: 'Thu', Fri: 'Fri', Sat: 'Sat' },
         scannerTitle: 'Buy Signals & Pattern Scanner',
         scannerSub: 'Click any setup to inspect pattern structure, conviction breakdown & stop-loss plan',
         regionAll: 'All Markets (HK & US)',
@@ -655,6 +672,12 @@
         usSessionHours: '22:30–05:00 HKT (不支援盤前盤後)',
         alertThresh: '預警門檻:',
         interval: '掃描頻率:',
+        nextScan: '下次掃描',
+        nextScanTooltip: '下次排程掃描',
+        marketHK: '港股',
+        marketUS: '美股',
+        daySuffix: '天',
+        weekdays: { Sun: '週日', Mon: '週一', Tue: '週二', Wed: '週三', Thu: '週四', Fri: '週五', Sat: '週六' },
         scannerTitle: '買入信號與形態掃描器',
         scannerSub: '點擊任意標的查看技術形態結構、信心評分拆解與止盈止損計劃',
         regionAll: '全部市場 (港股及美股)',
@@ -2101,6 +2124,7 @@
       renderTable();
       renderSelectedDetail();
       renderAlertFeed();
+      updateLiveClockAndCountdown();
     }
 
     function initEvents() {
@@ -2288,6 +2312,8 @@
       document.getElementById('scanIntervalSelect').addEventListener('change', (e) => {
         state.scanInterval = e.target.value;
         document.getElementById('headerIntervalLabel').textContent = state.scanInterval;
+        cachedNextScan = null;
+        updateLiveClockAndCountdown();
       });
       document.getElementById('btnClearAlerts').addEventListener('click', () => {
         state.alerts = [];
@@ -2405,11 +2431,179 @@
       }
     }
 
+    // =========================================================================
+    // LIVE HKT CLOCK & NEXT SCAN COUNTDOWN (Matches scanner.py & scan.yml)
+    // =========================================================================
+    const HKT_PARTS_FMT = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Hong_Kong',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    });
+
+    const NY_PARTS_FMT = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+
+    let cachedNextScan = null;
+
+    function getTzParts(date, fmt) {
+      const map = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type !== 'literal') map[p.type] = p.value;
+      }
+      map.hourNum = Number(map.hour) % 24;
+      map.minuteNum = Number(map.minute);
+      map.secondNum = Number(map.second || 0);
+      return map;
+    }
+
+    function detectActiveRegionsAt(date) {
+      const regions = [];
+      const hkt = getTzParts(date, HKT_PARTS_FMT);
+      if (hkt.weekday !== 'Sat' && hkt.weekday !== 'Sun') {
+        const hm = hkt.hourNum * 60 + hkt.minuteNum;
+        if ((hm >= 9 * 60 + 30 && hm <= 12 * 60 + 5) || (hm >= 13 * 60 && hm <= 16 * 60 + 5)) {
+          regions.push('HK');
+        }
+      }
+      const ny = getTzParts(date, NY_PARTS_FMT);
+      if (ny.weekday !== 'Sat' && ny.weekday !== 'Sun') {
+        const nyHm = ny.hourNum * 60 + ny.minuteNum;
+        if (nyHm >= 9 * 60 + 30 && nyHm <= 16 * 60 + 5) {
+          regions.push('US');
+        }
+      }
+      return regions;
+    }
+
+    function computeNextScanTarget(nowMs) {
+      const intervalMin = parseInt(state.scanInterval, 10) || 15;
+      const stepMs = intervalMin * 60 * 1000;
+      let candidateMs = (Math.floor(nowMs / stepMs) + 1) * stepMs;
+
+      // Search up to 5 days ahead (covers full weekend + Friday/Monday gaps)
+      const maxSteps = Math.ceil((5 * 24 * 60) / intervalMin);
+      for (let i = 0; i < maxSteps; i++) {
+        const d = new Date(candidateMs);
+        const regions = detectActiveRegionsAt(d);
+        if (regions.length > 0) {
+          const hkt = getTzParts(d, HKT_PARTS_FMT);
+          const hh = String(hkt.hourNum).padStart(2, '0');
+          const mm = String(hkt.minuteNum).padStart(2, '0');
+          return {
+            targetMs: candidateMs,
+            regions,
+            intervalMin,
+            targetLabelHkt: `${hkt.year}-${hkt.month}-${hkt.day} ${hh}:${mm} HKT`
+          };
+        }
+        candidateMs += stepMs;
+      }
+      return { targetMs: nowMs + stepMs, regions: [], intervalMin, targetLabelHkt: '' };
+    }
+
+    function formatCountdown(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const days = Math.floor(s / 86400);
+      const hrs = Math.floor((s % 86400) / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+
+      if (days > 0) {
+        return `${days}${t('daySuffix')} ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      }
+      if (hrs > 0) {
+        return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      }
+      return `${pad(mins)}:${pad(secs)}`;
+    }
+
+    function updateLiveClockAndCountdown() {
+      const now = new Date();
+      const nowMs = now.getTime();
+      const hkt = getTzParts(now, HKT_PARTS_FMT);
+      const hh = String(hkt.hourNum).padStart(2, '0');
+      const mm = String(hkt.minuteNum).padStart(2, '0');
+      const ss = String(hkt.secondNum).padStart(2, '0');
+      const wdMap = t('weekdays') || {};
+      const wdLabel = wdMap[hkt.weekday] || hkt.weekday;
+
+      const clockTextEl = document.getElementById('hktClockText');
+      const clockBadgeEl = document.getElementById('hktClockBadge');
+      if (clockTextEl) {
+        clockTextEl.textContent = `${wdLabel} ${hh}:${mm}:${ss} HKT`;
+      }
+      if (clockBadgeEl) {
+        clockBadgeEl.title = `${hkt.year}-${hkt.month}-${hkt.day} (${hkt.weekday}) Asia/Hong_Kong (UTC+8)`;
+      }
+
+      // Live market status dots in Session Strip
+      const activeNow = detectActiveRegionsAt(now);
+      const hkDot = document.getElementById('hkSessionDot');
+      const usDot = document.getElementById('usSessionDot');
+      if (hkDot) {
+        hkDot.className = activeNow.includes('HK')
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot'
+          : 'w-1.5 h-1.5 rounded-full bg-slate-600';
+      }
+      if (usDot) {
+        usDot.className = activeNow.includes('US')
+          ? 'w-1.5 h-1.5 rounded-full bg-cyan-400 live-dot'
+          : 'w-1.5 h-1.5 rounded-full bg-slate-600';
+      }
+
+      // Recompute next scan target when needed
+      const currentIntervalMin = parseInt(state.scanInterval, 10) || 15;
+      if (!cachedNextScan || cachedNextScan.intervalMin !== currentIntervalMin || nowMs >= cachedNextScan.targetMs) {
+        cachedNextScan = computeNextScanTarget(nowMs);
+      }
+
+      const diffSec = Math.max(0, Math.ceil((cachedNextScan.targetMs - nowMs) / 1000));
+      const marketTag = cachedNextScan.regions
+        .map(r => (r === 'HK' ? t('marketHK') : t('marketUS')))
+        .join('/');
+
+      const lblNextScanEl = document.getElementById('lblNextScan');
+      const countdownEl = document.getElementById('nextScanCountdown');
+      const nextBadgeEl = document.getElementById('nextScanBadge');
+      const nextDotEl = document.getElementById('nextScanDot');
+
+      if (lblNextScanEl) {
+        lblNextScanEl.textContent = marketTag ? `${t('nextScan')} (${marketTag}):` : `${t('nextScan')}:`;
+      }
+      if (countdownEl) {
+        countdownEl.textContent = formatCountdown(diffSec);
+      }
+      if (nextBadgeEl && nextDotEl) {
+        const isLiveSession = activeNow.length > 0;
+        nextBadgeEl.className = isLiveSession
+          ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono tabular-nums'
+          : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono tabular-nums';
+        nextDotEl.className = isLiveSession
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot shrink-0'
+          : 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+        nextBadgeEl.title = `${t('nextScanTooltip')}: ${cachedNextScan.targetLabelHkt}${marketTag ? ' (' + marketTag + ')' : ''}`;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initEvents();
       applyLanguage();
       syncAutoScanTimer();
       lucide.createIcons();
+      updateLiveClockAndCountdown();
+      setInterval(updateLiveClockAndCountdown, 1000);
       loadLiveSignals(false);
       setInterval(() => loadLiveSignals(false), 5 * 60 * 1000);
     });
