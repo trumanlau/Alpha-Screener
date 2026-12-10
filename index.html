@@ -103,6 +103,11 @@
           <span id="scanLabel">Auto-Alerts: ON</span>
         </button>
 
+        <button id="btnRefreshLive" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition cursor-pointer" title="Refresh live cloud signals now">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
+
         <button id="btnSimAlert" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/25 transition cursor-pointer" title="Trigger a simulated intraday buy alert">
           <i data-lucide="zap" class="w-3.5 h-3.5"></i>
           <span id="lblTestAlert" class="hidden sm:inline">Test Alert</span>
@@ -1974,12 +1979,12 @@
         autoAlertTimer = null;
       }
       if (state.autoAlertsOn) {
-        // Gentle demo cadence (every 45s) so it feels alive without spamming
+        // Poll real cloud signals.json every 3 minutes (zero fake demo alerts)
         autoAlertTimer = setInterval(() => {
-          if (state.autoAlertsOn && state.simIndex < LIVE_ALERT_POOL.length) {
-            triggerSimulatedAlert();
+          if (state.autoAlertsOn) {
+            loadLiveSignals(false);
           }
-        }, 45000);
+        }, 3 * 60 * 1000);
       }
     }
 
@@ -1992,7 +1997,7 @@
       const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
 
       setText('appTitle', t('appTitle'));
-      setText('feedBadge', t('feedBadge'));
+      setText('feedBadge', state.liveUpdatedAt ? ((state.lang === 'zh' ? '實時雲端行情 • ' : 'LIVE CLOUD • ') + state.liveUpdatedAt) : t('feedBadge'));
       setText('appSubtitle', t('appSubtitle'));
       setText('scanLabel', state.autoAlertsOn ? t('autoOn') : t('autoOff'));
       setText('lblTestAlert', t('testAlert'));
@@ -2223,7 +2228,8 @@
         syncAutoScanTimer();
       });
 
-      // Test Alert Buttons
+      // Manual Live Refresh + Test Alert Buttons
+      document.getElementById('btnRefreshLive').addEventListener('click', () => loadLiveSignals(true));
       document.getElementById('btnSimAlert').addEventListener('click', triggerSimulatedAlert);
       document.getElementById('btnDrawerTestAlert').addEventListener('click', triggerSimulatedAlert);
 
@@ -2377,9 +2383,10 @@
           state.alerts = payload.recent_alerts;
         }
 
+        state.liveUpdatedAt = payload.updated_at_hkt || '';
         const badge = document.getElementById('feedBadge');
         if (badge) {
-          badge.textContent = (state.lang === 'zh' ? '實時雲端行情 • ' : 'LIVE CLOUD • ') + (payload.updated_at_hkt || '');
+          badge.textContent = (state.lang === 'zh' ? '實時雲端行情 • ' : 'LIVE CLOUD • ') + state.liveUpdatedAt;
           badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         }
         renderTable();

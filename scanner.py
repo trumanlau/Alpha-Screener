@@ -327,21 +327,10 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
     smtp_email = os.environ.get("SMTP_EMAIL", "").strip()
     smtp_pass = os.environ.get("SMTP_APP_PASSWORD", "").strip()
     to_email = os.environ.get("ALERT_TO_EMAIL", smtp_email).strip()
-  
+
     resend_key = os.environ.get("RESEND_API_KEY", "").strip()
-    if resend_key and to_email:
-        try:
-            top = signals_to_alert[0]
-            subj = f"[ALPHA BUY ALERT] {top['ticker']} ({top['conviction']}/10) - {top['strategy']}"
-            body = {"from": "Alpha Screener <onboarding@resend.dev>", "to": [to_email], "subject": subj, "html": f"<p>Found {len(signals_to_alert)} setups &ge; 8.0/10. Top: <b>{top['ticker']}</b> ({top['conviction']}/10) @ {top['price']} | SL: {top['stopLoss']} | T1: {top['target1']}</p><p><a href='https://trumanlau.github.io/Alpha-Screener/'>Open Live Dashboard</a></p>"}
-            req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json", "User-Agent": "AlphaScreener/1.0"}, method="POST")
-            urllib.request.urlopen(req, timeout=20)
-            print(f"[EMAIL] Sent via Resend -> {to_email}")
-            return True
-        except Exception as exc:
-            print(f"[RESEND ERROR] {exc}")
-    if not smtp_email or not smtp_pass or not to_email:
-        print("[EMAIL] Skipped: SMTP_EMAIL / SMTP_APP_PASSWORD not set in environment.")
+    if not to_email:
+        print("[EMAIL] Skipped: ALERT_TO_EMAIL / SMTP_EMAIL not set.")
         return False
 
     max_buy_hkd = cfg.get("nav_hkd", 1000000) * cfg.get("max_single_pos_pct", 0.20)
@@ -366,7 +355,7 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
             """
         )
 
-    dash_link = cfg.get("dashboard_url", "").strip()
+    dash_link = cfg.get("dashboard_url", "").strip() or "https://trumanlau.github.io/Alpha-Screener/"
     dash_btn = (
         f'<p style="margin-top:16px;"><a href="{dash_link}" style="background:#10b981;color:#052e16;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">Open Live Alpha Dashboard &rarr;</a></p>'
         if dash_link
@@ -395,6 +384,36 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
     </div>
     """
 
+    # Primary: Resend HTTPS API (never blocked on GitHub Actions)
+    if resend_key:
+        try:
+            body = {
+                "from": "Alpha Screener <onboarding@resend.dev>",
+                "to": [to_email],
+                "subject": subject,
+                "html": html,
+            }
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=json.dumps(body).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {resend_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "AlphaScreener/1.0",
+                },
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=20)
+            print(f"[EMAIL] Sent via Resend for {[s['ticker'] for s in signals_to_alert]} -> {to_email}")
+            return True
+        except Exception as exc:
+            print(f"[RESEND ERROR] {exc}")
+
+    # Fallback: Gmail SMTP 587 STARTTLS
+    if not smtp_email or not smtp_pass:
+        print("[EMAIL] Skipped fallback: SMTP_EMAIL / SMTP_APP_PASSWORD not set.")
+        return False
+
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
     msg["From"] = smtp_email
@@ -409,7 +428,7 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
             server.ehlo()
             server.login(smtp_email, smtp_pass_clean)
             server.sendmail(smtp_email, [to_email], msg.as_string())
-        print(f"[EMAIL] Sent alert for {[s['ticker'] for s in signals_to_alert]} -> {to_email}")
+        print(f"[EMAIL] Sent via Gmail for {[s['ticker'] for s in signals_to_alert]} -> {to_email}")
         return True
     except Exception as exc:
         print(f"[EMAIL ERROR] Could not send email ({exc}). Dashboard will still update.")
@@ -480,12 +499,20 @@ def run_scan(force_region: Optional[str] = None) -> None:
                 history[s["ticker"]] = now_hkt.isoformat()
             save_json(history_path, history)
 
+    # Preserve the other market's latest signals so HK & US stay visible side-by-side
+    existing_payload = load_json(DATA_DIR / "signals.json", {})
+    prev_signals = existing_payload.get("signals", []) if isinstance(existing_payload, dict) else []
+    kept_other_market = [s for s in prev_signals if s.get("region") not in active_regions]
+    merged_signals = signals + kept_other_market
+    merged_signals.sort(key=lambda x: x.get("conviction", 0), reverse=True)
+    merged_signals = merged_signals[:max_out]
+
     # Save live signals.json for GitHub Pages / local dashboard
     payload = {
         "updated_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "active_regions": active_regions,
         "scanned_count": len(tickers),
-        "signals": signals,
+        "signals": merged_signals,
         "recent_alerts": [
             {
                 "id": f"live-{s['ticker']}-{now_hkt.strftime('%H%M')}",
@@ -499,8 +526,8 @@ def run_scan(force_region: Optional[str] = None) -> None:
                 "channel": "Gmail + Live Dashboard",
                 "unread": True,
             }
-            for s in signals
-            if s["conviction"] >= min_conv
+            for s in merged_signals
+            if s.get("conviction", 0) >= min_conv
         ][:12],
     }
     save_json(DATA_DIR / "signals.json", payload)
