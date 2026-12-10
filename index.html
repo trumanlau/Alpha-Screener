@@ -77,9 +77,12 @@
           <i data-lucide="radar" class="w-5 h-5"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 id="appTitle" class="text-sm sm:text-base font-bold tracking-tight text-white">HK &amp; US Alpha Screener</h1>
-            <span id="feedBadge" class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Simulated Feed</span>
+            <span id="feedBadge" class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono tabular-nums" title="Live Hong Kong Time (UTC+8)">
+              <span id="feedBadgeDot" class="w-1.5 h-1.5 rounded-full bg-cyan-400 live-dot shrink-0"></span>
+              <span id="feedBadgeText">Simulated Feed</span>
+            </span>
           </div>
           <p id="appSubtitle" class="text-[11px] text-slate-400">2-Month Absolute Return Competition &bull; Intraday Auto-Alert Prototype</p>
         </div>
@@ -140,10 +143,11 @@
           </span>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <!-- Live HKT Clock & Next Scan Countdown -->
-          <span id="hktClockBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-slate-200 font-mono tabular-nums" title="Hong Kong Time (UTC+8)">
-            <i data-lucide="clock" class="w-3 h-3 text-cyan-400 shrink-0"></i>
-            <span id="hktClockText">--:--:-- HKT</span>
+          <!-- Last Scan Timestamp & Next Scan Countdown -->
+          <span id="lastScanBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-slate-300 font-mono tabular-nums" title="Latest cloud scan timestamp">
+            <i data-lucide="history" class="w-3 h-3 text-slate-400 shrink-0"></i>
+            <span id="lblLastScan" class="font-sans font-medium text-slate-400">Last Scan:</span>
+            <strong id="lastScanText" class="text-slate-200">--</strong>
           </span>
           <span id="nextScanBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono tabular-nums" title="Countdown to next scheduled scan">
             <span id="nextScanDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot shrink-0"></span>
@@ -556,6 +560,8 @@
         usSessionHours: '22:30–05:00 HKT (No Pre/After-Hours)',
         alertThresh: 'Alert Threshold:',
         interval: 'Interval:',
+        liveCloudPrefix: 'LIVE CLOUD',
+        lastScan: 'Last Scan:',
         nextScan: 'Next Scan',
         nextScanTooltip: 'Next scheduled scan',
         marketHK: 'HKEX',
@@ -672,6 +678,8 @@
         usSessionHours: '22:30–05:00 HKT (不支援盤前盤後)',
         alertThresh: '預警門檻:',
         interval: '掃描頻率:',
+        liveCloudPrefix: '實時雲端',
+        lastScan: '上次掃描:',
         nextScan: '下次掃描',
         nextScanTooltip: '下次排程掃描',
         marketHK: '港股',
@@ -2020,7 +2028,7 @@
       const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
 
       setText('appTitle', t('appTitle'));
-      setText('feedBadge', state.liveUpdatedAt ? ((state.lang === 'zh' ? '實時雲端行情 • ' : 'LIVE CLOUD • ') + state.liveUpdatedAt) : t('feedBadge'));
+      setText('lblLastScan', t('lastScan'));
       setText('appSubtitle', t('appSubtitle'));
       setText('scanLabel', state.autoAlertsOn ? t('autoOn') : t('autoOff'));
       setText('lblTestAlert', t('testAlert'));
@@ -2410,11 +2418,7 @@
         }
 
         state.liveUpdatedAt = payload.updated_at_hkt || '';
-        const badge = document.getElementById('feedBadge');
-        if (badge) {
-          badge.textContent = (state.lang === 'zh' ? '實時雲端行情 • ' : 'LIVE CLOUD • ') + state.liveUpdatedAt;
-          badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        }
+        updateLiveClockAndCountdown();
         renderTable();
         renderSelectedDetail();
         renderAlertFeed();
@@ -2536,16 +2540,29 @@
       const hh = String(hkt.hourNum).padStart(2, '0');
       const mm = String(hkt.minuteNum).padStart(2, '0');
       const ss = String(hkt.secondNum).padStart(2, '0');
-      const wdMap = t('weekdays') || {};
-      const wdLabel = wdMap[hkt.weekday] || hkt.weekday;
+      const liveDateTimeHkt = `${hkt.year}-${hkt.month}-${hkt.day} ${hh}:${mm}:${ss} HKT`;
 
-      const clockTextEl = document.getElementById('hktClockText');
-      const clockBadgeEl = document.getElementById('hktClockBadge');
-      if (clockTextEl) {
-        clockTextEl.textContent = `${wdLabel} ${hh}:${mm}:${ss} HKT`;
+      // Update top-left LIVE CLOUD badge as the live ticking HKT clock
+      const feedBadgeEl = document.getElementById('feedBadge');
+      const feedDotEl = document.getElementById('feedBadgeDot');
+      const feedTextEl = document.getElementById('feedBadgeText');
+      const isLive = Boolean(state.liveUpdatedAt);
+      if (feedBadgeEl && feedDotEl && feedTextEl) {
+        const prefix = isLive ? t('liveCloudPrefix') : t('feedBadge');
+        feedTextEl.textContent = `${prefix} \u2022 ${liveDateTimeHkt}`;
+        feedBadgeEl.className = isLive
+          ? 'inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono tabular-nums'
+          : 'inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono tabular-nums';
+        feedDotEl.className = isLive
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot shrink-0'
+          : 'w-1.5 h-1.5 rounded-full bg-cyan-400 live-dot shrink-0';
+        feedBadgeEl.title = `${hkt.year}-${hkt.month}-${hkt.day} (${hkt.weekday}) Asia/Hong_Kong (UTC+8)`;
       }
-      if (clockBadgeEl) {
-        clockBadgeEl.title = `${hkt.year}-${hkt.month}-${hkt.day} (${hkt.weekday}) Asia/Hong_Kong (UTC+8)`;
+
+      // Update Last Scan badge in Session Strip
+      const lastScanTextEl = document.getElementById('lastScanText');
+      if (lastScanTextEl) {
+        lastScanTextEl.textContent = state.liveUpdatedAt || '--';
       }
 
       // Live market status dots in Session Strip
