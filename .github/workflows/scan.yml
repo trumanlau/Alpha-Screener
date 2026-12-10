@@ -2,9 +2,7 @@ name: HK & US Intraday Alpha Scanner
 
 on:
   schedule:
-    # HKEX Regular Hours: Mon-Fri 09:30-16:15 HKT (01:30-08:15 UTC)
     - cron: '*/15 1-8 * * 1-5'
-    # US Regular Hours: Mon-Fri 21:30-05:15 HKT (13:30-21:15 UTC)
     - cron: '*/15 13-21 * * 1-5'
   workflow_dispatch:
     inputs:
@@ -31,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run 15-minute HK & US Pattern Scanner
+      - name: Run 15-minute HK & US Pattern Scanner & Exit Monitor
         env:
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
@@ -43,6 +41,7 @@ jobs:
           else
             python scanner.py
           fi
+          python exit_monitor.py
 
       - name: Commit updated live signals to GitHub Pages
         run: |
