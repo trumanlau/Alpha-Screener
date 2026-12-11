@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """
-HK & US Alpha Screener — Live Intraday Pattern Scanner & Email Alert Engine
+HK & US Alpha Screener — Option C Multi-Strategy & Walk-Forward ML Scanner
 Designed for the 2-Month Absolute Return Competition (Rule 3.1 Compliant).
+
+Strategies (3-Year Backtested):
+  1. Oversold Reversal  — All-weather panic washout on primary-uptrend stocks (64.5% win, Hybrid 5-EMA exit)
+  2. RS Pullback        — Uptrending 60D RS leaders pulling back to 10-EMA (64.2% win, Hybrid 5-EMA exit)
+  3. BB Squeeze         — Volatility squeeze breakout in Strong Bull regime only (PF 1.62, 20-EMA trail)
+  4. 20D Trend          — 20-day trend breakout in Strong Bull regime only (PF 1.70, 20-EMA trail)
+  5. HK Bear CBBC       — Dead-cat bounce fade via HK Bear CBBC in Deep Bear only (59.7% win, DD hedge)
 
 Usage:
   python scanner.py                  # Auto-detects active HK or US regular session
@@ -13,6 +20,7 @@ Usage:
 
 import argparse
 import json
+import math
 import os
 import smtplib
 import time
@@ -21,7 +29,7 @@ from datetime import datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -33,6 +41,9 @@ US_EAST = pytz.timezone("America/New_York")
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 DATA_DIR.mkdir(exist_ok=True)
+
+INVERSE_TICKERS = {"SQQQ", "SOXS", "LABD", "7552.HK", "7500.HK"}
+BULL_LEV_TICKERS = {"TQQQ", "SOXL", "LABU", "NVDL", "TSLL", "UPRO", "7226.HK", "7200.HK"}
 
 
 def load_json(path: Path, default: Any) -> Any:
@@ -107,164 +118,326 @@ def extract_ticker_df(raw: pd.DataFrame, ticker: str, single: bool) -> Optional[
         return None
 
 
+def compute_benchmark_regime(df_idx: Optional[pd.DataFrame]) -> Dict[str, Any]:
+    """Classify benchmark index into STRONG BULL / NEUTRAL / DEEP BEAR."""
+    default = {
+        "label": "NEUTRAL",
+        "bull": False,
+        "strong_bull": False,
+        "deep_bear": False,
+        "dist50": 0.0,
+        "ret20": 0.0,
+    }
+    if df_idx is None or len(df_idx) < 55:
+        return default
+
+    c = df_idx["Close"].to_numpy(dtype=float)
+    e20 = df_idx["Close"].ewm(span=20, adjust=False).mean().to_numpy(dtype=float)
+    s50 = df_idx["Close"].rolling(50, min_periods=20).mean().to_numpy(dtype=float)
+
+    price = c[-1]
+    dist50 = ((price - s50[-1]) / s50[-1]) * 100.0 if s50[-1] > 0 else 0.0
+    ret20 = ((price / c[-21]) - 1.0) * 100.0 if len(c) > 21 and c[-21] > 0 else 0.0
+    e20_slope = ((e20[-1] - e20[-6]) / e20[-6]) * 100.0 if len(e20) > 6 and e20[-6] > 0 else 0.0
+
+    bull = bool((price > s50[-1]) and (e20_slope >= -0.3))
+    strong_bull = bool(bull and (ret20 > 1.0))
+    deep_bear = bool((price < s50[-1]) and (e20[-1] < s50[-1]))
+
+    if strong_bull:
+        label = "STRONG BULL"
+    elif deep_bear:
+        label = "DEEP BEAR"
+    elif bull:
+        label = "BULL"
+    else:
+        label = "CHOP / BEAR"
+
+    return {
+        "label": label,
+        "bull": bull,
+        "strong_bull": strong_bull,
+        "deep_bear": deep_bear,
+        "dist50": round(dist50, 2),
+        "ret20": round(ret20, 2),
+    }
+
+
+def score_with_ml(
+    feat_dict: Dict[str, float],
+    strategy: str,
+    ml_model: Optional[Dict[str, Any]],
+) -> Dict[str, float]:
+    """Compute calibrated ML win probability and expected-return conviction score (1.0 - 9.9)."""
+    if ml_model and "features" in ml_model and "coef" in ml_model:
+        feats = ml_model["features"]
+        means = ml_model["scaler_mean"]
+        scales = ml_model["scaler_scale"]
+        coefs = ml_model["coef"]
+        z = float(ml_model.get("intercept", 0.0))
+        for fname, mu, sc, w in zip(feats, means, scales, coefs):
+            val = float(feat_dict.get(fname, 0.0))
+            z += ((val - mu) / (sc if sc > 1e-9 else 1.0)) * w
+        z = max(-10.0, min(10.0, z))
+        p_win = 1.0 / (1.0 + math.exp(-z))
+        p_win = max(0.18, min(0.85, p_win))
+
+        payoff = ml_model.get("strategy_payoffs", {}).get(
+            strategy, {"avg_win_pct": 4.8, "avg_loss_pct": 4.8}
+        )
+        avg_w = float(payoff.get("avg_win_pct", 4.8))
+        avg_l = float(payoff.get("avg_loss_pct", 4.8))
+        exp_ret = p_win * avg_w - (1.0 - p_win) * avg_l
+        conviction = round(max(1.0, min(9.9, 6.6 + exp_ret * 0.9)), 1)
+        return {
+            "p_win_pct": round(p_win * 100.0, 1),
+            "exp_ret_pct": round(exp_ret, 2),
+            "conviction": conviction,
+        }
+
+    # Clean fallback if data/ml_model.json has not been generated yet
+    p_fallback = 0.62 if strategy in ("Oversold Reversal", "RS Pullback") else (0.58 if strategy == "HK Bear CBBC" else 0.42)
+    exp_ret = 1.4
+    return {
+        "p_win_pct": round(p_fallback * 100.0, 1),
+        "exp_ret_pct": exp_ret,
+        "conviction": 7.9,
+    }
+
+
 def analyze_ticker(
     item: Dict[str, Any],
     df_15m: pd.DataFrame,
     df_1d: pd.DataFrame,
+    regime: Dict[str, Any],
+    vix_val: float,
+    ml_model: Optional[Dict[str, Any]],
     now_hkt: datetime,
 ) -> Optional[Dict[str, Any]]:
-    """Run VCP Breakout, 15m ORB, Trend Pullback, and HK CBBC Amplifier detectors."""
+    """Run Option C 5-Strategy Detector + Walk-Forward ML Scoring."""
+    tk = item["ticker"]
+    if tk in INVERSE_TICKERS or tk in BULL_LEV_TICKERS:
+        return None
+    if len(df_1d) < 85:
+        return None
+
     close_15m = df_15m["Close"]
-    vol_15m = df_15m["Volume"].fillna(0)
     price = float(close_15m.iloc[-1])
     if price <= 0:
         return None
 
-    # Daily context
-    daily_close = df_1d["Close"]
-    prev_day_close = float(daily_close.iloc[-2]) if len(daily_close) >= 2 else float(close_15m.iloc[0])
+    # Sync latest daily bar with live intraday price
+    df_d = df_1d.copy()
+    df_d["Volume"] = df_d["Volume"].fillna(0)
+    last_15m_date = df_15m.index[-1].date()
+    today_15m = df_15m[df_15m.index.date == last_15m_date]
+    today_high = float(today_15m["High"].max()) if len(today_15m) else price
+    today_low = float(today_15m["Low"].min()) if len(today_15m) else price
+
+    if df_d.index[-1].date() == last_15m_date:
+        df_d.iloc[-1, df_d.columns.get_loc("Close")] = price
+        df_d.iloc[-1, df_d.columns.get_loc("High")] = max(float(df_d["High"].iloc[-1]), today_high)
+        df_d.iloc[-1, df_d.columns.get_loc("Low")] = min(float(df_d["Low"].iloc[-1]), today_low)
+
+    daily_close = df_d["Close"]
+    daily_high = df_d["High"]
+    daily_low = df_d["Low"]
+    daily_vol = df_d["Volume"]
+
+    prev_day_close = float(daily_close.iloc[-2]) if len(daily_close) >= 2 else price
     change_pct = ((price - prev_day_close) / prev_day_close) * 100.0 if prev_day_close > 0 else 0.0
+    ret5 = ((price / float(daily_close.iloc[-6])) - 1.0) * 100.0 if len(daily_close) >= 6 else 0.0
+    ret20 = ((price / float(daily_close.iloc[-21])) - 1.0) * 100.0 if len(daily_close) >= 21 else 0.0
+    ret60 = ((price / float(daily_close.iloc[-61])) - 1.0) * 100.0 if len(daily_close) >= 61 else 0.0
+    rs20 = ret20 - float(regime.get("ret20", 0.0))
 
+    ema5_d = float(daily_close.ewm(span=5, adjust=False).mean().iloc[-1])
     ema10_d = float(daily_close.ewm(span=10, adjust=False).mean().iloc[-1])
-    ema20_d = float(daily_close.ewm(span=20, adjust=False).mean().iloc[-1])
-    sma50_d = float(daily_close.rolling(min(50, len(daily_close))).mean().iloc[-1])
-    high_20d = float(df_1d["High"].tail(20).max())
-    atr_d = compute_atr(df_1d, 14)
+    ema20_series = daily_close.ewm(span=20, adjust=False).mean()
+    ema20_d = float(ema20_series.iloc[-1])
+    sma50_d = float(daily_close.rolling(50, min_periods=20).mean().iloc[-1])
+    sma200_d = float(daily_close.rolling(200, min_periods=80).mean().iloc[-1])
+    std20_series = daily_close.rolling(20, min_periods=10).std().fillna(0)
+    bb_up_series = ema20_series + 2.0 * std20_series
+    bb_lo_series = ema20_series - 2.0 * std20_series
+    bb_up = float(bb_up_series.iloc[-1])
+    bb_lo = float(bb_lo_series.iloc[-1])
 
-    # Intraday metrics
-    ema20_15m = close_15m.ewm(span=20, adjust=False).mean()
-    sma50_15m = close_15m.rolling(min(50, len(close_15m))).mean()
-    rsi_14 = compute_rsi(close_15m, 14)
+    bb_width = (bb_up_series - bb_lo_series) / ema20_series.replace(0, np.nan)
+    bb_w_p25_prev = float(bb_width.rolling(60, min_periods=30).quantile(0.25).iloc[-2]) if len(bb_width) >= 32 else 0.0
+    bb_w_prev = float(bb_width.iloc[-2]) if len(bb_width) >= 2 else 1.0
 
-    avg_vol_20 = float(vol_15m.iloc[-21:-1].mean()) if len(vol_15m) > 21 else float(vol_15m.mean())
-    recent_vol = float(vol_15m.tail(2).mean())
-    rvol = round(recent_vol / avg_vol_20, 2) if avg_vol_20 > 0 else 1.0
-    rvol = min(rvol, 9.9)
+    high_20d_prev = float(daily_high.iloc[-21:-1].max()) if len(daily_high) >= 21 else float(daily_high.max())
+    atr_d = compute_atr(df_d, 14)
+    rsi14_d = compute_rsi(daily_close, 14)
+    rsi2_d = compute_rsi(daily_close, 2)
 
-    # Today's session bars (for 15m ORB)
-    last_date = df_15m.index[-1].date()
-    today_bars = df_15m[df_15m.index.date == last_date]
-    orb_high = float(today_bars["High"].iloc[0]) if len(today_bars) >= 1 else float(df_15m["High"].iloc[-5])
-    orb_low = float(today_bars["Low"].iloc[0]) if len(today_bars) >= 1 else float(df_15m["Low"].iloc[-5])
-    vwap = float(
-        ((today_bars["High"] + today_bars["Low"] + today_bars["Close"]) / 3 * today_bars["Volume"]).sum()
-        / max(1.0, today_bars["Volume"].sum())
-    ) if len(today_bars) >= 1 else price
+    avg_vol_20d = float(daily_vol.iloc[-21:-1].mean()) if len(daily_vol) >= 21 else float(daily_vol.mean())
+    rvol_d = round(min(5.0, float(daily_vol.iloc[-1]) / avg_vol_20d), 2) if avg_vol_20d > 0 else 1.0
 
-    # Volatility Contraction ratio (5-day range vs 15-day range)
-    r5 = float((df_1d["High"].tail(5).max() - df_1d["Low"].tail(5).min()) / price)
-    r15 = float((df_1d["High"].tail(15).max() - df_1d["Low"].tail(15).min()) / price)
-    vcp_tightness = r5 / r15 if r15 > 0 else 1.0
+    bar_rng = float(daily_high.iloc[-1] - daily_low.iloc[-1])
+    close_pos = float((price - daily_low.iloc[-1]) / bar_rng) if bar_rng > 0 else 0.5
 
-    # --- Strategy Detection ---
+    is_cbbc_elig = item["region"] == "HK" and item.get("instrumentType") == "CBBC_ELIGIBLE"
+
+    # --- Option C 5-Strategy Detection ---
     strategy = None
+    direction = "LONG"
     pattern_name = ""
     pattern_name_zh = ""
-    pattern_type = "triangle"
-    pattern_score = 6.0
-    thesis_en = ""
-    thesis_zh = ""
+    pattern_type = "pullback"
     entry_note_en = ""
     entry_note_zh = ""
+    thesis_en = ""
+    thesis_zh = ""
+    stop_mult = 2.0
 
-    # 1. VCP Breakout: Tight base near 20D high + upward expansion + RVOL
-    if vcp_tightness <= 0.65 and price >= high_20d * 0.975 and price > ema20_d and rvol >= 1.35:
-        strategy = "VCP Breakout"
-        pattern_name = "Volatility Contraction Breakout"
-        pattern_name_zh = "波動率收縮突破 (VCP)"
-        pattern_type = "triangle"
-        pattern_score = min(9.8, 7.6 + (0.65 - vcp_tightness) * 5.0 + (0.5 if price >= high_20d else 0.0))
-        entry_note_en = f"Breaking near 20D pivot ({high_20d:.2f}) on {rvol:.1f}x RVOL"
-        entry_note_zh = f"以 {rvol:.1f} 倍量比突破 20 日樞紐位 ({high_20d:.2f})"
-        thesis_en = f"Tight consolidation (5D/15D range ratio {vcp_tightness:.2f}) resolving upward above rising 20-EMA with expanding volume."
-        thesis_zh = f"近期波動顯著收斂 (5日/15日波幅比 {vcp_tightness:.2f}) 並於上升 20-EMA 上方放量突破。"
-
-    # 2. 15m ORB: Above first 15m high, above VWAP, positive momentum
-    elif len(today_bars) >= 2 and price > orb_high and price >= vwap and change_pct >= 0.8 and rvol >= 1.3:
-        strategy = "15m ORB"
-        pattern_name = "15m Opening Range Breakout"
-        pattern_name_zh = "15分鐘開盤區間突破 (ORB)"
-        pattern_type = "orb"
-        pattern_score = min(9.6, 7.4 + min(1.5, change_pct * 0.25) + (0.5 if price > ema20_d else 0.0))
-        entry_note_en = f"Cleared 15m ORB high ({orb_high:.2f}) & holding above VWAP ({vwap:.2f})"
-        entry_note_zh = f"站穩 15 分鐘開盤高點 ({orb_high:.2f}) 及 VWAP ({vwap:.2f}) 上方"
-        thesis_en = f"Strong intraday opening drive clearing {orb_high:.2f} with {rvol:.1f}x relative volume and clean VWAP support."
-        thesis_zh = f"早盤動能強勁，以 {rvol:.1f} 倍量比突破開盤高點 {orb_high:.2f} 並獲 VWAP 承接。"
-
-    # 3. Trend Pullback: Uptrend (price > SMA50 & EMA20 > SMA50), near EMA10/20, bullish bounce
-    elif price > sma50_d and ema20_d >= sma50_d * 0.99 and abs(price - ema10_d) / price <= 0.025 and change_pct >= 0.4:
-        strategy = "Trend Pullback"
-        pattern_name = "10/20-EMA Trend Pullback Reclaim"
-        pattern_name_zh = "10/20 日均線趨勢回踩反彈"
+    # 1. Oversold Reversal (All-Weather, 64.5% historical win, Hybrid 5-EMA exit)
+    if price >= sma200_d * 0.97 and (rsi14_d <= 34.0 or (price < bb_lo and rsi2_d <= 15.0)) and ret5 <= -4.5:
+        strategy = "Oversold Reversal"
+        pattern_name = f"Oversold Panic Flush (RSI14 {rsi14_d:.0f} / RSI2 {rsi2_d:.0f})"
+        pattern_name_zh = f"超賣恐慌洗盤反彈 (RSI14 {rsi14_d:.0f} / RSI2 {rsi2_d:.0f})"
         pattern_type = "pullback"
-        pattern_score = min(9.2, 7.3 + (0.8 if 50 <= rsi_14 <= 66 else 0.3) + (0.5 if rvol >= 1.4 else 0.0))
-        entry_note_en = f"Reclaiming 10-EMA ({ema10_d:.2f}) inside established uptrend"
-        entry_note_zh = f"上升趨勢中精準回踩並收復 10-EMA ({ema10_d:.2f})"
-        thesis_en = f"Orderly pullback to rising 10/20-EMA above 50-SMA ({sma50_d:.2f}) with fresh buyer support."
-        thesis_zh = f"穩守 50 日均線 ({sma50_d:.2f}) 上方，有序回踩 10/20-EMA 後出現買盤回流。"
+        stop_mult = 2.0
+        entry_note_en = f"5D flush {ret5:.1f}% above 200-SMA ({sma200_d:.2f}); snapback target 5-EMA ({ema5_d:.2f})"
+        entry_note_zh = f"穩守 200 日線 ({sma200_d:.2f}) 上方急跌 {ret5:.1f}%；反彈目標 5-EMA ({ema5_d:.2f})"
+        thesis_en = f"High-probability mean-reversion flush (5D {ret5:.1f}%, RSI14 {rsi14_d:.1f}, RSI2 {rsi2_d:.1f}) in a primary-uptrend leader. Backtested 64.5% win rate over 3Y."
+        thesis_zh = f"長期上升趨勢標的出現短線超賣急跌 (5日 {ret5:.1f}%，RSI14 {rsi14_d:.1f})，三年回測勝率 64.5%，適合快進快出博反彈。"
+
+    # 2. RS Pullback (All-Weather 60D RS leaders pulling back to 10-EMA, 64.2% win)
+    elif ret60 >= 15.0 and rs20 >= 5.0 and price > sma50_d and sma50_d > sma200_d and rsi2_d <= 22.0 and price <= ema10_d:
+        strategy = "RS Pullback"
+        pattern_name = f"60D RS Leader Dip (RS +{rs20:.1f}%, RSI2 {rsi2_d:.0f})"
+        pattern_name_zh = f"強勢領漲股回踩 (相對強弱 +{rs20:.1f}%，RSI2 {rsi2_d:.0f})"
+        pattern_type = "pullback"
+        stop_mult = 2.0
+        entry_note_en = f"Top momentum leader (+{ret60:.0f}% 60D) dipping to 10-EMA ({ema10_d:.2f})"
+        entry_note_zh = f"60日強勢領漲股 (+{ret60:.0f}%) 回踩 10-EMA ({ema10_d:.2f}) 低吸窗口"
+        thesis_en = f"Strong institutional leader (+{ret60:.1f}% 60D, +{rs20:.1f}% RS vs index) above 50/200-SMA with brief RSI(2)={rsi2_d:.0f} dip."
+        thesis_zh = f"機構強勢領漲股 (60日 +{ret60:.1f}%，跑贏大市 +{rs20:.1f}%) 穩守 50/200 日線，短線 RSI(2)={rsi2_d:.0f} 回踩買點。"
+
+    # 3. BB Squeeze Breakout (Strong Bull Only, PF 1.62, 20-EMA wide trail)
+    elif regime["strong_bull"] and bb_w_prev <= bb_w_p25_prev and price > bb_up and price > sma50_d and rvol_d >= 1.3:
+        strategy = "BB Squeeze"
+        pattern_name = "Bollinger Squeeze Volatility Expansion"
+        pattern_name_zh = "布林帶極致擠壓放量突破"
+        pattern_type = "triangle"
+        stop_mult = 2.0
+        entry_note_en = f"Breaking upper BB ({bb_up:.2f}) out of 60D squeeze on {rvol_d:.1f}x Vol"
+        entry_note_zh = f"以 {rvol_d:.1f} 倍量比向上突破 60 日布林擠壓上軌 ({bb_up:.2f})"
+        thesis_en = f"Strong Bull regime ({regime['label']}). Volatility compressed to bottom quartile then expanded upward above 50-SMA — ride trend with 20-EMA trail."
+        thesis_zh = f"強牛市況 ({regime['label']}) 下波動率壓縮至 60 日低位後放量向上突破，建議以 20-EMA 移動止盈捕捉主升浪。"
+
+    # 4. 20D Trend Breakout (Strong Bull Only, PF 1.70, 20-EMA wide trail)
+    elif regime["strong_bull"] and price > high_20d_prev and price > sma50_d and price > sma200_d and rs20 >= 3.0:
+        strategy = "20D Trend"
+        pattern_name = f"20-Day High Trend Breakout (RS +{rs20:.1f}%)"
+        pattern_name_zh = f"20 日新高趨勢突破 (跑贏大市 +{rs20:.1f}%)"
+        pattern_type = "orb"
+        stop_mult = 2.5
+        entry_note_en = f"Cleared 20D high ({high_20d_prev:.2f}) in Strong Bull tape"
+        entry_note_zh = f"強牛市況中突破 20 日高點 ({high_20d_prev:.2f})"
+        thesis_en = f"Confirmed Strong Bull breakout above 20D high ({high_20d_prev:.2f}) & 50/200-SMA with +{rs20:.1f}% relative strength. Wide 20-EMA trail lets big winners run."
+        thesis_zh = f"強牛市況下放量突破 20 日新高 ({high_20d_prev:.2f})，相對大市強勢 +{rs20:.1f}%，以寬鬆 20-EMA 追蹤趨勢利潤。"
+
+    # 5. HK Bear CBBC Fade (Deep Bear HK Only, 59.7% win, drawdown hedge)
+    elif is_cbbc_elig and regime["deep_bear"] and price < sma50_d and ema20_d < sma50_d and rsi2_d >= 82.0 and ret5 >= 3.5 and price >= ema10_d:
+        strategy = "HK Bear CBBC"
+        direction = "BEAR"
+        safe_call = round(price * 1.11, 2)
+        pattern_name = f"Bear Rally Fade -> Bear CBBC (Call >= {safe_call})"
+        pattern_name_zh = f"熊市反彈遇阻 → 活躍熊證 (收回價 ≥ {safe_call})"
+        pattern_type = "triangle"
+        stop_mult = 2.0
+        entry_note_en = f"Weak HK stock popped +{ret5:.1f}% (RSI2 {rsi2_d:.0f}); pick Bear CBBC call >= {safe_call}"
+        entry_note_zh = f"弱勢港股反彈 +{ret5:.1f}% (RSI2 {rsi2_d:.0f})；挑選收回價 ≥ {safe_call} 熊證"
+        thesis_en = f"HSI in Deep Bear regime. Downtrending stock (<50-SMA, 20-EMA<50-SMA) overbought on dead-cat bounce — fade back toward 5-EMA ({ema5_d:.2f}) as bear-market hedge."
+        thesis_zh = f"恒指處於深度熊市，弱勢股短線超買反彈 (RSI2 {rsi2_d:.0f})，以活躍熊證博回落至 5-EMA ({ema5_d:.2f}) 對沖組合回撤。"
 
     if not strategy:
         return None
 
-    # 4. Upgrade eligible HK high-conviction breakout to CBBC Amplifier if strong momentum
-    is_cbbc = False
-    if item["region"] == "HK" and item["instrumentType"] == "CBBC_ELIGIBLE" and rvol >= 1.8 and change_pct >= 1.8:
-        is_cbbc = True
-        strategy = "CBBC Amplifier"
-        safe_call = round(price * 0.89, 2)
-        pattern_name = f"HK Breakout -> Bull CBBC (Call <= {safe_call})"
-        pattern_name_zh = f"正股突破 → 活躍牛證 (收回價 ≤ {safe_call})"
-        entry_note_en = f"Underlying breakout; pick liquid Bull CBBC with call <= {safe_call} (~11% buffer)"
-        entry_note_zh = f"正股放量突破；挑選收回價 ≤ {safe_call} (約 11% 安全墊) 之活躍牛證"
-        thesis_en = f"High-conviction HK breakout ({rvol:.1f}x RVOL). Consider 4x-6x Bull CBBC within 20% NAV cap to amplify absolute return."
-        thesis_zh = f"港股強勢突破 (量比 {rvol:.1f}x)，可考慮於 20% 上限內配置 4–6 倍槓桿牛證放大絕對回報。"
-
-    # --- 4-Factor Conviction Scoring (1.0 - 10.0) ---
-    vol_score = round(min(9.9, max(5.5, 6.2 + (rvol - 1.0) * 1.4)), 1)
-    mom_score = round(min(9.8, max(5.5, 8.8 - abs(rsi_14 - 63.0) * 0.12)), 1)
-    trend_score = round(
-        min(
-            9.8,
-            6.5
-            + (1.2 if price > ema20_d else 0.0)
-            + (1.0 if ema20_d > sma50_d else 0.0)
-            + (0.8 if change_pct > 1.5 else 0.3),
-        ),
-        1,
-    )
-    pattern_score = round(pattern_score, 1)
-    conviction = round(
-        pattern_score * 0.35 + vol_score * 0.25 + mom_score * 0.20 + trend_score * 0.20,
-        1,
-    )
-
+    # --- Build ML Feature Vector & Score ---
+    feat_dict = {
+        "rsi14": float(rsi14_d),
+        "rsi2": float(rsi2_d),
+        "dist_e10_atr": float((price - ema10_d) / max(1e-6, atr_d)),
+        "dist_e20_atr": float((price - ema20_d) / max(1e-6, atr_d)),
+        "dist_s50_pct": float(((price - sma50_d) / sma50_d) * 100.0) if sma50_d > 0 else 0.0,
+        "dist_s200_pct": float(((price - sma200_d) / sma200_d) * 100.0) if sma200_d > 0 else 0.0,
+        "atr_pct": float((atr_d / price) * 100.0),
+        "ret1": float(change_pct),
+        "ret5": float(ret5),
+        "ret20": float(ret20),
+        "rs20": float(rs20),
+        "rvol": float(rvol_d),
+        "close_pos": float(close_pos),
+        "idx_dist50": float(regime["dist50"]),
+        "idx_ret20": float(regime["ret20"]),
+        "idx_bull": 1.0 if regime["bull"] else 0.0,
+        "vix": float(vix_val),
+        "is_hk": 1.0 if item["region"] == "HK" else 0.0,
+        "strat_oversold": 1.0 if strategy == "Oversold Reversal" else 0.0,
+        "strat_pullback": 1.0 if strategy == "RS Pullback" else 0.0,
+        "strat_squeeze": 1.0 if strategy == "BB Squeeze" else 0.0,
+        "strat_trend": 1.0 if strategy == "20D Trend" else 0.0,
+        "strat_bear_cbbc": 1.0 if strategy == "HK Bear CBBC" else 0.0,
+    }
+    ml_res = score_with_ml(feat_dict, strategy, ml_model)
+    conviction = ml_res["conviction"]
     if conviction < 6.8:
         return None
 
-    # --- Stop-Loss & Exit Targets (ATR + Structure) ---
-    atr_mult = float(item.get("atr_mult", 1.5))
-    stop_atr = price - atr_d * atr_mult
-    stop_struct = min(orb_low, ema20_d) if strategy == "15m ORB" else ema20_d * 0.985
-    stop_loss = round(max(price * 0.91, min(price * 0.975, max(stop_atr, stop_struct * 0.99))), 2)
-    risk = max(price * 0.015, price - stop_loss)
-    target1 = round(price + risk * 2.0, 2)
-    target2 = round(price + risk * 3.4, 2)
-    stop_pct = round(((stop_loss - price) / price) * 100.0, 2)
+    # --- Transparent 4-Factor Sub-Scores (Aligned With Real Backtest Drivers) ---
+    regime_vix_score = round(min(9.8, max(5.0, 6.2 + (vix_val - 15.0) * 0.14 + (1.0 if (regime["strong_bull"] or strategy == "Oversold Reversal" or direction == "BEAR") else 0.0))), 1)
+    if direction == "BEAR":
+        stretch_score = round(min(9.8, max(5.5, 6.0 + (rsi2_d - 75.0) * 0.15)), 1)
+    elif strategy in ("Oversold Reversal", "RS Pullback"):
+        stretch_score = round(min(9.8, max(5.5, 9.2 - rsi2_d * 0.08 - max(0.0, feat_dict["dist_e10_atr"]) * 1.0)), 1)
+    else:
+        stretch_score = round(min(9.8, max(5.5, 7.2 + min(2.0, rvol_d * 0.8))), 1)
+    rs_score = round(min(9.8, max(5.0, 7.0 + (-rs20 if direction == "BEAR" else rs20) * 0.12)), 1)
+    trend_q_score = round(min(9.8, max(5.0, 6.5 + (1.2 if price >= sma200_d else 0.0) + (1.0 if (price > sma50_d if direction == "LONG" else price < sma50_d) else 0.0) + (0.6 if feat_dict["atr_pct"] < 5.5 else -0.4))), 1)
 
-    stop_rule_en = f"Structure / {atr_mult:.1f}x ATR invalidation ({stop_pct:.2f}%)"
-    stop_rule_zh = f"技術結構 / {atr_mult:.1f} 倍 ATR 失效位 ({stop_pct:.2f}%)"
-    if is_cbbc:
-        stop_rule_en = f"Exit CBBC if underlying closes below {stop_loss:.2f} (well above call)"
-        stop_rule_zh = f"若正股跌破 {stop_loss:.2f} 立即止損牛證 (遠離收回價)"
-
-    exit_rule_en = "Trim 50% at T1 (2.0R), trail rest using 10-EMA close"
-    exit_rule_zh = "T1 (2.0R) 先止盈 50%，餘倉以 10-EMA 移動止盈"
+    # --- Volatility-Floor Stop-Loss & Strategy-Matched Exit Rules ---
+    if direction == "BEAR":
+        stop_loss = round(min(price * 1.09, max(price * 1.035, price + atr_d * stop_mult)), 2)
+        risk = max(price * 0.02, stop_loss - price)
+        target1 = round(min(ema5_d, price - risk * 0.9), 2)
+        if target1 >= price:
+            target1 = round(price - risk * 1.2, 2)
+        target2 = round(price - risk * 2.2, 2)
+        stop_pct = round(((stop_loss - price) / price) * 100.0, 2)
+        stop_rule_en = f"Exit Bear CBBC if underlying closes above {stop_loss:.2f} (+{stop_pct:.1f}%, well below call)"
+        stop_rule_zh = f"若正股升破 {stop_loss:.2f} (+{stop_pct:.1f}%) 立即止損熊證 (遠離收回價)"
+        exit_rule_en = f"Take profit when underlying drops below 5-EMA ({ema5_d:.2f}) or RSI(2) < 30 (max 7d)"
+        exit_rule_zh = f"正股跌穿 5-EMA ({ema5_d:.2f}) 或 RSI(2) < 30 即獲利離場 (最長持倉 7 日)"
+    else:
+        stop_loss = round(max(price * 0.90, min(price * 0.96, price - atr_d * stop_mult)), 2)
+        risk = max(price * 0.02, price - stop_loss)
+        stop_pct = round(((stop_loss - price) / price) * 100.0, 2)
+        if strategy in ("Oversold Reversal", "RS Pullback"):
+            target1 = round(max(ema5_d, price + risk * 1.0), 2)
+            target2 = round(price + risk * 2.5, 2)
+            stop_rule_en = f"{stop_mult:.1f}x ATR volatility floor ({stop_pct:.2f}%)"
+            stop_rule_zh = f"{stop_mult:.1f} 倍 ATR 波幅底線止損 ({stop_pct:.2f}%)"
+            exit_rule_en = f"Trim 60% on close > 5-EMA ({ema5_d:.2f}) & move SL to BE; trail 40% to T2 / 10-EMA (max 9-10d)"
+            exit_rule_zh = f"收市站上 5-EMA ({ema5_d:.2f}) 先止盈 60% 並推保本；餘倉看 T2 或 10-EMA 追蹤"
+        else:
+            target1 = round(price + risk * 2.0, 2)
+            target2 = round(price + risk * 3.5, 2)
+            stop_rule_en = f"Wide {stop_mult:.1f}x ATR trend stop ({stop_pct:.2f}%)"
+            stop_rule_zh = f"寬幅 {stop_mult:.1f} 倍 ATR 趨勢止損 ({stop_pct:.2f}%)"
+            exit_rule_en = f"Ride trend — trail entire position using daily close < 20-EMA ({ema20_d:.2f})"
+            exit_rule_zh = f"順勢持有 — 以日線收穿 20-EMA ({ema20_d:.2f}) 作為移動止盈"
 
     # Package last 50 15m candles for real chart rendering in dashboard
+    ema20_15m = close_15m.ewm(span=20, adjust=False).mean()
+    sma50_15m = close_15m.rolling(min(50, len(close_15m))).mean()
     tail_50 = df_15m.tail(50).copy()
     tail_50["ema20"] = ema20_15m.tail(50)
     tail_50["sma50"] = sma50_15m.tail(50).bfill()
-    vol_mean = max(1.0, float(tail_50["Volume"].mean()))
+    vol_mean = max(1.0, float(tail_50["Volume"].fillna(0).mean()))
     bars_payload = []
     for idx_i, (_, row) in enumerate(tail_50.iterrows()):
         bars_payload.append(
@@ -274,20 +447,21 @@ def analyze_ticker(
                 "high": round(float(row["High"]), 2),
                 "low": round(float(row["Low"]), 2),
                 "close": round(float(row["Close"]), 2),
-                "vol": round(float(row["Volume"]) / vol_mean, 2),
+                "vol": round(float(row["Volume"]) / vol_mean, 2) if not pd.isna(row["Volume"]) else 1.0,
                 "ema20": round(float(row["ema20"]), 2),
                 "sma50": round(float(row["sma50"]), 2),
             }
         )
 
     return {
-        "id": item["ticker"],
-        "ticker": item["ticker"],
+        "id": tk,
+        "ticker": tk,
         "name": item["name_en"],
         "name_zh": item["name_zh"],
         "region": item["region"],
         "currency": item["currency"],
-        "instrumentType": "CBBC" if is_cbbc else ("ETF" if item["instrumentType"] == "ETF" else "STOCK"),
+        "direction": direction,
+        "instrumentType": "CBBC" if direction == "BEAR" else ("ETF" if item["instrumentType"] == "ETF" else "STOCK"),
         "sector": item["sector"],
         "strategy": strategy,
         "patternName": pattern_name,
@@ -295,13 +469,15 @@ def analyze_ticker(
         "signalTime": now_hkt.strftime("%H:%M HKT"),
         "price": round(price, 2),
         "changePct": round(change_pct, 2),
-        "rvol": rvol,
+        "rvol": rvol_d,
         "conviction": conviction,
+        "mlWinProb": ml_res["p_win_pct"],
+        "expectedRetPct": ml_res["exp_ret_pct"],
         "factors": [
-            {"label": "Pattern Quality", "score": pattern_score},
-            {"label": "Volume Surge", "score": vol_score},
-            {"label": "Momentum / RSI", "score": mom_score},
-            {"label": "Sector Regime", "score": trend_score},
+            {"label": "Market Regime & VIX", "score": regime_vix_score},
+            {"label": "Stretch / Entry", "score": stretch_score},
+            {"label": "Relative Strength", "score": rs_score},
+            {"label": "Trend Quality", "score": trend_q_score},
         ],
         "entryLow": round(price * 0.994, 2),
         "entryHigh": round(price * 1.006, 2),
@@ -314,13 +490,45 @@ def analyze_ticker(
         "target2": target2,
         "exitRule": exit_rule_en,
         "exitRule_zh": exit_rule_zh,
-        "rsi": rsi_14,
+        "rsi": rsi14_d,
         "thesis": thesis_en,
         "thesis_zh": thesis_zh,
         "patternType": pattern_type,
-        "seed": sum(ord(c) for c in item["ticker"]),
+        "seed": sum(ord(c) for c in tk),
         "bars": bars_payload,
     }
+
+
+def record_signal_history(signals: List[Dict[str, Any]], now_hkt: datetime) -> None:
+    """Append unique daily signals to data/signal_history.json for weekly ML outcome grading."""
+    hist_path = DATA_DIR / "signal_history.json"
+    history: List[Dict[str, Any]] = load_json(hist_path, [])
+    today_str = now_hkt.strftime("%Y-%m-%d")
+    seen = {(h.get("date"), h.get("ticker"), h.get("strategy")) for h in history}
+
+    added = False
+    for s in signals:
+        key = (today_str, s["ticker"], s["strategy"])
+        if key in seen:
+            continue
+        seen.add(key)
+        history.append({
+            "date": today_str,
+            "ticker": s["ticker"],
+            "region": s["region"],
+            "strategy": s["strategy"],
+            "direction": s.get("direction", "LONG"),
+            "price": s["price"],
+            "stopLoss": s["stopLoss"],
+            "target1": s["target1"],
+            "conviction": s["conviction"],
+            "mlWinProb": s.get("mlWinProb"),
+            "graded": False,
+        })
+        added = True
+
+    if added:
+        save_json(hist_path, history[-500:])
 
 
 def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any], now_hkt: datetime) -> bool:
@@ -335,21 +543,28 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
 
     max_buy_hkd = cfg.get("nav_hkd", 1000000) * cfg.get("max_single_pos_pct", 0.20)
     top = signals_to_alert[0]
-    subject = f"[ALPHA BUY ALERT] {top['ticker']} ({top['conviction']}/10) — {top['strategy']} (+{len(signals_to_alert)-1} more)" if len(signals_to_alert) > 1 else f"[ALPHA BUY ALERT] {top['ticker']} ({top['conviction']}/10) — {top['strategy']}"
+    action_tag = "BEAR CBBC ALERT" if top.get("direction") == "BEAR" else "ALPHA BUY ALERT"
+    subject = (
+        f"[{action_tag}] {top['ticker']} ({top['conviction']}/10, ML {top.get('mlWinProb', 0):.0f}%) — {top['strategy']} (+{len(signals_to_alert)-1} more)"
+        if len(signals_to_alert) > 1
+        else f"[{action_tag}] {top['ticker']} ({top['conviction']}/10, ML {top.get('mlWinProb', 0):.0f}%) — {top['strategy']}"
+    )
 
     rows_html = []
     for s in signals_to_alert:
         sym = "$" if s["currency"] == "USD" else "HK$"
         sl_pct = ((s["stopLoss"] - s["price"]) / s["price"]) * 100.0
-        rr = (s["target1"] - s["price"]) / max(0.01, s["price"] - s["stopLoss"])
+        risk = max(0.01, abs(s["price"] - s["stopLoss"]))
+        reward = max(0.01, abs(s["target1"] - s["price"]))
+        rr = reward / risk
         rows_html.append(
             f"""
             <tr>
               <td style="padding:10px;border-bottom:1px solid #1e293b;"><strong>{s['ticker']}</strong><br><span style="color:#94a3b8;font-size:12px;">{s['name']} / {s['name_zh']}</span></td>
               <td style="padding:10px;border-bottom:1px solid #1e293b;">{s['strategy']}</td>
-              <td style="padding:10px;border-bottom:1px solid #1e293b;font-weight:bold;color:#10b981;">{s['conviction']}/10</td>
-              <td style="padding:10px;border-bottom:1px solid #1e293b;">{sym}{s['price']:.2f} ({s['rvol']:.1f}x RVol)</td>
-              <td style="padding:10px;border-bottom:1px solid #1e293b;color:#f43f5e;">{sym}{s['stopLoss']:.2f} ({sl_pct:.1f}%)</td>
+              <td style="padding:10px;border-bottom:1px solid #1e293b;font-weight:bold;color:#10b981;">{s['conviction']}/10<br><span style="color:#94a3b8;font-size:11px;">ML {s.get('mlWinProb', 0):.0f}% P(Win)</span></td>
+              <td style="padding:10px;border-bottom:1px solid #1e293b;">{sym}{s['price']:.2f} ({s['rvol']:.1f}x Vol)</td>
+              <td style="padding:10px;border-bottom:1px solid #1e293b;color:#f43f5e;">{sym}{s['stopLoss']:.2f} ({sl_pct:+.1f}%)</td>
               <td style="padding:10px;border-bottom:1px solid #1e293b;color:#34d399;">{sym}{s['target1']:.2f} ({rr:.1f}R)</td>
             </tr>
             """
@@ -364,15 +579,15 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
 
     html = f"""
     <div style="font-family:Inter,Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:24px;border-radius:12px;">
-      <h2 style="margin:0 0 6px 0;color:#ffffff;">HK &amp; US Alpha Screener — Intraday Buy Alert</h2>
+      <h2 style="margin:0 0 6px 0;color:#ffffff;">HK &amp; US Alpha Screener — Option C ML Signal Alert</h2>
       <p style="margin:0 0 16px 0;color:#94a3b8;font-size:13px;">Scan Time: {now_hkt.strftime('%Y-%m-%d %H:%M HKT')} &bull; 20% NAV Max Buy Cap: <strong>HK${max_buy_hkd:,.0f}</strong></p>
       <table style="width:100%;border-collapse:collapse;background:#111827;border-radius:8px;font-size:13px;">
         <thead>
           <tr style="text-align:left;color:#94a3b8;background:#0f172a;">
             <th style="padding:10px;">Ticker</th>
             <th style="padding:10px;">Strategy</th>
-            <th style="padding:10px;">Conviction</th>
-            <th style="padding:10px;">Price / RVol</th>
+            <th style="padding:10px;">ML Conviction</th>
+            <th style="padding:10px;">Price / Vol</th>
             <th style="padding:10px;">Stop-Loss</th>
             <th style="padding:10px;">Target 1</th>
           </tr>
@@ -384,7 +599,6 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
     </div>
     """
 
-    # Primary: Resend HTTPS API (never blocked on GitHub Actions)
     if resend_key:
         try:
             body = {
@@ -409,7 +623,6 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
         except Exception as exc:
             print(f"[RESEND ERROR] {exc}")
 
-    # Fallback: Gmail SMTP 587 STARTTLS
     if not smtp_email or not smtp_pass:
         print("[EMAIL] Skipped fallback: SMTP_EMAIL / SMTP_APP_PASSWORD not set.")
         return False
@@ -439,6 +652,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
     now_hkt = datetime.now(HKT)
     cfg = load_json(ROOT / "config.json", {})
     watchlist = load_json(ROOT / "watchlist.json", [])
+    ml_model = load_json(DATA_DIR / "ml_model.json", None)
 
     if force_region:
         active_regions = ["HK", "US"] if force_region.upper() == "ALL" else [force_region.upper()]
@@ -449,28 +663,48 @@ def run_scan(force_region: Optional[str] = None) -> None:
         print(f"[{now_hkt.strftime('%H:%M HKT')}] Both HKEX and US regular markets are closed. Skipping scan.")
         return
 
-    targets = [w for w in watchlist if w["region"] in active_regions]
+    targets = [w for w in watchlist if w["region"] in active_regions and w["ticker"] not in INVERSE_TICKERS and w["ticker"] not in BULL_LEV_TICKERS]
     tickers = [w["ticker"] for w in targets]
-    print(f"[{now_hkt.strftime('%H:%M HKT')}] Scanning {len(tickers)} tickers in regions={active_regions}...")
+    bench_tickers = ["SPY", "^HSI", "^VIX"]
+    daily_tickers = list(dict.fromkeys(tickers + bench_tickers))
+
+    print(f"[{now_hkt.strftime('%H:%M HKT')}] Scanning {len(tickers)} tickers in regions={active_regions} (Option C + ML)...")
 
     raw_15m = yf.download(tickers, period="5d", interval="15m", group_by="ticker", threads=True, progress=False)
-    raw_1d = yf.download(tickers, period="3mo", interval="1d", group_by="ticker", threads=True, progress=False)
-    single = len(tickers) == 1
+    raw_1d = yf.download(daily_tickers, period="1y", interval="1d", group_by="ticker", threads=True, progress=False)
+    single_15m = len(tickers) == 1
+    single_1d = len(daily_tickers) == 1
+
+    # Compute live market regimes + VIX
+    df_spy = extract_ticker_df(raw_1d, "SPY", single_1d)
+    df_hsi = extract_ticker_df(raw_1d, "^HSI", single_1d)
+    df_vix = extract_ticker_df(raw_1d, "^VIX", single_1d)
+    vix_val = round(float(df_vix["Close"].iloc[-1]), 2) if df_vix is not None and not df_vix.empty else 20.0
+
+    regimes = {
+        "US": compute_benchmark_regime(df_spy),
+        "HK": compute_benchmark_regime(df_hsi),
+    }
+    print(f"[{now_hkt.strftime('%H:%M HKT')}] Regimes -> US: {regimes['US']['label']} (20D {regimes['US']['ret20']:+.1f}%) | HK: {regimes['HK']['label']} (20D {regimes['HK']['ret20']:+.1f}%) | VIX: {vix_val}")
 
     signals: List[Dict[str, Any]] = []
     for item in targets:
         tk = item["ticker"]
-        df_15m = extract_ticker_df(raw_15m, tk, single)
-        df_1d = extract_ticker_df(raw_1d, tk, single)
+        df_15m = extract_ticker_df(raw_15m, tk, single_15m)
+        df_1d = extract_ticker_df(raw_1d, tk, single_1d)
         if df_15m is None or df_1d is None:
             continue
-        res = analyze_ticker(item, df_15m, df_1d, now_hkt)
+        res = analyze_ticker(item, df_15m, df_1d, regimes[item["region"]], vix_val, ml_model, now_hkt)
         if res:
             signals.append(res)
 
     signals.sort(key=lambda x: x["conviction"], reverse=True)
     max_out = int(cfg.get("max_signals_output", 25))
     signals = signals[:max_out]
+
+    # Log to signal_history.json for weekly ML grading loop
+    if signals:
+        record_signal_history(signals, now_hkt)
 
     # Cooldown filtering for email alerts
     history_path = DATA_DIR / "alert_history.json"
@@ -499,10 +733,14 @@ def run_scan(force_region: Optional[str] = None) -> None:
                 history[s["ticker"]] = now_hkt.isoformat()
             save_json(history_path, history)
 
-    # Preserve the other market's latest signals so HK & US stay visible side-by-side
+    # Preserve the other market's latest signals (only keep Option C strategies)
+    valid_strats = {"Oversold Reversal", "RS Pullback", "BB Squeeze", "20D Trend", "HK Bear CBBC"}
     existing_payload = load_json(DATA_DIR / "signals.json", {})
     prev_signals = existing_payload.get("signals", []) if isinstance(existing_payload, dict) else []
-    kept_other_market = [s for s in prev_signals if s.get("region") not in active_regions]
+    kept_other_market = [
+        s for s in prev_signals
+        if s.get("region") not in active_regions and s.get("strategy") in valid_strats
+    ]
     merged_signals = signals + kept_other_market
     merged_signals.sort(key=lambda x: x.get("conviction", 0), reverse=True)
     merged_signals = merged_signals[:max_out]
@@ -512,6 +750,17 @@ def run_scan(force_region: Optional[str] = None) -> None:
         "updated_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "active_regions": active_regions,
         "scanned_count": len(tickers),
+        "market_regime": {
+            "US": regimes["US"]["label"],
+            "HK": regimes["HK"]["label"],
+            "vix": vix_val,
+        },
+        "ml_info": {
+            "version": ml_model.get("version") if ml_model else "fallback",
+            "trained_at_hkt": ml_model.get("trained_at_hkt") if ml_model else "",
+            "oos_pf": ml_model.get("oos_metrics", {}).get("oos_pf") if ml_model else None,
+            "oos_top_pf": ml_model.get("oos_metrics", {}).get("oos_top_pf") if ml_model else None,
+        },
         "signals": merged_signals,
         "recent_alerts": [
             {
@@ -523,7 +772,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
                 "price": f"{'$' if s['currency']=='USD' else 'HK$'}{s['price']:.2f}",
                 "stop": f"{'$' if s['currency']=='USD' else 'HK$'}{s['stopLoss']:.2f}",
                 "target": f"{'$' if s['currency']=='USD' else 'HK$'}{s['target1']:.2f}",
-                "channel": "Gmail + Live Dashboard",
+                "channel": "Email + Live Dashboard",
                 "unread": True,
             }
             for s in merged_signals
@@ -531,11 +780,11 @@ def run_scan(force_region: Optional[str] = None) -> None:
         ][:12],
     }
     save_json(DATA_DIR / "signals.json", payload)
-    print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} setups ({len(to_alert)} new >= {min_conv}/10).")
+    print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10).")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="HK & US Alpha Screener Live Scanner")
+    parser = argparse.ArgumentParser(description="HK & US Alpha Screener Live Scanner (Option C + ML)")
     parser.add_argument("--force", choices=["ALL", "HK", "US"], default=None, help="Force scan even outside regular hours")
     parser.add_argument("--loop", action="store_true", help="Run continuously every 15 minutes locally")
     args = parser.parse_args()

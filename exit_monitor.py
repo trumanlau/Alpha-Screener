@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Monitors active holdings in positions.json and sends SELL / EXIT alerts via Resend."""
+"""
+Monitors active holdings in positions.json and sends SELL / EXIT alerts via Resend.
+Supports Option C exit styles:
+  - HYBRID_EMA5 (Oversold Reversal / RS Pullback): 5-EMA snapback trim 60% -> BE + 10-EMA / T2 runner
+  - TRAIL_E20   (BB Squeeze / 20D Trend): Wide 20-EMA daily trend trail
+  - BEAR        (HK Bear CBBC Fade): Stop above entry, take-profit below 5-EMA / T1
+"""
 
 import json
 import os
@@ -7,6 +13,8 @@ import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytz
 import yfinance as yf
 
@@ -23,6 +31,17 @@ def load_json(path: Path, default):
         except Exception:
             return default
     return default
+
+
+def compute_rsi2(series: pd.Series) -> float:
+    if len(series) < 4:
+        return 50.0
+    delta = series.diff()
+    gain = delta.clip(lower=0).ewm(alpha=0.5, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=0.5, adjust=False).mean()
+    rs = gain / loss.replace(0, np.nan)
+    val = float((100.0 - (100.0 / (1.0 + rs))).iloc[-1])
+    return 50.0 if np.isnan(val) else round(val, 1)
 
 
 def send_exit_email(alerts: list, now_hkt: datetime) -> bool:
@@ -94,14 +113,17 @@ def main() -> None:
     for pos in positions:
         tk = pos["ticker"]
         try:
-            df = yf.download(tk, period="1mo", interval="1d", progress=False)
+            df = yf.download(tk, period="3mo", interval="1d", progress=False)
             df_15m = yf.download(tk, period="2d", interval="15m", progress=False)
             if df_15m.empty or df.empty:
                 continue
             close_col = df_15m["Close"].squeeze()
             daily_close = df["Close"].squeeze()
             price = float(close_col.iloc[-1])
+            ema5 = float(daily_close.ewm(span=5, adjust=False).mean().iloc[-1])
             ema10 = float(daily_close.ewm(span=10, adjust=False).mean().iloc[-1])
+            ema20 = float(daily_close.ewm(span=20, adjust=False).mean().iloc[-1])
+            rsi2 = compute_rsi2(daily_close)
         except Exception as exc:
             print(f"[EXIT MONITOR] Skip {tk}: {exc}")
             continue
@@ -109,23 +131,75 @@ def main() -> None:
         entry = float(pos["entry_price"])
         sl = float(pos["stop_loss"])
         t1 = float(pos["target1"])
-        t2 = float(pos.get("target2", t1 * 1.1))
-        pnl_pct = ((price - entry) / entry) * 100.0
+        direction = str(pos.get("direction", "LONG")).upper()
+        strategy = str(pos.get("strategy", ""))
+        exit_style = str(pos.get("exit_style", "")).upper()
+        if not exit_style:
+            if direction == "BEAR" or strategy == "HK Bear CBBC":
+                exit_style = "BEAR"
+            elif strategy in ("BB Squeeze", "20D Trend") or pos.get("trail_20ema"):
+                exit_style = "TRAIL_E20"
+            elif strategy in ("Oversold Reversal", "RS Pullback") or pos.get("snapback_5ema"):
+                exit_style = "HYBRID_EMA5"
+            else:
+                exit_style = "STANDARD"
+
+        t2_default = t1 * 0.94 if direction == "BEAR" else t1 * 1.1
+        t2 = float(pos.get("target2", t2_default))
+        pnl_pct = (((entry - price) / entry) if direction == "BEAR" else ((price - entry) / entry)) * 100.0
         sym = "$" if pos.get("currency", "HKD") == "USD" else "HK$"
 
         action = reason = color = None
-        if price <= sl:
-            action, color = "STOP-LOSS EXIT", "#f43f5e"
-            reason = f"Hit stop-loss {sym}{sl:.2f} — exit to protect capital"
-        elif price >= t2:
-            action, color = "TAKE-PROFIT T2", "#10b981"
-            reason = f"Hit T2 {sym}{t2:.2f} — lock in gains or tighten trail"
-        elif price >= t1:
-            action, color = "TAKE-PROFIT T1", "#34d399"
-            reason = f"Hit T1 {sym}{t1:.2f} — trim 50% & move stop to breakeven ({sym}{entry:.2f})"
-        elif pos.get("trail_10ema") and pnl_pct > 2.0 and price < ema10:
-            action, color = "10-EMA TRAIL EXIT", "#f59e0b"
-            reason = f"Closed below 10-EMA ({sym}{ema10:.2f}) while in profit — consider trailing out"
+
+        if exit_style == "BEAR":
+            if price >= sl:
+                action, color = "BEAR STOP-LOSS EXIT", "#f43f5e"
+                reason = f"Underlying rose above {sym}{sl:.2f} — exit Bear CBBC to protect capital"
+            elif price <= t2:
+                action, color = "BEAR TAKE-PROFIT T2", "#10b981"
+                reason = f"Underlying hit T2 {sym}{t2:.2f} — lock in Bear CBBC gains"
+            elif price <= ema5 or rsi2 < 30.0 or price <= t1:
+                action, color = "BEAR 5-EMA PROFIT EXIT", "#34d399"
+                reason = f"Underlying dropped below 5-EMA ({sym}{ema5:.2f}) / RSI2 {rsi2:.0f} — exit Bear CBBC"
+
+        elif exit_style == "TRAIL_E20":
+            if price <= sl:
+                action, color = "STOP-LOSS EXIT", "#f43f5e"
+                reason = f"Hit wide trend stop {sym}{sl:.2f} — exit to protect capital"
+            elif price < ema20:
+                action, color = "20-EMA TREND TRAIL EXIT", "#f59e0b"
+                reason = f"Price below 20-EMA ({sym}{ema20:.2f}) — exit trend position"
+            elif price >= t2:
+                action, color = "TAKE-PROFIT T2 MILESTONE", "#10b981"
+                reason = f"Reached T2 {sym}{t2:.2f} — consider trimming or tightening 20-EMA trail"
+
+        elif exit_style == "HYBRID_EMA5":
+            if price <= sl:
+                action, color = "STOP-LOSS EXIT", "#f43f5e"
+                reason = f"Hit stop-loss {sym}{sl:.2f} — exit to protect capital"
+            elif price >= t2:
+                action, color = "TAKE-PROFIT T2", "#10b981"
+                reason = f"Hit T2 {sym}{t2:.2f} — close remaining runner"
+            elif (price > ema5 or rsi2 > 70.0) and pnl_pct > 0.5:
+                action, color = "5-EMA SNAPBACK TRIM 60%", "#34d399"
+                reason = f"Snapped above 5-EMA ({sym}{ema5:.2f}) / RSI2 {rsi2:.0f} — trim 60% & move stop to breakeven ({sym}{entry:.2f})"
+            elif pos.get("trail_10ema") and pnl_pct > 1.5 and price < ema10:
+                action, color = "10-EMA RUNNER EXIT", "#f59e0b"
+                reason = f"Closed below 10-EMA ({sym}{ema10:.2f}) while in profit — exit remaining 40% runner"
+
+        else:
+            if price <= sl:
+                action, color = "STOP-LOSS EXIT", "#f43f5e"
+                reason = f"Hit stop-loss {sym}{sl:.2f} — exit to protect capital"
+            elif price >= t2:
+                action, color = "TAKE-PROFIT T2", "#10b981"
+                reason = f"Hit T2 {sym}{t2:.2f} — lock in gains or tighten trail"
+            elif price >= t1:
+                action, color = "TAKE-PROFIT T1", "#34d399"
+                reason = f"Hit T1 {sym}{t1:.2f} — trim 50% & move stop to breakeven ({sym}{entry:.2f})"
+            elif pos.get("trail_10ema") and pnl_pct > 2.0 and price < ema10:
+                action, color = "10-EMA TRAIL EXIT", "#f59e0b"
+                reason = f"Closed below 10-EMA ({sym}{ema10:.2f}) while in profit — consider trailing out"
 
         if not action:
             continue

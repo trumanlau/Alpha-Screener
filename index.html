@@ -141,6 +141,7 @@
             <span id="usSessionDot" class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
             <strong id="lblUsSession" class="text-slate-200">US Regular:</strong> <span id="lblUsSessionHours">22:30–05:00 HKT (No Pre/After-Hours)</span>
           </span>
+          <span id="regimeStripBadge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono text-slate-300"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <!-- Last Scan Timestamp & Next Scan Countdown -->
@@ -197,10 +198,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="strategyPills" class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-strategy="ALL" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">All</button>
-            <button type="button" data-strategy="VCP Breakout" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">VCP Breakout</button>
-            <button type="button" data-strategy="15m ORB" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">15m ORB</button>
-            <button type="button" data-strategy="Trend Pullback" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">Trend Pullback</button>
-            <button type="button" data-strategy="CBBC Amplifier" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">CBBC Amplifier</button>
+            <button type="button" data-strategy="Oversold Reversal" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">Oversold Reversal</button>
+            <button type="button" data-strategy="RS Pullback" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">RS Pullback</button>
+            <button type="button" data-strategy="BB Squeeze" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">BB Squeeze</button>
+            <button type="button" data-strategy="20D Trend" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">20D Trend</button>
+            <button type="button" data-strategy="HK Bear CBBC" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">HK Bear CBBC</button>
           </div>
 
           <div class="flex items-center gap-2">
@@ -320,8 +322,9 @@
           <!-- Conviction Dial / Score -->
           <div id="convictionBox" class="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 shrink-0">
             <div class="text-right">
-              <div id="lblConvictionTitle" class="text-[10px] uppercase tracking-wider font-semibold text-emerald-300">Conviction</div>
+              <div id="lblConvictionTitle" class="text-[10px] uppercase tracking-wider font-semibold text-emerald-300">ML Conviction</div>
               <div id="convictionVerdict" class="text-[11px] font-medium text-slate-300">High Confidence</div>
+              <div id="convictionMlProb" class="text-[10px] font-mono text-cyan-300 hidden"></div>
             </div>
             <div class="flex items-baseline gap-0.5">
               <span id="convictionScore" class="text-2xl font-extrabold text-emerald-400 leading-none">9.2</span>
@@ -624,7 +627,7 @@
         inputSession: 'Simulated Market Session',
         resetDefaults: 'Reset Defaults',
         saveRecalc: 'Save & Recalculate',
-        noSignals: 'No signals match your current filters.',
+        noSignals: 'No high-probability setups right now (capital protection mode — check market regime above).',
         noAlerts: 'No alerts yet. Click "Fire Test Alert" to simulate an intraday trigger.',
         inspect: 'Inspect →',
         routed: 'Routed:',
@@ -652,12 +655,21 @@
         rulePassReason: (cap, reg) => `Within 20% NAV cap (${cap}) & active ${reg} session`,
         strategies: {
           'ALL': 'All',
+          'Oversold Reversal': 'Oversold Reversal',
+          'RS Pullback': 'RS Pullback',
+          'BB Squeeze': 'BB Squeeze',
+          '20D Trend': '20D Trend',
+          'HK Bear CBBC': 'HK Bear CBBC',
           'VCP Breakout': 'VCP Breakout',
           '15m ORB': '15m ORB',
           'Trend Pullback': 'Trend Pullback',
           'CBBC Amplifier': 'CBBC Amplifier'
         },
         factors: {
+          'Market Regime & VIX': 'Regime & VIX',
+          'Stretch / Entry': 'Stretch / Entry',
+          'Relative Strength': 'Rel Strength',
+          'Trend Quality': 'Trend Quality',
           'Pattern Quality': 'Pattern Quality',
           'Volume Surge': 'Volume Surge',
           'Momentum / RSI': 'Momentum / RSI',
@@ -742,7 +754,7 @@
         inputSession: '模擬交易時段',
         resetDefaults: '恢復預設',
         saveRecalc: '儲存並重算',
-        noSignals: '沒有符合目前篩選條件的買入信號。',
+        noSignals: '目前暫無高勝率信號（風控待機模式 — 請留意上方市況狀態）。',
         noAlerts: '暫無預警記錄。點擊「發送模擬預警」測試盤中即時推送。',
         inspect: '查看詳情 →',
         routed: '已推送:',
@@ -770,12 +782,21 @@
         rulePassReason: (cap, reg) => `符合單一 20% 上限 (${cap}) 及 ${reg === 'HK' ? '港股' : '美股'}盤中時段`,
         strategies: {
           'ALL': '全部',
+          'Oversold Reversal': '超賣反彈',
+          'RS Pullback': '強勢回踩',
+          'BB Squeeze': '布林擠壓',
+          '20D Trend': '20日趨勢',
+          'HK Bear CBBC': '港股熊證',
           'VCP Breakout': 'VCP 突破',
           '15m ORB': '15分開盤突破',
           'Trend Pullback': '趨勢回踩',
           'CBBC Amplifier': '牛熊證放大'
         },
         factors: {
+          'Market Regime & VIX': '市況與 VIX',
+          'Stretch / Entry': '乖離與買點',
+          'Relative Strength': '相對強弱',
+          'Trend Quality': '趨勢質量',
           'Pattern Quality': '形態質量',
           'Volume Surge': '量能爆發',
           'Momentum / RSI': '動能 / RSI',
@@ -1269,8 +1290,8 @@
     }
 
     function calcRR(sig) {
-      const risk = Math.max(0.01, sig.price - sig.stopLoss);
-      const reward = Math.max(0.01, sig.target1 - sig.price);
+      const risk = Math.max(0.01, Math.abs(sig.price - sig.stopLoss));
+      const reward = Math.max(0.01, Math.abs(sig.target1 - sig.price));
       return (reward / risk);
     }
 
@@ -1323,6 +1344,11 @@
 
     function strategyBadgeClass(strategy) {
       switch (strategy) {
+        case 'Oversold Reversal': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        case 'RS Pullback': return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35';
+        case 'BB Squeeze': return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35';
+        case '20D Trend': return 'bg-violet-500/15 text-violet-300 border-violet-500/35';
+        case 'HK Bear CBBC': return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
         case 'VCP Breakout': return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35';
         case '15m ORB': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
         case 'Trend Pullback': return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35';
@@ -1510,7 +1536,7 @@
             </td>
             <td class="py-2.5 px-1.5 text-right font-mono whitespace-nowrap">
               <div class="font-semibold text-white text-[11px]">${fmtCurrency(sig.price, sig.currency)}</div>
-              <div class="text-[10px] text-emerald-400">+${sig.changePct.toFixed(2)}%</div>
+              <div class="text-[10px] ${sig.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sig.changePct >= 0 ? '+' : ''}${sig.changePct.toFixed(2)}%</div>
             </td>
             <td class="py-2.5 px-1.5 text-right font-mono text-[11px] font-semibold whitespace-nowrap ${sig.rvol >= 2.5 ? 'text-emerald-400' : 'text-slate-300'}">${sig.rvol.toFixed(1)}x</td>
             <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
@@ -1553,7 +1579,9 @@
       stratBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-md border ${strategyBadgeClass(sig.strategy)}`;
 
       document.getElementById('chartPrice').textContent = fmtCurrency(sig.price, sig.currency);
-      document.getElementById('chartChange').textContent = `+${sig.changePct.toFixed(2)}%`;
+      const chgEl = document.getElementById('chartChange');
+      chgEl.textContent = `${sig.changePct >= 0 ? '+' : ''}${sig.changePct.toFixed(2)}%`;
+      chgEl.className = `font-semibold ${sig.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       document.getElementById('chartRvol').textContent = `${sig.rvol.toFixed(1)}x`;
       document.getElementById('chartPatternName').textContent = sigField(sig, 'patternName');
       document.getElementById('rsiReadout').textContent = `RSI(14): ${sig.rsi.toFixed(1)}`;
@@ -1567,6 +1595,15 @@
       document.getElementById('convictionScore').textContent = sig.conviction.toFixed(1);
       document.getElementById('convictionScore').className = `text-2xl font-extrabold leading-none ${conv.text}`;
       document.getElementById('convictionVerdict').textContent = conv.label;
+      const mlProbEl = document.getElementById('convictionMlProb');
+      if (mlProbEl) {
+        if (typeof sig.mlWinProb === 'number') {
+          mlProbEl.textContent = `ML P(Win): ${sig.mlWinProb.toFixed(0)}%`;
+          mlProbEl.classList.remove('hidden');
+        } else {
+          mlProbEl.classList.add('hidden');
+        }
+      }
 
       // 4-Factor Breakdown
       document.getElementById('factorGrid').innerHTML = sig.factors.map(f => {
@@ -1589,7 +1626,7 @@
 
       const stopPct = calcStopPct(sig);
       document.getElementById('planStop').textContent = fmtCurrency(sig.stopLoss, sig.currency);
-      document.getElementById('planStopPct').textContent = `${stopPct.toFixed(2)}%`;
+      document.getElementById('planStopPct').textContent = `${stopPct >= 0 ? '+' : ''}${stopPct.toFixed(2)}%`;
       document.getElementById('planStopRule').textContent = sigField(sig, 'stopRule');
 
       const rr = calcRR(sig);
@@ -1661,8 +1698,8 @@
         if (b.vol > maxV) maxV = b.vol;
       }
       if (state.showLevels) {
-        minP = Math.min(minP, sig.stopLoss * 0.992);
-        maxP = Math.max(maxP, sig.target1 * 1.008);
+        minP = Math.min(minP, sig.stopLoss * 0.992, sig.target1 * 0.992);
+        maxP = Math.max(maxP, sig.stopLoss * 1.008, sig.target1 * 1.008);
       }
       const pRange = Math.max(0.01, maxP - minP);
       minP -= pRange * 0.05;
@@ -2393,7 +2430,7 @@
         const res = await fetch('./data/signals.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return false;
         const payload = await res.json();
-        if (!payload || !Array.isArray(payload.signals) || payload.signals.length === 0) return false;
+        if (!payload || !Array.isArray(payload.signals)) return false;
 
         // Register dynamic Chinese translations from signals.json into SIGNAL_ZH
         for (const s of payload.signals) {
@@ -2410,14 +2447,21 @@
         }
 
         state.signals = payload.signals;
-        if (!state.signals.some(x => x.id === state.selectedId)) {
+        if (state.signals.length > 0 && !state.signals.some(x => x.id === state.selectedId)) {
           state.selectedId = state.signals[0].id;
         }
-        if (Array.isArray(payload.recent_alerts) && payload.recent_alerts.length > 0) {
+        if (Array.isArray(payload.recent_alerts)) {
           state.alerts = payload.recent_alerts;
         }
 
         state.liveUpdatedAt = payload.updated_at_hkt || '';
+        const regBadge = document.getElementById('regimeStripBadge');
+        if (regBadge && payload.market_regime) {
+          const mr = payload.market_regime;
+          const vixStr = mr.vix ? ` \u2022 VIX ${mr.vix}` : '';
+          regBadge.textContent = `US: ${mr.US || '--'} \u2022 HK: ${mr.HK || '--'}${vixStr}`;
+          regBadge.classList.remove('hidden');
+        }
         updateLiveClockAndCountdown();
         renderTable();
         renderSelectedDetail();

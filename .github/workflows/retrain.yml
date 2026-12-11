@@ -1,0 +1,36 @@
+name: Weekly ML Model Retrain & Live Signal Grader
+
+on:
+  schedule:
+    # Every Sunday at 02:00 UTC (10:00 HKT)
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Walk-Forward ML Trainer & Live Outcome Grader
+        run: python train_ml.py
+
+      - name: Commit updated ML model & graded signal history
+        run: |
+          git config user.name "alpha-screener-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ml_model.json data/signal_history.json
+          git diff --staged --quiet || git commit -m "chore: weekly ML model retrain & signal grading"
+          git push
