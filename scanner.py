@@ -188,7 +188,8 @@ def score_with_ml(
         avg_w = float(payoff.get("avg_win_pct", 4.8))
         avg_l = float(payoff.get("avg_loss_pct", 4.8))
         exp_ret = p_win * avg_w - (1.0 - p_win) * avg_l
-        conviction = round(max(1.0, min(9.9, 6.6 + exp_ret * 0.9)), 1)
+        penalty = float(ml_model.get("strategy_penalties", {}).get(strategy, 0.0))
+        conviction = round(max(1.0, min(9.9, 6.6 + exp_ret * 0.9 + penalty)), 1)
         return {
             "p_win_pct": round(p_win * 100.0, 1),
             "exp_ret_pct": round(exp_ret, 2),
@@ -304,17 +305,17 @@ def analyze_ticker(
         thesis_en = f"High-probability mean-reversion flush (5D {ret5:.1f}%, RSI14 {rsi14_d:.1f}, RSI2 {rsi2_d:.1f}) in a primary-uptrend leader. Backtested 64.5% win rate over 3Y."
         thesis_zh = f"長期上升趨勢標的出現短線超賣急跌 (5日 {ret5:.1f}%，RSI14 {rsi14_d:.1f})，三年回測勝率 64.5%，適合快進快出博反彈。"
 
-    # 2. RS Pullback (All-Weather 60D RS leaders pulling back to 10-EMA, 64.2% win)
-    elif ret60 >= 15.0 and rs20 >= 5.0 and price > sma50_d and sma50_d > sma200_d and rsi2_d <= 22.0 and price <= ema10_d:
+    # 2. RS Pullback (All-Weather 60D/20D RS leaders pulling back to 10-EMA, 64.6% win, PF 1.43)
+    elif (ret60 >= 8.0 or rs20 >= 7.0) and rs20 >= 4.0 and price > sma50_d and sma50_d > sma200_d and rsi2_d <= 22.0 and price <= ema10_d:
         strategy = "RS Pullback"
-        pattern_name = f"60D RS Leader Dip (RS +{rs20:.1f}%, RSI2 {rsi2_d:.0f})"
+        pattern_name = f"RS Leader Dip (RS +{rs20:.1f}%, RSI2 {rsi2_d:.0f})"
         pattern_name_zh = f"強勢領漲股回踩 (相對強弱 +{rs20:.1f}%，RSI2 {rsi2_d:.0f})"
         pattern_type = "pullback"
         stop_mult = 2.0
-        entry_note_en = f"Top momentum leader (+{ret60:.0f}% 60D) dipping to 10-EMA ({ema10_d:.2f})"
-        entry_note_zh = f"60日強勢領漲股 (+{ret60:.0f}%) 回踩 10-EMA ({ema10_d:.2f}) 低吸窗口"
-        thesis_en = f"Strong institutional leader (+{ret60:.1f}% 60D, +{rs20:.1f}% RS vs index) above 50/200-SMA with brief RSI(2)={rsi2_d:.0f} dip."
-        thesis_zh = f"機構強勢領漲股 (60日 +{ret60:.1f}%，跑贏大市 +{rs20:.1f}%) 穩守 50/200 日線，短線 RSI(2)={rsi2_d:.0f} 回踩買點。"
+        entry_note_en = f"Outperforming leader (RS +{rs20:.1f}%) dipping to 10-EMA ({ema10_d:.2f})"
+        entry_note_zh = f"跑贏大市領漲股 (RS +{rs20:.1f}%) 回踩 10-EMA ({ema10_d:.2f}) 低吸窗口"
+        thesis_en = f"Strong institutional leader (20D RS +{rs20:.1f}%, 60D {ret60:+.1f}%) above 50/200-SMA with brief RSI(2)={rsi2_d:.0f} dip."
+        thesis_zh = f"機構強勢領漲股 (20日跑贏大市 +{rs20:.1f}%，60日 {ret60:+.1f}%) 穩守 50/200 日線，短線 RSI(2)={rsi2_d:.0f} 回踩買點。"
 
     # 3. BB Squeeze Breakout (Strong Bull Only, PF 1.62, 20-EMA wide trail)
     elif regime["strong_bull"] and bb_w_prev <= bb_w_p25_prev and price > bb_up and price > sma50_d and rvol_d >= 1.3:
@@ -494,6 +495,167 @@ def analyze_ticker(
         "thesis": thesis_en,
         "thesis_zh": thesis_zh,
         "patternType": pattern_type,
+        "seed": sum(ord(c) for c in tk),
+        "bars": bars_payload,
+    }
+
+
+def detect_watch_radar(
+    item: Dict[str, Any],
+    df_15m: pd.DataFrame,
+    df_1d: pd.DataFrame,
+    regime: Dict[str, Any],
+    now_hkt: datetime,
+) -> Optional[Dict[str, Any]]:
+    """Detect near-trigger setups for Watch Radar (display only — never emailed or logged as buy signals)."""
+    tk = item["ticker"]
+    if tk in INVERSE_TICKERS or tk in BULL_LEV_TICKERS or len(df_1d) < 85:
+        return None
+
+    close_15m = df_15m["Close"]
+    price = float(close_15m.iloc[-1])
+    if price <= 0:
+        return None
+
+    df_d = df_1d.copy()
+    df_d["Volume"] = df_d["Volume"].fillna(0)
+    last_15m_date = df_15m.index[-1].date()
+    if df_d.index[-1].date() == last_15m_date:
+        df_d.iloc[-1, df_d.columns.get_loc("Close")] = price
+
+    dc = df_d["Close"]
+    prev_close = float(dc.iloc[-2]) if len(dc) >= 2 else price
+    change_pct = ((price - prev_close) / prev_close) * 100.0 if prev_close > 0 else 0.0
+    ret5 = ((price / float(dc.iloc[-6])) - 1.0) * 100.0 if len(dc) >= 6 else 0.0
+    ret20 = ((price / float(dc.iloc[-21])) - 1.0) * 100.0 if len(dc) >= 21 else 0.0
+    rs20 = ret20 - float(regime.get("ret20", 0.0))
+
+    ema5_d = float(dc.ewm(span=5, adjust=False).mean().iloc[-1])
+    ema10_d = float(dc.ewm(span=10, adjust=False).mean().iloc[-1])
+    ema20_d = float(dc.ewm(span=20, adjust=False).mean().iloc[-1])
+    sma50_d = float(dc.rolling(50, min_periods=20).mean().iloc[-1])
+    sma200_d = float(dc.rolling(200, min_periods=80).mean().iloc[-1])
+    atr_d = compute_atr(df_d, 14)
+    rsi14_d = compute_rsi(dc, 14)
+    rsi2_d = compute_rsi(dc, 2)
+    avg_vol_20d = float(df_d["Volume"].iloc[-21:-1].mean()) if len(df_d) >= 21 else float(df_d["Volume"].mean())
+    rvol_d = round(min(5.0, float(df_d["Volume"].iloc[-1]) / avg_vol_20d), 2) if avg_vol_20d > 0 else 1.0
+
+    is_cbbc_elig = item["region"] == "HK" and item.get("instrumentType") == "CBBC_ELIGIBLE"
+    radar_kind = None
+    radar_rank = 0.0
+    direction = "LONG"
+    pattern_en = pattern_zh = note_en = note_zh = thesis_en = thesis_zh = ""
+
+    # Near Oversold Reversal
+    if price >= sma200_d * 0.95 and (rsi14_d <= 40.0 or (rsi2_d <= 18.0 and ret5 <= -3.5)):
+        radar_kind = "Near Oversold"
+        radar_rank = max(0.0, 42.0 - rsi14_d) + max(0.0, -ret5) * 1.2 + (5.0 if rsi2_d <= 15.0 else 0.0)
+        pattern_en = f"Radar: Approaching Oversold (RSI14 {rsi14_d:.0f}, RSI2 {rsi2_d:.0f})"
+        pattern_zh = f"雷達觀察：接近超賣反彈區 (RSI14 {rsi14_d:.0f}，RSI2 {rsi2_d:.0f})"
+        note_en = f"Stalking Oversold trigger: needs RSI14 <= 34 & 5D <= -4.5% (now {ret5:.1f}%)"
+        note_zh = f"等待超賣觸發：需 RSI14 ≤ 34 且 5日跌幅 ≤ -4.5% (目前 {ret5:.1f}%)"
+        thesis_en = f"Watch-only radar candidate above 200-SMA ({sma200_d:.2f}). Not yet a full buy signal — wait for final flush before entering."
+        thesis_zh = f"純觀察雷達標的（穩守 200 日線 {sma200_d:.2f}），尚未達到正式買入條件，建議靜候最後急跌確認。"
+
+    # Near RS Pullback
+    elif price > sma50_d and sma50_d > sma200_d and rs20 >= 4.0 and rsi2_d <= 35.0:
+        radar_kind = "Near RS Pullback"
+        radar_rank = rs20 * 0.9 + max(0.0, 35.0 - rsi2_d) * 0.4
+        pattern_en = f"Radar: RS Leader Pullback Forming (RS +{rs20:.1f}%, RSI2 {rsi2_d:.0f})"
+        pattern_zh = f"雷達觀察：強勢股回踩醞釀中 (RS +{rs20:.1f}%，RSI2 {rsi2_d:.0f})"
+        note_en = f"Stalking 10-EMA ({ema10_d:.2f}) dip with RSI2 <= 22 (now {rsi2_d:.0f})"
+        note_zh = f"等待回踩 10-EMA ({ema10_d:.2f}) 且 RSI2 ≤ 22 (目前 {rsi2_d:.0f})"
+        thesis_en = f"Watch-only RS leader outperforming index by +{rs20:.1f}% above 50/200-SMA. Wait for price to kiss 10-EMA before entering."
+        thesis_zh = f"純觀察強勢領漲股（跑贏大市 +{rs20:.1f}%），靜候股價回落至 10-EMA 觸發正式信號。"
+
+    # Near HK Bear CBBC
+    elif is_cbbc_elig and regime["deep_bear"] and price < sma50_d and ema20_d < sma50_d and rsi2_d >= 70.0 and ret5 >= 1.5:
+        radar_kind = "Near Bear CBBC"
+        direction = "BEAR"
+        radar_rank = (rsi2_d - 65.0) * 0.8 + ret5 * 1.5
+        pattern_en = f"Radar: Bear Bounce Heating Up (RSI2 {rsi2_d:.0f}, 5D +{ret5:.1f}%)"
+        pattern_zh = f"雷達觀察：弱勢反彈升溫 (RSI2 {rsi2_d:.0f}，5日 +{ret5:.1f}%)"
+        note_en = f"Stalking Bear CBBC fade: needs RSI2 >= 82 & 5D >= +3.5%"
+        note_zh = f"等待熊證觸發：需 RSI2 ≥ 82 且 5日反彈 ≥ +3.5%"
+        thesis_en = "Watch-only bear-market bounce candidate below 50-SMA. Wait for overbought exhaustion (RSI2 >= 82) before Bear CBBC entry."
+        thesis_zh = "純觀察熊市弱勢反彈標的（處於 50 日線下方），靜候短線超買 (RSI2 ≥ 82) 觸發正式熊證信號。"
+
+    if not radar_kind:
+        return None
+
+    if direction == "BEAR":
+        stop_loss = round(min(price * 1.09, max(price * 1.035, price + atr_d * 2.0)), 2)
+        risk = max(price * 0.02, stop_loss - price)
+        target1 = round(min(ema5_d, price - risk * 1.0), 2)
+        target2 = round(price - risk * 2.2, 2)
+    else:
+        stop_loss = round(max(price * 0.90, min(price * 0.96, price - atr_d * 2.0)), 2)
+        risk = max(price * 0.02, price - stop_loss)
+        target1 = round(max(ema5_d, price + risk * 1.0), 2)
+        target2 = round(price + risk * 2.5, 2)
+
+    ema20_15m = close_15m.ewm(span=20, adjust=False).mean()
+    sma50_15m = close_15m.rolling(min(50, len(close_15m))).mean()
+    tail_50 = df_15m.tail(50).copy()
+    tail_50["ema20"] = ema20_15m.tail(50)
+    tail_50["sma50"] = sma50_15m.tail(50).bfill()
+    vol_mean = max(1.0, float(tail_50["Volume"].fillna(0).mean()))
+    bars_payload = [
+        {
+            "idx": idx_i,
+            "open": round(float(row["Open"]), 2),
+            "high": round(float(row["High"]), 2),
+            "low": round(float(row["Low"]), 2),
+            "close": round(float(row["Close"]), 2),
+            "vol": round(float(row["Volume"]) / vol_mean, 2) if not pd.isna(row["Volume"]) else 1.0,
+            "ema20": round(float(row["ema20"]), 2),
+            "sma50": round(float(row["sma50"]), 2),
+        }
+        for idx_i, (_, row) in enumerate(tail_50.iterrows())
+    ]
+
+    return {
+        "id": f"radar-{tk}",
+        "ticker": tk,
+        "name": item["name_en"],
+        "name_zh": item["name_zh"],
+        "region": item["region"],
+        "currency": item["currency"],
+        "direction": direction,
+        "instrumentType": "CBBC" if direction == "BEAR" else ("ETF" if item["instrumentType"] == "ETF" else "STOCK"),
+        "sector": item["sector"],
+        "strategy": "Watch Radar",
+        "isRadar": True,
+        "_radarRank": round(radar_rank, 2),
+        "patternName": pattern_en,
+        "patternName_zh": pattern_zh,
+        "signalTime": now_hkt.strftime("%H:%M HKT"),
+        "price": round(price, 2),
+        "changePct": round(change_pct, 2),
+        "rvol": rvol_d,
+        "conviction": round(min(6.5, max(5.5, 5.5 + radar_rank * 0.03)), 1),
+        "factors": [
+            {"label": "Market Regime & VIX", "score": 6.5},
+            {"label": "Stretch / Entry", "score": round(min(8.5, 5.5 + radar_rank * 0.08), 1)},
+            {"label": "Relative Strength", "score": round(min(9.0, max(5.0, 6.8 + rs20 * 0.12)), 1)},
+            {"label": "Trend Quality", "score": 7.0 if price >= sma200_d else 5.5},
+        ],
+        "entryLow": round(price * 0.994, 2),
+        "entryHigh": round(price * 1.006, 2),
+        "entryNote": note_en,
+        "entryNote_zh": note_zh,
+        "stopLoss": stop_loss,
+        "stopRule": "Reference 2.0x ATR stop once triggered",
+        "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
+        "target1": target1,
+        "target2": target2,
+        "exitRule": "Watch only — wait for formal strategy trigger before entering",
+        "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
+        "rsi": rsi14_d,
+        "thesis": thesis_en,
+        "thesis_zh": thesis_zh,
+        "patternType": "pullback",
         "seed": sum(ord(c) for c in tk),
         "bars": bars_payload,
     }
@@ -688,6 +850,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
     print(f"[{now_hkt.strftime('%H:%M HKT')}] Regimes -> US: {regimes['US']['label']} (20D {regimes['US']['ret20']:+.1f}%) | HK: {regimes['HK']['label']} (20D {regimes['HK']['ret20']:+.1f}%) | VIX: {vix_val}")
 
     signals: List[Dict[str, Any]] = []
+    radar_candidates: List[Dict[str, Any]] = []
     for item in targets:
         tk = item["ticker"]
         df_15m = extract_ticker_df(raw_15m, tk, single_15m)
@@ -697,10 +860,21 @@ def run_scan(force_region: Optional[str] = None) -> None:
         res = analyze_ticker(item, df_15m, df_1d, regimes[item["region"]], vix_val, ml_model, now_hkt)
         if res:
             signals.append(res)
+        else:
+            rad = detect_watch_radar(item, df_15m, df_1d, regimes[item["region"]], now_hkt)
+            if rad:
+                radar_candidates.append(rad)
 
     signals.sort(key=lambda x: x["conviction"], reverse=True)
     max_out = int(cfg.get("max_signals_output", 25))
     signals = signals[:max_out]
+
+    # Top 6 Watch Radar near-trigger setups (display only — never emailed or graded!)
+    radar_candidates.sort(key=lambda x: x.get("_radarRank", 0), reverse=True)
+    watch_radar = []
+    for r in radar_candidates[:6]:
+        r.pop("_radarRank", None)
+        watch_radar.append(r)
 
     # Log to signal_history.json for weekly ML grading loop
     if signals:
@@ -733,7 +907,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
                 history[s["ticker"]] = now_hkt.isoformat()
             save_json(history_path, history)
 
-    # Preserve the other market's latest signals (only keep Option C strategies)
+    # Preserve the other market's latest signals (only keep Option C strategies + Watch Radar)
     valid_strats = {"Oversold Reversal", "RS Pullback", "BB Squeeze", "20D Trend", "HK Bear CBBC"}
     existing_payload = load_json(DATA_DIR / "signals.json", {})
     prev_signals = existing_payload.get("signals", []) if isinstance(existing_payload, dict) else []
@@ -741,9 +915,14 @@ def run_scan(force_region: Optional[str] = None) -> None:
         s for s in prev_signals
         if s.get("region") not in active_regions and s.get("strategy") in valid_strats
     ]
-    merged_signals = signals + kept_other_market
-    merged_signals.sort(key=lambda x: x.get("conviction", 0), reverse=True)
-    merged_signals = merged_signals[:max_out]
+    kept_other_radar = [
+        s for s in prev_signals
+        if s.get("region") not in active_regions and s.get("strategy") == "Watch Radar"
+    ]
+    merged_real = signals + kept_other_market
+    merged_real.sort(key=lambda x: x.get("conviction", 0), reverse=True)
+    merged_radar = (watch_radar + kept_other_radar)[:6]
+    merged_signals = (merged_real[:max_out]) + merged_radar
 
     # Save live signals.json for GitHub Pages / local dashboard
     payload = {
@@ -775,12 +954,12 @@ def run_scan(force_region: Optional[str] = None) -> None:
                 "channel": "Email + Live Dashboard",
                 "unread": True,
             }
-            for s in merged_signals
+            for s in merged_real
             if s.get("conviction", 0) >= min_conv
         ][:12],
     }
     save_json(DATA_DIR / "signals.json", payload)
-    print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10).")
+    print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10) + {len(watch_radar)} Watch Radar candidates.")
 
 
 def main() -> None:

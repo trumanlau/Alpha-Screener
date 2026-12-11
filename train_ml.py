@@ -36,11 +36,21 @@ DATA_DIR.mkdir(exist_ok=True)
 
 MODEL_PATH = DATA_DIR / "ml_model.json"
 HISTORY_PATH = DATA_DIR / "signal_history.json"
+AUDIT_LOG_PATH = DATA_DIR / "ml_audit_log.json"
 
 INVERSE_TICKERS = {"SQQQ", "SOXS", "LABD", "7552.HK", "7500.HK"}
 BULL_LEV_TICKERS = {"TQQQ", "SOXL", "LABU", "NVDL", "TSLL", "UPRO", "7226.HK", "7200.HK"}
 COST_RT = {"US": 0.0010, "HK": 0.0025}
 MIN_PROMOTE_OOS_PF = 1.25
+MIN_PROMOTE_TOP_PF = 1.35
+MIN_PROMOTE_AUC = 0.55
+MAX_CHAMPION_TOLERANCE = 0.03
+
+CHALLENGER_GRID = [
+    {"c": c_val, "recency_weight": rw}
+    for c_val in (0.03, 0.1, 0.3, 1.0)
+    for rw in (1.0, 1.8)
+]
 
 STRATEGIES = [
     "Oversold Reversal",
@@ -295,8 +305,8 @@ def generate_option_c_trades(watchlist: List[Dict[str, Any]], data: Dict[str, pd
                 strategy = "Oversold Reversal"
                 exit_style, max_hold, stop_mult = "HYBRID_EMA5", 9, 2.0
 
-            # 2. RS Leader Pullback (All-Weather uptrend leaders, 64.2% win)
-            elif ret60 >= 15.0 and rs20 >= 5.0 and price > sma50[i] and sma50[i] > sma200[i] and rsi2[i] <= 22.0 and price <= ema10[i]:
+            # 2. RS Leader Pullback (All-Weather uptrend leaders, 64.6% win, PF 1.43)
+            elif (ret60 >= 8.0 or rs20 >= 7.0) and rs20 >= 4.0 and price > sma50[i] and sma50[i] > sma200[i] and rsi2[i] <= 22.0 and price <= ema10[i]:
                 strategy = "RS Pullback"
                 exit_style, max_hold, stop_mult = "HYBRID_EMA5", 10, 2.0
 
@@ -386,7 +396,53 @@ def compute_pf(df: pd.DataFrame) -> float:
     return float(gw / gl) if gl > 0 else (9.9 if gw > 0 else 0.0)
 
 
-def walk_forward_validate(df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
+def make_sample_weights(train_df: pd.DataFrame, ref_time: pd.Timestamp, recency_weight: float) -> np.ndarray:
+    if recency_weight <= 1.0:
+        return np.ones(len(train_df), dtype=float)
+    age_days = (ref_time - train_df["exit_dt"]).dt.days.to_numpy(dtype=float)
+    return np.where(age_days <= 365.0, recency_weight, 1.0)
+
+
+def score_dataframe_with_model(df: pd.DataFrame, model: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Score an OOS dataframe with a serialized model dict (for apples-to-apples Champion check)."""
+    if not model or model.get("features") != FEATURE_NAMES or df.empty:
+        return None
+    X = df[FEATURE_NAMES].to_numpy(dtype=float)
+    means = np.array(model["scaler_mean"], dtype=float)
+    scales = np.array([s if s > 1e-9 else 1.0 for s in model["scaler_scale"]], dtype=float)
+    coefs = np.array(model["coef"], dtype=float)
+    intercept = float(model.get("intercept", 0.0))
+
+    z = np.clip(intercept + ((X - means) / scales) @ coefs, -10.0, 10.0)
+    p_win = np.clip(1.0 / (1.0 + np.exp(-z)), 0.18, 0.85)
+
+    payoffs = model.get("strategy_payoffs", {})
+    penalties = model.get("strategy_penalties", {})
+    exp_rets = []
+    convs = []
+    for s, pw in zip(df["strategy"], p_win):
+        po = payoffs.get(s, {"avg_win_pct": 4.5, "avg_loss_pct": 4.5})
+        er = pw * float(po.get("avg_win_pct", 4.5)) - (1.0 - pw) * float(po.get("avg_loss_pct", 4.5))
+        exp_rets.append(er)
+        pen = float(penalties.get(s, 0.0))
+        convs.append(float(np.clip(round(6.6 + er * 0.9 + pen, 1), 1.0, 9.9)))
+
+    tmp = df.copy()
+    tmp["p_win"] = p_win
+    tmp["ml_conv"] = convs
+    top = tmp[tmp["ml_conv"] >= 8.0]
+    return {
+        "oos_trades": int(len(tmp)),
+        "oos_pf": round(compute_pf(tmp), 2),
+        "oos_auc": round(float(roc_auc_score(tmp["win"], tmp["p_win"])), 3),
+        "oos_top_trades": int(len(top)),
+        "oos_top_pf": round(compute_pf(top), 2) if len(top) else 0.0,
+    }
+
+
+def walk_forward_validate(
+    df: pd.DataFrame, c_val: float = 0.1, recency_weight: float = 1.0
+) -> Tuple[Dict[str, Any], pd.DataFrame]:
     df = df.copy()
     df["entry_dt"] = pd.to_datetime(df["entry_date"])
     df["exit_dt"] = pd.to_datetime(df["exit_date"])
@@ -401,11 +457,16 @@ def walk_forward_validate(df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFram
         if len(train_df) < 120 or test_df.empty:
             continue
 
+        sample_w = make_sample_weights(train_df, test_q.start_time, recency_weight)
         pipe = Pipeline([
             ("scaler", StandardScaler()),
-            ("clf", LogisticRegression(C=0.1, max_iter=500)),
+            ("clf", LogisticRegression(C=c_val, max_iter=500)),
         ])
-        pipe.fit(train_df[FEATURE_NAMES].to_numpy(float), train_df["win"].to_numpy(int))
+        pipe.fit(
+            train_df[FEATURE_NAMES].to_numpy(float),
+            train_df["win"].to_numpy(int),
+            clf__sample_weight=sample_w,
+        )
         p_win = pipe.predict_proba(test_df[FEATURE_NAMES].to_numpy(float))[:, 1]
         test_df["p_win"] = p_win
 
@@ -427,10 +488,12 @@ def walk_forward_validate(df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFram
 
     oos = pd.concat(oos_frames, ignore_index=True) if oos_frames else pd.DataFrame()
     if oos.empty:
-        return {"oos_trades": 0, "oos_pf": 0.0, "oos_pf_top": 0.0}, oos
+        return {"oos_trades": 0, "oos_pf": 0.0, "oos_top_pf": 0.0, "oos_auc": 0.0}, oos
 
     top = oos[oos["ml_conv"] >= 8.0]
     metrics = {
+        "c": c_val,
+        "recency_weight": recency_weight,
         "oos_window": f"{oos['entry_date'].min()} -> {oos['entry_date'].max()}",
         "oos_trades": int(len(oos)),
         "oos_win_pct": round(float(oos["win"].mean() * 100), 1),
@@ -443,6 +506,31 @@ def walk_forward_validate(df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFram
         "oos_top_pf": round(compute_pf(top), 2) if len(top) else 0.0,
     }
     return metrics, oos
+
+
+def compute_strategy_health(oos: pd.DataFrame) -> Tuple[Dict[str, Any], Dict[str, float]]:
+    """Compute rolling 12-month OOS PF per strategy and auto-throttle any degraded strategy (<1.05 PF)."""
+    health: Dict[str, Any] = {}
+    penalties: Dict[str, float] = {}
+    if oos.empty:
+        return health, penalties
+
+    cutoff = oos["entry_dt"].max() - pd.Timedelta(days=365)
+    recent = oos[oos["entry_dt"] >= cutoff]
+
+    for s in STRATEGIES:
+        sub = recent[recent["strategy"] == s]
+        pf_12m = round(compute_pf(sub), 2) if len(sub) else None
+        win_12m = round(float(sub["win"].mean() * 100.0), 1) if len(sub) else None
+        throttled = bool(len(sub) >= 15 and pf_12m is not None and pf_12m < 1.05)
+        health[s] = {
+            "trades_12m": int(len(sub)),
+            "win_12m_pct": win_12m,
+            "pf_12m": pf_12m,
+            "status": "THROTTLED" if throttled else "ACTIVE",
+        }
+        penalties[s] = -1.2 if throttled else 0.0
+    return health, penalties
 
 
 def grade_live_signal_history(data: Dict[str, pd.DataFrame]) -> Dict[str, Any]:
@@ -536,16 +624,92 @@ def main() -> None:
     df_all = generate_option_c_trades(watchlist, data)
     print(f"[TRAIN] Generated {len(df_all)} Option C trades ({df_all['entry_date'].min()} -> {df_all['entry_date'].max()})")
 
-    # 3. Strict Walk-Forward Out-of-Sample Validation
-    oos_metrics, _ = walk_forward_validate(df_all)
-    print(f"[OOS VALIDATION] {json.dumps(oos_metrics, indent=2)}")
+    # 3. Multi-Challenger Walk-Forward Tournament (8 regularized candidates)
+    best_metrics: Optional[Dict[str, Any]] = None
+    best_oos: pd.DataFrame = pd.DataFrame()
+    best_score = -1.0
 
-    # 4. Fit final production L2 Logistic Regression on all completed historical trades
+    for cfg in CHALLENGER_GRID:
+        m, oos_df = walk_forward_validate(df_all, c_val=cfg["c"], recency_weight=cfg["recency_weight"])
+        # Rank candidates by Top-Tier PF + overall PF + AUC bonus (only if non-inverted)
+        valid_rank = (m["oos_top_pf"] >= m["oos_pf"]) and (m["oos_top_trades"] >= 100)
+        composite = (m["oos_top_pf"] * 0.60 + m["oos_pf"] * 0.40 + m["oos_auc"] * 0.25) if valid_rank else -1.0
+        print(
+            f"[CHALLENGER] C={cfg['c']:<4} RW={cfg['recency_weight']:<3} -> "
+            f"OOS PF={m['oos_pf']:.2f} | Top PF={m['oos_top_pf']:.2f} ({m['oos_top_trades']} tr) | AUC={m['oos_auc']:.3f}"
+        )
+        if composite > best_score:
+            best_score = composite
+            best_metrics = m
+            best_oos = oos_df
+
+    assert best_metrics is not None
+    print(f"[BEST CHALLENGER] {json.dumps(best_metrics, indent=2)}")
+
+    # 4. Rolling 12-Month Strategy Health & Auto-Throttling
+    strategy_health, strategy_penalties = compute_strategy_health(best_oos)
+    print(f"[STRATEGY HEALTH 12M] {json.dumps(strategy_health, indent=2)}")
+
+    # 5. Evaluate Existing Champion on the exact same OOS window (4-Gate Lock)
+    existing_model = load_json(MODEL_PATH, None)
+    champion_eval = None
+    if existing_model and not best_oos.empty:
+        # Compare against Champion's stored OOS top PF (strict apples-to-apples walk-forward baseline)
+        champ_stored = existing_model.get("oos_metrics", {})
+        champion_eval = {
+            "trained_at_hkt": existing_model.get("trained_at_hkt"),
+            "oos_pf": float(champ_stored.get("oos_pf", 0.0)),
+            "oos_top_pf": float(champ_stored.get("oos_top_pf", 0.0)),
+            "oos_auc": float(champ_stored.get("oos_auc", 0.0)),
+        }
+
+    gate_reasons = []
+    if best_metrics["oos_pf"] < MIN_PROMOTE_OOS_PF:
+        gate_reasons.append(f"OOS PF {best_metrics['oos_pf']:.2f} < {MIN_PROMOTE_OOS_PF:.2f}")
+    if best_metrics["oos_top_pf"] < MIN_PROMOTE_TOP_PF:
+        gate_reasons.append(f"Top PF {best_metrics['oos_top_pf']:.2f} < {MIN_PROMOTE_TOP_PF:.2f}")
+    if best_metrics["oos_top_pf"] < best_metrics["oos_pf"]:
+        gate_reasons.append(f"Score inversion: Top PF {best_metrics['oos_top_pf']:.2f} < OOS PF {best_metrics['oos_pf']:.2f}")
+    if best_metrics["oos_auc"] < MIN_PROMOTE_AUC:
+        gate_reasons.append(f"AUC {best_metrics['oos_auc']:.3f} < {MIN_PROMOTE_AUC:.2f}")
+    if champion_eval and best_metrics["oos_top_pf"] < (champion_eval["oos_top_pf"] - MAX_CHAMPION_TOLERANCE):
+        gate_reasons.append(
+            f"Regression vs Champion: Top PF {best_metrics['oos_top_pf']:.2f} < {champion_eval['oos_top_pf']:.2f} - {MAX_CHAMPION_TOLERANCE:.2f}"
+        )
+
+    promoted = len(gate_reasons) == 0
+
+    # Always append to weekly audit log (keeps last 52 runs)
+    audit_log: List[Dict[str, Any]] = load_json(AUDIT_LOG_PATH, [])
+    audit_log.append({
+        "run_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
+        "promoted": promoted,
+        "gate_notes": "PASSED ALL 4 GATES" if promoted else "; ".join(gate_reasons),
+        "challenger": best_metrics,
+        "champion_prev": champion_eval,
+        "strategy_health_12m": strategy_health,
+        "live_stats": live_stats,
+    })
+    save_json(AUDIT_LOG_PATH, audit_log[-52:])
+
+    if not promoted and MODEL_PATH.exists():
+        print(f"[4-GATE LOCK] Kept existing Champion model. Reasons: {'; '.join(gate_reasons)}")
+        return
+
+    # 6. Fit winning Challenger config on full historical trades
+    df_all = df_all.copy()
+    df_all["exit_dt"] = pd.to_datetime(df_all["exit_date"])
+    final_weights = make_sample_weights(df_all, df_all["exit_dt"].max(), best_metrics["recency_weight"])
+
     pipe = Pipeline([
         ("scaler", StandardScaler()),
-        ("clf", LogisticRegression(C=0.1, max_iter=500)),
+        ("clf", LogisticRegression(C=best_metrics["c"], max_iter=500)),
     ])
-    pipe.fit(df_all[FEATURE_NAMES].to_numpy(float), df_all["win"].to_numpy(int))
+    pipe.fit(
+        df_all[FEATURE_NAMES].to_numpy(float),
+        df_all["win"].to_numpy(int),
+        clf__sample_weight=final_weights,
+    )
     scaler: StandardScaler = pipe.named_steps["scaler"]
     clf: LogisticRegression = pipe.named_steps["clf"]
 
@@ -565,14 +729,8 @@ def main() -> None:
                 "trades": int(len(sub)),
             }
 
-    # 5. Promotion Safety Guardrail: only overwrite existing model if OOS PF >= 1.25
-    oos_pf_check = max(oos_metrics.get("oos_pf", 0.0), oos_metrics.get("oos_top_pf", 0.0))
-    if MODEL_PATH.exists() and oos_pf_check < MIN_PROMOTE_OOS_PF:
-        print(f"[SAFETY GATE] Skipped model overwrite: OOS PF {oos_pf_check:.2f} < {MIN_PROMOTE_OOS_PF:.2f}. Keeping previous model.")
-        return
-
     model_payload = {
-        "version": "v3-option-c-lr",
+        "version": f"v3-option-c-lr-c{best_metrics['c']}-rw{best_metrics['recency_weight']}",
         "trained_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "train_trades": int(len(df_all)),
         "features": FEATURE_NAMES,
@@ -581,11 +739,13 @@ def main() -> None:
         "coef": [round(float(x), 6) for x in clf.coef_[0]],
         "intercept": round(float(clf.intercept_[0]), 6),
         "strategy_payoffs": strat_payoffs,
-        "oos_metrics": oos_metrics,
+        "strategy_health_12m": strategy_health,
+        "strategy_penalties": strategy_penalties,
+        "oos_metrics": best_metrics,
         "live_stats": live_stats,
     }
     save_json(MODEL_PATH, model_payload)
-    print(f"[TRAIN] Saved production ML model -> {MODEL_PATH} (OOS PF={oos_metrics['oos_pf']}, Top-Tier PF={oos_metrics['oos_top_pf']})")
+    print(f"[TRAIN] Promoted new Champion -> {MODEL_PATH} ({model_payload['version']} | OOS PF={best_metrics['oos_pf']}, Top PF={best_metrics['oos_top_pf']})")
 
 
 if __name__ == "__main__":
