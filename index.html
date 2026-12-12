@@ -164,6 +164,18 @@
     </div>
   </header>
 
+  <!-- Market Correction Early-Warning Banner (Shown automatically when US or HK Risk >= 45) -->
+  <div id="macroWarningBanner" class="hidden border-b">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+        <strong id="macroWarningTitle" class="font-bold tracking-tight"></strong>
+        <span id="macroWarningMetrics" class="font-mono text-[11px] opacity-90"></span>
+      </div>
+      <div id="macroWarningAction" class="text-[11px] font-medium"></div>
+    </div>
+  </div>
+
   <!-- Main 2-Column Workspace -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
 
@@ -203,6 +215,7 @@
             <button type="button" data-strategy="BB Squeeze" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">BB Squeeze</button>
             <button type="button" data-strategy="20D Trend" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">20D Trend</button>
             <button type="button" data-strategy="HK Bear CBBC" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">HK Bear CBBC</button>
+            <button type="button" data-strategy="SELL Warning" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-rose-300 border border-rose-500/40 hover:text-rose-200 cursor-pointer">SELL Warning</button>
             <button type="button" data-strategy="Watch Radar" class="strat-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 cursor-pointer">Watch Radar</button>
           </div>
 
@@ -392,12 +405,16 @@
               Max Position: HK$208,500 (~493 shares) &bull; Max Risk at SL: -HK$7,005 (-0.67% NAV)
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button id="btnCopyPlan" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 transition cursor-pointer">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnCopyPlan" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 transition cursor-pointer">
               <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
               <span id="lblCopyPlan">Copy Plan</span>
             </button>
-            <button id="btnLogTrade" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer" title="Record this position in your simulated portfolio tracker">
+            <button id="btnCopyPosJson" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition cursor-pointer" title="Copy ready-to-paste JSON snippet for positions.json exit alerts">
+              <i data-lucide="file-json" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span id="lblCopyPosJson">positions.json</span>
+            </button>
+            <button id="btnLogTrade" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer" title="Record this position in your simulated portfolio tracker">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
               <span id="lblTrackPos">Track Position</span>
             </button>
@@ -661,6 +678,7 @@
           'BB Squeeze': 'BB Squeeze',
           '20D Trend': '20D Trend',
           'HK Bear CBBC': 'HK Bear CBBC',
+          'SELL Warning': 'SELL Warning',
           'Watch Radar': 'Watch Radar',
           'VCP Breakout': 'VCP Breakout',
           '15m ORB': '15m ORB',
@@ -789,6 +807,7 @@
           'BB Squeeze': '布林擠壓',
           '20D Trend': '20日趨勢',
           'HK Bear CBBC': '港股熊證',
+          'SELL Warning': '賣出預警',
           'Watch Radar': '雷達觀察',
           'VCP Breakout': 'VCP 突破',
           '15m ORB': '15分開盤突破',
@@ -1352,6 +1371,7 @@
         case 'BB Squeeze': return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35';
         case '20D Trend': return 'bg-violet-500/15 text-violet-300 border-violet-500/35';
         case 'HK Bear CBBC': return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+        case 'SELL Warning': return 'bg-rose-600/25 text-rose-200 border-rose-500/60';
         case 'Watch Radar': return 'bg-slate-700/50 text-slate-300 border-slate-500/40';
         case 'VCP Breakout': return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35';
         case '15m ORB': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
@@ -2173,6 +2193,7 @@
       renderTable();
       renderSelectedDetail();
       renderAlertFeed();
+      renderMacroWarningBanner();
       updateLiveClockAndCountdown();
     }
 
@@ -2320,6 +2341,37 @@
         showToast('Trade Plan Copied', `${sig.ticker} entry, stop-loss & exit rules copied to clipboard.`, 'cyan');
       });
 
+      // Copy Ready-to-Paste positions.json Entry (for exit_monitor.py email sell alerts)
+      document.getElementById('btnCopyPosJson').addEventListener('click', () => {
+        const sig = state.signals.find(s => s.id === state.selectedId);
+        if (!sig) return;
+        const entryObj = {
+          ticker: sig.ticker,
+          currency: sig.currency,
+          direction: sig.direction === 'BEAR' ? 'BEAR' : 'LONG',
+          strategy: sig.strategy,
+          entry_price: sig.price,
+          stop_loss: sig.stopLoss,
+          target1: sig.target1,
+          target2: sig.target2,
+          trail_10ema: true,
+          active: true
+        };
+        const jsonText = JSON.stringify(entryObj, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jsonText).catch(() => fallbackCopy(jsonText));
+        } else {
+          fallbackCopy(jsonText);
+        }
+        showToast(
+          state.lang === 'zh' ? '已複製 positions.json 持倉代碼' : 'Copied positions.json Snippet',
+          state.lang === 'zh'
+            ? `貼上至 GitHub 的 positions.json 即可啟用 ${sig.ticker} 自動賣出提醒。`
+            : `Paste into positions.json on GitHub to activate live SELL email alerts for ${sig.ticker}.`,
+          'amber'
+        );
+      });
+
       // Track Position (Updates Simulated Cash & Stock Count)
       document.getElementById('btnLogTrade').addEventListener('click', () => {
         const sig = state.signals.find(s => s.id === state.selectedId);
@@ -2426,6 +2478,39 @@
     }
 
 
+    function renderMacroWarningBanner() {
+      const banner = document.getElementById('macroWarningBanner');
+      if (!banner || !state.marketRisk) return;
+      const us = state.marketRisk.US;
+      const hk = state.marketRisk.HK;
+      const levels = [us && us.level, hk && hk.level];
+      const worst = levels.includes('RED') ? 'RED' : (levels.includes('AMBER') ? 'AMBER' : 'GREEN');
+
+      if (worst === 'GREEN') {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const isZh = state.lang === 'zh';
+      banner.classList.remove('hidden');
+      banner.className = worst === 'RED'
+        ? 'border-b border-rose-500/40 bg-rose-950/60 text-rose-200'
+        : 'border-b border-amber-500/40 bg-amber-950/50 text-amber-200';
+
+      document.getElementById('macroWarningTitle').textContent = worst === 'RED'
+        ? (isZh ? '大市調整賣出預警' : 'CORRECTION WARNING')
+        : (isZh ? '大市回調警戒' : 'PULLBACK CAUTION');
+
+      const parts = [];
+      if (us) parts.push(`US ${us.level} ${us.score}/100 (${isZh ? '市寬' : 'Breadth'} ${us.breadth50}%)`);
+      if (hk) parts.push(`HK ${hk.level} ${hk.score}/100 (${isZh ? '市寬' : 'Breadth'} ${hk.breadth50}%)`);
+      document.getElementById('macroWarningMetrics').textContent = parts.join('  •  ');
+
+      const lead = (us && us.level === worst) ? us : (hk || us);
+      document.getElementById('macroWarningAction').textContent = lead ? (isZh ? lead.action_zh : lead.action_en) : '';
+      lucide.createIcons();
+    }
+
     // =========================================================================
     // LIVE CLOUD FEED LOADER (Reads ./data/signals.json from GitHub Actions)
     // =========================================================================
@@ -2459,6 +2544,7 @@
         }
 
         state.liveUpdatedAt = payload.updated_at_hkt || '';
+        state.marketRisk = payload.market_risk || null;
         const regBadge = document.getElementById('regimeStripBadge');
         if (regBadge && payload.market_regime) {
           const mr = payload.market_regime;
@@ -2466,6 +2552,7 @@
           regBadge.textContent = `US: ${mr.US || '--'} \u2022 HK: ${mr.HK || '--'}${vixStr}`;
           regBadge.classList.remove('hidden');
         }
+        renderMacroWarningBanner();
         updateLiveClockAndCountdown();
         renderTable();
         renderSelectedDetail();

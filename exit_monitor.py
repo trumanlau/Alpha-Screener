@@ -216,12 +216,36 @@ def main() -> None:
         triggered.append({
             "ticker": tk, "action": action, "color": color,
             "price": price, "pnl_pct": pnl_pct, "sym": sym, "reason": reason,
+            "stop": sl, "target": t1,
         })
 
-    if triggered and send_exit_email(triggered, now_hkt):
-        for a in triggered:
-            history[f"{a['ticker']}:{a['action']}"] = now_hkt.isoformat()
-        hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+    if triggered:
+        # Sync personal SELL/EXIT alerts to data/signals.json so dashboard Alerts drawer shows them too
+        sig_path = DATA_DIR / "signals.json"
+        sig_payload = load_json(sig_path, {})
+        if isinstance(sig_payload, dict) and "recent_alerts" in sig_payload:
+            new_dash_alerts = [
+                {
+                    "id": f"exit-{a['ticker']}-{now_hkt.strftime('%H%M')}",
+                    "time": now_hkt.strftime("%H:%M HKT"),
+                    "ticker": a["ticker"],
+                    "strategy": "SELL Warning",
+                    "conviction": 9.5,
+                    "price": f"{a['sym']}{a['price']:.2f} ({a['pnl_pct']:+.1f}%)",
+                    "stop": f"{a['sym']}{a['stop']:.2f}",
+                    "target": f"{a['action']}",
+                    "channel": "Exit Monitor + Email",
+                    "unread": True,
+                }
+                for a in triggered
+            ]
+            sig_payload["recent_alerts"] = (new_dash_alerts + sig_payload.get("recent_alerts", []))[:14]
+            sig_path.write_text(json.dumps(sig_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        if send_exit_email(triggered, now_hkt):
+            for a in triggered:
+                history[f"{a['ticker']}:{a['action']}"] = now_hkt.isoformat()
+            hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
