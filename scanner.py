@@ -451,6 +451,7 @@ def analyze_ticker(
     vix_val: float,
     ml_model: Optional[Dict[str, Any]],
     now_hkt: datetime,
+    leading_stressed: bool = False,
 ) -> Optional[Dict[str, Any]]:
     """Run Option C 5-Strategy Detector + Walk-Forward ML Scoring."""
     tk = item["ticker"]
@@ -542,8 +543,8 @@ def analyze_ticker(
         thesis_en = f"High-probability mean-reversion flush (5D {ret5:.1f}%, RSI14 {rsi14_d:.1f}, RSI2 {rsi2_d:.1f}) in a primary-uptrend leader. Backtested 64.5% win rate over 3Y."
         thesis_zh = f"長期上升趨勢標的出現短線超賣急跌 (5日 {ret5:.1f}%，RSI14 {rsi14_d:.1f})，三年回測勝率 64.5%，適合快進快出博反彈。"
 
-    # 2. RS Pullback (All-Weather 60D/20D RS leaders pulling back to 10-EMA, 64.6% win, PF 1.43)
-    elif (ret60 >= 8.0 or rs20 >= 7.0) and rs20 >= 4.0 and price > sma50_d and sma50_d > sma200_d and rsi2_d <= 22.0 and price <= ema10_d:
+    # 2. RS Pullback (All-Weather 60D/20D RS leaders pulling back to 10-EMA; paused during Leading Stress)
+    elif (not leading_stressed) and (ret60 >= 8.0 or rs20 >= 7.0) and rs20 >= 4.0 and price > sma50_d and sma50_d > sma200_d and rsi2_d <= 22.0 and price <= ema10_d:
         strategy = "RS Pullback"
         pattern_name = f"RS Leader Dip (RS +{rs20:.1f}%, RSI2 {rsi2_d:.0f})"
         pattern_name_zh = f"強勢領漲股回踩 (相對強弱 +{rs20:.1f}%，RSI2 {rsi2_d:.0f})"
@@ -554,8 +555,8 @@ def analyze_ticker(
         thesis_en = f"Strong institutional leader (20D RS +{rs20:.1f}%, 60D {ret60:+.1f}%) above 50/200-SMA with brief RSI(2)={rsi2_d:.0f} dip."
         thesis_zh = f"機構強勢領漲股 (20日跑贏大市 +{rs20:.1f}%，60日 {ret60:+.1f}%) 穩守 50/200 日線，短線 RSI(2)={rsi2_d:.0f} 回踩買點。"
 
-    # 3. BB Squeeze Breakout (Strong Bull Only, PF 1.62, 20-EMA wide trail)
-    elif regime["strong_bull"] and bb_w_prev <= bb_w_p25_prev and price > bb_up and price > sma50_d and rvol_d >= 1.3:
+    # 3. BB Squeeze Breakout (Strong Bull Only; paused during Leading Stress)
+    elif (not leading_stressed) and regime["strong_bull"] and bb_w_prev <= bb_w_p25_prev and price > bb_up and price > sma50_d and rvol_d >= 1.3:
         strategy = "BB Squeeze"
         pattern_name = "Bollinger Squeeze Volatility Expansion"
         pattern_name_zh = "布林帶極致擠壓放量突破"
@@ -566,8 +567,8 @@ def analyze_ticker(
         thesis_en = f"Strong Bull regime ({regime['label']}). Volatility compressed to bottom quartile then expanded upward above 50-SMA — ride trend with 20-EMA trail."
         thesis_zh = f"強牛市況 ({regime['label']}) 下波動率壓縮至 60 日低位後放量向上突破，建議以 20-EMA 移動止盈捕捉主升浪。"
 
-    # 4. 20D Trend Breakout (Strong Bull Only, PF 1.70, 20-EMA wide trail)
-    elif regime["strong_bull"] and price > high_20d_prev and price > sma50_d and price > sma200_d and rs20 >= 3.0:
+    # 4. 20D Trend Breakout (Strong Bull Only; paused during Leading Stress)
+    elif (not leading_stressed) and regime["strong_bull"] and price > high_20d_prev and price > sma50_d and price > sma200_d and rs20 >= 3.0:
         strategy = "20D Trend"
         pattern_name = f"20-Day High Trend Breakout (RS +{rs20:.1f}%)"
         pattern_name_zh = f"20 日新高趨勢突破 (跑贏大市 +{rs20:.1f}%)"
@@ -938,12 +939,14 @@ def detect_sell_warning(
     avg_vol_20d = float(dv.iloc[-21:-1].mean()) if len(dv) >= 21 else float(dv.mean())
     rvol_d = round(min(5.0, float(dv.iloc[-1]) / avg_vol_20d), 2) if avg_vol_20d > 0 else 1.0
 
-    # Strict heavy-volume breakdown: below 20-EMA & 50-SMA, red day <= -1.8%, RVOL >= 1.35, breaking 20D low or 5D <= -5%
+    # Strict early heavy-volume breakdown: below 20-EMA & 50-SMA, red day <= -1.8%, RVOL >= 1.35,
+    # breaking 20D low or 5D <= -5%, AND RSI(14) >= 35 (12Y backtest: avoids panic-selling washed-out RSI<30 bottoms)
     if not (
         price < ema20_d
         and price < sma50_d
         and change_pct <= -1.8
         and rvol_d >= 1.35
+        and rsi14_d >= 35.0
         and (price <= low_20d_prev * 1.005 or ret5 <= -5.0)
     ):
         return None
@@ -1305,6 +1308,10 @@ def run_scan(force_region: Optional[str] = None) -> None:
     sell_warnings: List[Dict[str, Any]] = []
     breadth_stats: Dict[str, List[int]] = {"US": [0, 0], "HK": [0, 0]}  # [above_50sma, total]
 
+    leading_stressed = leading.get("level") in ("AMBER", "RED")
+    if leading_stressed:
+        print(f"[{now_hkt.strftime('%H:%M HKT')}] Leading Momentum Shield ACTIVE ({leading['level']}) — pausing new momentum longs; keeping Oversold Reversal & HK Bear CBBC.")
+
     for item in targets:
         tk = item["ticker"]
         df_15m = extract_ticker_df(raw_15m, tk, single_15m)
@@ -1321,7 +1328,10 @@ def run_scan(force_region: Optional[str] = None) -> None:
             if p_live > s50_val:
                 breadth_stats[reg_k][0] += 1
 
-        res = analyze_ticker(item, df_15m, df_1d, regimes[item["region"]], vix_val, ml_model, now_hkt)
+        res = analyze_ticker(
+            item, df_15m, df_1d, regimes[item["region"]], vix_val, ml_model, now_hkt,
+            leading_stressed=leading_stressed,
+        )
         if res:
             signals.append(res)
         else:
