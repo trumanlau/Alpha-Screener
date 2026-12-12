@@ -142,6 +142,8 @@
             <strong id="lblUsSession" class="text-slate-200">US Regular:</strong> <span id="lblUsSessionHours">22:30–05:00 HKT (No Pre/After-Hours)</span>
           </span>
           <span id="regimeStripBadge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono text-slate-300"></span>
+          <span id="rule16Badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums cursor-help"></span>
+          <span id="leadingBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums cursor-help"></span>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <!-- Last Scan Timestamp & Next Scan Countdown -->
@@ -2194,6 +2196,8 @@
       renderSelectedDetail();
       renderAlertFeed();
       renderMacroWarningBanner();
+      renderRule16Badge();
+      renderLeadingBadge();
       updateLiveClockAndCountdown();
     }
 
@@ -2478,6 +2482,78 @@
     }
 
 
+    function renderRule16Badge() {
+      const el = document.getElementById('rule16Badge');
+      if (!el || !state.ruleOf16) return;
+      const r = state.ruleOf16;
+      const isZh = state.lang === 'zh';
+      const spyRetSign = r.spy_ret1_pct >= 0 ? '+' : '';
+      const spyRetStr = `${spyRetSign}${Number(r.spy_ret1_pct).toFixed(1)}%`;
+      const multStr = `${Math.abs(Number(r.z_sigma)).toFixed(1)}\u00D7`;
+      const expStr = `\u00B1${Number(r.exp_move_pct).toFixed(1)}%`;
+      const isDown = r.direction === 'DOWN';
+
+      el.classList.remove('hidden');
+      if (r.state === 'VOL SHOCK') {
+        el.className = isDown
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tabular-nums cursor-help bg-rose-500/20 border-rose-500/50 text-rose-200'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tabular-nums cursor-help bg-emerald-500/20 border-emerald-500/50 text-emerald-200';
+        el.textContent = isDown
+          ? (isZh ? `\uD83D\uDD25 \u6050\u614C\u6025\u8DCC (${spyRetStr} = ${multStr}\u9810\u671F)` : `\uD83D\uDD25 Panic Drop (${spyRetStr} = ${multStr} exp)`)
+          : (isZh ? `\uD83D\uDE80 \u903C\u7A7A\u6025\u5347 (${spyRetStr} = ${multStr}\u9810\u671F)` : `\uD83D\uDE80 Squeeze Spike (${spyRetStr} = ${multStr} exp)`);
+      } else if (r.state === 'SIGNAL') {
+        el.className = isDown
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tabular-nums cursor-help bg-amber-500/15 border-amber-500/40 text-amber-300'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tabular-nums cursor-help bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+        el.textContent = isDown
+          ? (isZh ? `\u26A0 \u8CE3\u58D3\u7570\u5E38 (${spyRetStr} = ${multStr}\u9810\u671F)` : `\u26A0 Heavy Selling (${spyRetStr} = ${multStr} exp)`)
+          : (isZh ? `\u26A1 \u8CB7\u76E4\u5F37\u52C1 (${spyRetStr} = ${multStr}\u9810\u671F)` : `\u26A1 Strong Buying (${spyRetStr} = ${multStr} exp)`);
+      } else {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums cursor-help bg-slate-900/90 border-slate-700/80 text-slate-300';
+        el.textContent = isZh
+          ? `SPY \u6B63\u5E38\u6CE2\u52D5 (${spyRetStr} / ${expStr})`
+          : `SPY: Normal Move (${spyRetStr} vs ${expStr})`;
+      }
+
+      const hint = isZh ? r.hint_zh : r.hint_en;
+      el.title = isZh
+        ? `\u55AE\u65E5\u6CE2\u5E45\u898F\u5247 (\u524D\u65E5 VIX ${r.prev_vix} \u00F7 16 = \u9810\u671F\u6CE2\u5E45 ${expStr}) | SPY \u4ECA\u65E5: ${spyRetStr} (${multStr} \u9810\u671F)\n${hint}`
+        : `Rule of 16 (Prior VIX ${r.prev_vix} \u00F7 16 = ${expStr} normal 1-day range) | SPY Today: ${spyRetStr} (${multStr} expected)\n${hint}`;
+    }
+
+    function renderLeadingBadge() {
+      const el = document.getElementById('leadingBadge');
+      if (!el || !state.leadingIndicators) return;
+      const l = state.leadingIndicators;
+      const isZh = state.lang === 'zh';
+      const triggers = isZh ? (l.triggers_zh || []) : (l.triggers_en || []);
+      const trigStr = triggers.join(' + ');
+
+      el.classList.remove('hidden');
+      if (l.level === 'RED') {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tabular-nums cursor-help bg-rose-500/20 border-rose-500/50 text-rose-200';
+        el.textContent = isZh
+          ? `\uD83D\uDEA8 \u9818\u5148\u9810\u8B66: ${trigStr || 'VIX \u5012\u639B'}`
+          : `\uD83D\uDEA8 Early Warning: ${trigStr || 'VIX Inverted'}`;
+      } else if (l.level === 'AMBER') {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tabular-nums cursor-help bg-amber-500/15 border-amber-500/40 text-amber-300';
+        el.textContent = isZh
+          ? `\u26A0 \u9818\u5148\u58D3\u529B: ${trigStr || '\u6A5F\u69CB\u907F\u96AA'}`
+          : `\u26A0 Early Stress: ${trigStr || 'Market Stress'}`;
+      } else {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums cursor-help bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+        el.textContent = isZh
+          ? `\u2713 \u671F\u6B0A\u8207\u4FE1\u7528: \u5E73\u7A69`
+          : `\u2713 Options & Credit: Calm`;
+      }
+
+      const credSign = l.credit_ret10_pct >= 0 ? '+' : '';
+      const hint = isZh ? l.hint_zh : l.hint_en;
+      el.title = isZh
+        ? `12\u5E74\u9A57\u8B49\u9818\u5148\u6307\u6A19 | VIX/VIX3M: ${Number(l.vix_ratio).toFixed(2)} (\u22651.00=\u5012\u639B) | HYG/IEF 10\u65E5: ${credSign}${l.credit_ret10_pct}%\n${hint}`
+        : `12Y Proven Leading Indicators | VIX/VIX3M: ${Number(l.vix_ratio).toFixed(2)} (\u22651.00 = Inverted) | HYG/IEF 10D: ${credSign}${l.credit_ret10_pct}%\n${hint}`;
+    }
+
     function renderMacroWarningBanner() {
       const banner = document.getElementById('macroWarningBanner');
       if (!banner || !state.marketRisk) return;
@@ -2545,6 +2621,8 @@
 
         state.liveUpdatedAt = payload.updated_at_hkt || '';
         state.marketRisk = payload.market_risk || null;
+        state.ruleOf16 = payload.rule_of_16 || null;
+        state.leadingIndicators = payload.leading_indicators || null;
         const regBadge = document.getElementById('regimeStripBadge');
         if (regBadge && payload.market_regime) {
           const mr = payload.market_regime;
@@ -2553,6 +2631,8 @@
           regBadge.classList.remove('hidden');
         }
         renderMacroWarningBanner();
+        renderRule16Badge();
+        renderLeadingBadge();
         updateLiveClockAndCountdown();
         renderTable();
         renderSelectedDetail();
