@@ -1662,11 +1662,22 @@ def run_scan(force_region: Optional[str] = None) -> None:
         s for s in prev_signals
         if s.get("region") not in active_regions and s.get("strategy") == "Watch Radar"
     ]
-    merged_real = signals + kept_other_market
+    def _dedup_sigs(lst: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        seen_ids = set()
+        out = []
+        for x in lst:
+            sid = str(x.get("id") or f"{x.get('ticker')}-{x.get('strategy')}")
+            if sid in seen_ids:
+                continue
+            seen_ids.add(sid)
+            out.append(x)
+        return out
+
+    merged_real = _dedup_sigs(signals + kept_other_market)
     merged_real.sort(key=lambda x: x.get("conviction", 0), reverse=True)
-    merged_sells = (top_sells + kept_other_sells)[:6]
-    merged_radar = (watch_radar + kept_other_radar)[:6]
-    merged_signals = (merged_real[:max_out]) + merged_sells + merged_radar
+    merged_sells = _dedup_sigs(top_sells + kept_other_sells)[:6]
+    merged_radar = _dedup_sigs(watch_radar + kept_other_radar)[:6]
+    merged_signals = _dedup_sigs((merged_real[:max_out]) + merged_sells + merged_radar)
 
     # Preserve personal exit alerts injected by exit_monitor.py
     prev_alerts = existing_payload.get("recent_alerts", []) if isinstance(existing_payload, dict) else []

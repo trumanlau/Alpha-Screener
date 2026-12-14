@@ -2708,7 +2708,13 @@
           }
         }
 
-        state.signals = payload.signals;
+        const seenSigIds = new Set();
+        state.signals = payload.signals.filter(s => {
+          const sid = String(s.id || `${s.ticker}-${s.strategy}`);
+          if (seenSigIds.has(sid)) return false;
+          seenSigIds.add(sid);
+          return true;
+        });
         if (state.signals.length > 0 && !state.signals.some(x => x.id === state.selectedId)) {
           state.selectedId = state.signals[0].id;
         }
