@@ -1,0 +1,46 @@
+name: Every-2-Day Strategy Discovery & Global Quant Lab
+
+on:
+  schedule:
+    # Mon, Wed, Fri, Sun at 13:00 UTC (21:00 HKT)
+    - cron: '0 13 * * 0,1,3,5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  strategy-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Global Quant Research Harvester & Candidate Strategy Backtester
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: python strategy_lab.py
+
+      - name: Commit research digest & strategy lab report
+        run: |
+          git config user.name "alpha-screener-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/research_digest.json data/strategy_lab_report.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: 2-day global quant research & strategy lab backtest"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
