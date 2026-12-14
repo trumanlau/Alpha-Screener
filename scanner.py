@@ -63,17 +63,17 @@ def detect_active_regions(now_hkt: datetime) -> List[str]:
     """Return active regular-session markets based on real HK and NY wall-clock hours."""
     regions: List[str] = []
 
-    # HKEX Regular Hours: Mon-Fri 09:30-12:05 and 13:00-16:05 HKT
+    # HKEX Regular Hours: Mon-Fri 09:30-12:15 and 13:00-16:25 HKT (grace buffer for delayed cloud runs)
     if now_hkt.weekday() < 5:
         hm = now_hkt.hour * 60 + now_hkt.minute
-        if (9 * 60 + 30 <= hm <= 12 * 60 + 5) or (13 * 60 <= hm <= 16 * 60 + 5):
+        if (9 * 60 + 30 <= hm <= 12 * 60 + 15) or (13 * 60 <= hm <= 16 * 60 + 25):
             regions.append("HK")
 
-    # US Regular Hours: Mon-Fri 09:30-16:05 America/New_York (handles DST automatically)
+    # US Regular Hours: Mon-Fri 09:30-16:25 America/New_York (handles DST automatically + close grace buffer)
     now_ny = now_hkt.astimezone(US_EAST)
     if now_ny.weekday() < 5:
         ny_hm = now_ny.hour * 60 + now_ny.minute
-        if 9 * 60 + 30 <= ny_hm <= 16 * 60 + 5:
+        if 9 * 60 + 30 <= ny_hm <= 16 * 60 + 25:
             regions.append("US")
 
     return regions
