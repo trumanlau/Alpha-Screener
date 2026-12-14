@@ -41,16 +41,22 @@
 
       <nav class="hidden md:flex items-center gap-4 text-xs text-slate-400">
         <a href="#how-it-works" class="hover:text-white transition">運作原理</a>
-        <a href="#features" class="hover:text-white transition">五大核心功能</a>
+        <a href="#features" class="hover:text-white transition">六大核心功能</a>
         <a href="#strategies" class="hover:text-white transition">實戰策略</a>
         <a href="#cheatsheet" class="hover:text-white transition">畫面速查</a>
         <a href="#routine" class="hover:text-white transition">每日 3 分鐘</a>
       </nav>
 
-      <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-900/30">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-        返回即時儀表板
-      </a>
+      <div class="flex items-center gap-2">
+        <a href="./factors.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+          因子實驗室
+        </a>
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-900/30">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          返回即時儀表板
+        </a>
+      </div>
     </div>
   </header>
 
@@ -175,11 +181,11 @@
       </div>
     </section>
 
-    <!-- 5 CORE FEATURES -->
+    <!-- 6 CORE FEATURES -->
     <section id="features" class="space-y-5">
       <div class="flex items-center gap-2">
         <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
-        <h2 class="text-xl font-bold text-white">五大核心功能詳解</h2>
+        <h2 class="text-xl font-bold text-white">六大核心功能詳解</h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -244,6 +250,34 @@
             <li><strong class="text-amber-300">即時新聞 + Reddit 熱度（📰 / 🔥）：</strong> 附上最新 2 則新聞標題（出現 FDA、降評、調查等危險字自動標紅 ⚠）與 Reddit 熱議排名，純輔助參考、不干擾 AI 分數。</li>
             <li><strong class="text-emerald-300">斷線即時 Popup + IT 工單看門狗：</strong> 開盤中若超過 60 分鐘未更新或出現訊號暴增/乾旱，儀表板立刻跳出醒目警告視窗，同時寄 Email 並在 GitHub 自動開立（恢復後自動關閉）工單！</li>
           </ul>
+        </div>
+
+        <!-- Feature 6: Multi-Factor Quant Lab & Auto-Pilot -->
+        <div class="glass-card rounded-xl p-5 space-y-3 md:col-span-2 border-cyan-500/35">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">功能 6 • NEW</span>
+              <h3 class="text-base font-bold text-white">🧪 多因子量化選股實驗室（每日 40D-IC Auto-Pilot ＋ 自訂配方）</h3>
+            </div>
+            <a href="./factors.html" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 underline">打開因子實驗室 ↗</a>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            真正的對沖基金量化員不只看單一 K 線突破，而是每天把全市場股票放在同一個考場裡，同時用 <strong>6 大量化因子（0～100 橫截面百分位）</strong> 打總分排名：<strong>動能（Momentum）、趨勢（Trend）、低波動防禦（Low-Vol）、量能資金（Volume）、基本面體質（Quality &amp; Growth）、估值便宜度（Value）</strong>。
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="sub-pill rounded-lg p-3 space-y-1">
+              <div class="font-bold text-emerald-300">🤖 預設 Auto-Pilot（AI 量化經理）</div>
+              <p class="text-slate-400 leading-relaxed">不會自己調參沒關係！系統每個交易日收盤後自動執行 <strong>10 年實證最優的「市況 ＋ 近 40 日因子 IC」自動調參</strong>（10 年回測 Sharpe 1.20、最大回撤僅 -18.5%），牛市自動加重動能、熊市自動切往低波動＋高體質，並用白話解釋配比原因。</p>
+            </div>
+            <div class="sub-pill rounded-lg p-3 space-y-1">
+              <div class="font-bold text-cyan-300">🎛️ Customize（自訂配方滑桿）</div>
+              <p class="text-slate-400 leading-relaxed">隨時一鍵切進自訂模式，自由拖動 6 條因子權重滑桿或套用 4 種風格預設（平衡 / 進攻 / 防禦 / 價值），<strong>瀏覽器 0.01 秒即時重算全市場排行（0 Token）</strong>，玩完一鍵恢復 AI 配比。</p>
+            </div>
+            <div class="sub-pill rounded-lg p-3 space-y-1">
+              <div class="font-bold text-indigo-300">💎 基本面體質徽章（A+ ～ D）</div>
+              <p class="text-slate-400 leading-relaxed">整合免費公開財報指標（營收成長、毛利率、ROE、預估本益比，每 7 天自動更新快取），直接貼在主儀表板每檔訊號旁，幫你一眼避開體質差的地雷股（純顯示輔助，0% 干擾原 AI 勝率）。</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -370,6 +404,15 @@
           <div class="font-semibold text-white">右下角完整交易劇本</div>
           <p class="text-slate-400 leading-relaxed">直接幫你算出合理買入區間、嚴格止損價、目標價、以及符合單股 ≤ 20% 上限的最多可買股數。</p>
         </div>
+
+        <div class="glass-card rounded-xl p-4 space-y-1.5 sm:col-span-2 lg:col-span-3 border-cyan-500/30">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">💎 基本面體質: A (多因子 74.2)</span>
+            <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-bold">🧪 因子實驗室</span>
+          </div>
+          <div class="font-semibold text-white">基本面品質評級 ＋ 每日多因子排行榜</div>
+          <p class="text-slate-400 leading-relaxed">滑鼠移到主頁訊號裡的 <code class="text-emerald-300">💎 基本面體質</code> 可直接看該股營收成長、毛利率、ROE 與 Forward P/E；點擊頂部 <a href="./factors.html" class="text-cyan-300 underline">🧪 因子實驗室</a> 即可看全市場 149 檔股票由 AI 每日自動調參（Auto-Pilot）排出的多因子龍頭榜。</p>
+        </div>
       </div>
     </section>
 
@@ -390,7 +433,7 @@
         <div class="sub-pill rounded-xl p-4 space-y-2">
           <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center justify-center">2</div>
           <div class="font-bold text-white text-sm">只挑好球＋排雷（1 分鐘）</div>
-          <p class="text-xs text-slate-400 leading-relaxed">專注看 <strong class="text-emerald-300">≥ 8.0/10</strong> 的高分訊號（或直接等 Email 通知）。點開確認：① 沒有 <strong class="text-rose-300">💣 5 天內財報</strong>、② 瞄一眼最新新聞沒有突發利空。</p>
+          <p class="text-xs text-slate-400 leading-relaxed">專注看 <strong class="text-emerald-300">≥ 8.0/10</strong> 的高分訊號（或到 <a href="./factors.html" class="text-cyan-300 underline">因子實驗室</a> 看今日 Auto-Pilot 前十強）。點開確認：① 沒有 <strong class="text-rose-300">💣 5 天內財報</strong>、② 確認 <strong class="text-emerald-300">💎 基本面體質</strong> 與最新新聞沒突發利空。</p>
         </div>
 
         <div class="sub-pill rounded-xl p-4 space-y-2">
