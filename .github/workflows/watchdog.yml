@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Daily 40D-IC Auto-Pilot Factor Engine & Ops Watchdog
+      - name: Run Daily 40D-IC Auto-Pilot Factor Engine, Options Lab & Ops Watchdog
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
@@ -35,15 +35,16 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           python factor_engine.py
+          python options_engine.py
           python health_monitor.py --mode watchdog
 
-      - name: Commit updated daily factors & ops health state
+      - name: Commit updated daily factors, options lab & ops health state
         run: |
           git config user.name "alpha-screener-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/
           if ! git diff --staged --quiet; then
-            git commit -m "chore: daily 40D-IC factor ranking & watchdog check"
+            git commit -m "chore: daily 40D-IC factors, options lab & watchdog check"
             git pull --rebase --autostash origin main || true
             git push
           fi

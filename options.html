@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Options Lab — HK &amp; US Alpha Screener</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(6, 182, 212, 0.13), transparent 32%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.12), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.08), transparent 40%),
+        #070c17;
+      color: #e2e8f0;
+      font-family: Inter, "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(17, 25, 43, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.68);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+    .subcard {
+      background: rgba(9, 15, 29, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    .glass-header {
+      background: rgba(8, 13, 24, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.95);
+    }
+    .row-item {
+      border-left: 3px solid transparent;
+      transition: all 0.16s ease;
+    }
+    .row-item:hover { background: rgba(30, 41, 59, 0.48); }
+    .row-selected {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.17) 0%, rgba(6, 182, 212, 0.06) 55%, rgba(15, 23, 42, 0.15) 100%) !important;
+      border-left: 3px solid #10b981 !important;
+    }
+    .row-selected-bear {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.17) 0%, rgba(245, 158, 11, 0.05) 55%, rgba(15, 23, 42, 0.15) 100%) !important;
+      border-left: 3px solid #f43f5e !important;
+    }
+    .row-selected-neutral {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.18) 0%, rgba(6, 182, 212, 0.06) 55%, rgba(15, 23, 42, 0.15) 100%) !important;
+      border-left: 3px solid #a78bfa !important;
+    }
+    .row-selected-vol {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(6, 182, 212, 0.06) 55%, rgba(15, 23, 42, 0.15) 100%) !important;
+      border-left: 3px solid #f59e0b !important;
+    }
+    .tab-active {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.08) 100%);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.15);
+    }
+    .kpi-glow-emerald { box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.22), 0 0 22px -12px rgba(16, 185, 129, 0.4); }
+    .kpi-glow-rose    { box-shadow: inset 0 1px 0 rgba(244, 63, 94, 0.22), 0 0 22px -12px rgba(244, 63, 94, 0.4); }
+    .kpi-glow-cyan    { box-shadow: inset 0 1px 0 rgba(6, 182, 212, 0.22), 0 0 22px -12px rgba(6, 182, 212, 0.4); }
+    .kpi-glow-amber   { box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.22), 0 0 22px -12px rgba(245, 158, 11, 0.4); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .live-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #080d18; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #24324a; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #364968; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #080d18;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- TOP HEADER — UNIFIED WITH ALPHA-SCREENER -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-[1540px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/20 via-cyan-500/20 to-emerald-500/20 border border-cyan-500/45 flex items-center justify-center text-cyan-300 shrink-0 shadow-[0_0_16px_rgba(6,182,212,0.22)]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+          </svg>
+        </a>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="hdrTitle" class="text-sm sm:text-base font-bold tracking-tight text-white">Alpha 期權策略實驗室</h1>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-mono tabular">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 live-dot"></span>
+              <span id="hdrLiveBadge">LIVE US OPTIONS • 8 策略引擎</span>
+            </span>
+          </div>
+          <p id="hdrSub" class="text-xs text-slate-400 mt-0.5">美股機構級期權分析（GEX 看漲跌牆 / 最大痛點 / IV-HV / ±1σ 機率錐）× 100% 有限風險自動選約</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Contract vs Share Toggle -->
+        <div class="inline-flex rounded-lg bg-[#090f1d] border border-slate-700/90 p-0.5 text-xs font-semibold">
+          <button id="btnUnit100" type="button" class="px-2.5 py-1 rounded-md bg-cyan-600 text-white cursor-pointer transition">每口 (100股)</button>
+          <button id="btnUnit1" type="button" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition">每股</button>
+        </div>
+
+        <!-- Lang Toggle -->
+        <div class="inline-flex rounded-lg bg-[#090f1d] border border-slate-700/90 p-0.5 text-xs font-semibold">
+          <button id="btnZh" type="button" class="px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer transition">繁中</button>
+          <button id="btnEn" type="button" class="px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition">EN</button>
+        </div>
+
+        <button id="btnReload" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition" title="重新載入最新期權數據">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span id="navReload" class="hidden sm:inline">重新整理</span>
+        </button>
+
+        <a href="./factors.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v6l-4 9a1 1 0 00.9 1.5h10.2a1 1 0 00.9-1.5l-4-9V3"/></svg>
+          <span id="navFactors">因子實驗室</span>
+        </a>
+        <a href="./guide.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span id="navGuide">使用手冊</span>
+        </a>
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span id="navBack">返回儀表板</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Market Context Sub-Strip -->
+    <div class="border-t border-slate-800/80 bg-[#060a14]">
+      <div class="max-w-[1540px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div id="contextStrip" class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-slate-300">Loading live US options chain...</span>
+        </div>
+        <div id="updatedStrip" class="text-xs font-mono text-slate-400 tabular">更新時間: --</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-[1540px] mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Filter & Search Bar -->
+    <section class="panel rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div id="catBar" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 text-xs font-semibold scrollbar-thin">
+        <button data-cat="ALL" class="cat-btn px-3 py-1.5 rounded-lg bg-cyan-600 text-white cursor-pointer transition">全部策略 (--)</button>
+        <button data-cat="BULL" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-emerald-300 hover:border-emerald-500/50 cursor-pointer transition">🟢 看漲多頭 (--)</button>
+        <button data-cat="BEAR" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-rose-300 hover:border-rose-500/50 cursor-pointer transition">🔴 看跌空頭 (--)</button>
+        <button data-cat="NEUTRAL" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-violet-300 hover:border-violet-500/50 cursor-pointer transition">🟣 區間收租 (--)</button>
+        <button data-cat="VOL" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-amber-300 hover:border-amber-500/50 cursor-pointer transition">⚡ 波動爆發 (--)</button>
+      </div>
+      <div class="relative w-full sm:w-60">
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="searchBox" type="text" placeholder="搜尋代號 / 策略 (例: QQQ, 鐵鷹)..." class="w-full bg-[#090f1d] border border-slate-700/90 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+      </div>
+    </section>
+
+    <!-- Master-Detail Split Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT RAIL (4 COLS) -->
+      <aside class="lg:col-span-4 panel rounded-xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-800/90 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+            <span id="feedTitle" class="text-xs font-bold text-white tracking-wide">AI 推薦期權策略清單</span>
+          </div>
+          <span id="feedCount" class="text-xs font-mono text-slate-400 tabular">--</span>
+        </div>
+
+        <div id="ideaList" class="divide-y divide-slate-800/70 max-h-[820px] overflow-y-auto scrollbar-thin">
+          <div class="p-8 text-center text-xs text-slate-400">正在載入真實美股期權鏈數據...</div>
+        </div>
+
+        <div class="px-4 py-2.5 border-t border-slate-800/90 bg-[#080d18] text-xs text-slate-400 flex items-center justify-between">
+          <span id="feedHint">點擊任一標的切換右側深度分析</span>
+          <span class="font-mono text-cyan-300">100% 有限風險</span>
+        </div>
+      </aside>
+
+      <!-- RIGHT TERMINAL WORKSPACE (8 COLS) -->
+      <section class="lg:col-span-8 space-y-4 min-w-0">
+
+        <!-- BLOCK 1: HERO TRADE TICKET -->
+        <div id="heroTicket" class="panel rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="py-12 text-center text-xs text-slate-400">載入期權策略資料中...</div>
+        </div>
+
+        <!-- BLOCK 2: INTERACTIVE PAYOFF STUDIO -->
+        <div class="panel rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <h2 id="pnlTitle" class="text-sm font-bold text-white">互動式盈虧結構圖（P&amp;L Payoff Studio）</h2>
+              </div>
+              <p id="pnlSub" class="text-xs text-slate-400 mt-0.5">滑鼠移動查看任意到期價盈虧 • 拖動時間軸觀察「今日 T+0 理論曲線」隨時間價值 (Theta) 的變化</p>
+            </div>
+            <div id="pnlHud" class="flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-[#080e1c] border border-slate-700/80 text-xs font-mono tabular">
+              <span class="text-slate-400">--</span>
+            </div>
+          </div>
+
+          <div class="relative rounded-xl bg-[#070c16] border border-slate-800/95 p-2 overflow-hidden">
+            <canvas id="pnlCanvas" class="w-full h-[270px] sm:h-[300px] block cursor-crosshair"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span><span id="legProfit">到期盈利</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span><span id="legLoss">到期虧損</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-cyan-400 inline-block"></span><span id="legSimPrefix">模擬曲線</span> (<span id="simDayLegend">今天 T+0</span>)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500/20 border border-blue-400/40 inline-block"></span>±1σ (68%)</span>
+            </div>
+
+            <div class="flex items-center gap-2.5 bg-[#090f1d] border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs">
+              <span id="lblSlider" class="text-slate-400 whitespace-nowrap">時間軸模擬:</span>
+              <input id="simDaySlider" type="range" min="0" max="35" value="0" class="w-28 sm:w-36" />
+              <span id="simDayVal" class="font-mono text-cyan-300 font-semibold tabular w-16 text-right">今天 T+0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCK 3: INSTITUTIONAL ANALYTICS SUITE (5 REAL DATA TABS) -->
+        <div class="panel rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800/90 bg-[#090f1d]/90 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <span id="anaTitle" class="text-sm font-bold text-white">機構級期權深度分析</span>
+              <span id="anaTickerPill" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">--</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-xs font-semibold scrollbar-thin">
+              <button data-tab="gex" class="ana-tab tab-active px-3 py-1.5 rounded-lg border border-transparent cursor-pointer transition">Gamma 敞口</button>
+              <button data-tab="maxpain" class="ana-tab px-3 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 text-slate-400 hover:text-white cursor-pointer transition">最大痛點</button>
+              <button data-tab="oi" class="ana-tab px-3 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 text-slate-400 hover:text-white cursor-pointer transition">持倉/成交分布</button>
+              <button data-tab="vol" class="ana-tab px-3 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 text-slate-400 hover:text-white cursor-pointer transition">波幅 &amp; 微笑</button>
+              <button data-tab="prob" class="ana-tab px-3 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 text-slate-400 hover:text-white cursor-pointer transition">±1σ 機率分析</button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-3">
+            <div id="anaHeaderBar" class="flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+            <div class="relative rounded-xl bg-[#070b14] border border-slate-800/95 p-2.5">
+              <canvas id="anaCanvas" class="w-full h-[270px] sm:h-[295px] block"></canvas>
+            </div>
+            <div id="anaFooter" class="text-xs"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Risk Disclosure Footer -->
+    <footer class="panel rounded-xl px-4 py-3 text-xs text-slate-400 leading-relaxed flex flex-wrap items-center justify-between gap-2">
+      <div id="riskFooter">
+        <strong class="text-slate-200">風險提示 / Risk Disclosure：</strong>
+        本頁面為美股期權策略結構與籌碼分析研究工具（供個人帳戶參考，不屬於 2 個月比賽規則 3.1 範疇）。系統僅推薦 <strong class="text-emerald-300">100% 有限風險</strong> 組合；美股盤後 Bid/Ask 可能為 0 時會以最近成交價估算，下單前請於券商確認即時報價與流動性。
+      </div>
+      <span class="font-mono text-slate-500">0 Token • Automated Daily Chain Engine</span>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BLACK-SCHOLES CLIENT ENGINE (FOR REAL-TIME T+N CURVE & HOVER CROSSHAIR)
+    // =========================================================================
+    function normCDF(x) {
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x) / Math.SQRT2;
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return 0.5 * (1.0 + sign * y);
+    }
+
+    function bsPrice(S, K, T, r, sigma, type) {
+      if (T <= 1e-5 || sigma <= 1e-5) {
+        return type === 'call' ? Math.max(0, S - K) : Math.max(0, K - S);
+      }
+      const sqrtT = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+      const d2 = d1 - sigma * sqrtT;
+      return type === 'call'
+        ? S * normCDF(d1) - K * Math.exp(-r * T) * normCDF(d2)
+        : K * Math.exp(-r * T) * normCDF(-d2) - S * normCDF(-d1);
+    }
+
+    function strategyPnLPerShare(idea, S, remDays) {
+      const r = 0.042;
+      const T = Math.max(0, remDays) / 365;
+      let total = 0;
+      for (const leg of idea.legs) {
+        const sigma = Math.max(0.06, (leg.iv || idea.analytics.iv_pct) / 100);
+        const val = bsPrice(S, leg.strike, T, r, sigma, leg.type);
+        total += leg.side * (val - leg.prem);
+      }
+      return total;
+    }
+
+    // =========================================================================
+    // 2. STATE & FORMATTERS
+    // =========================================================================
+    let PAYLOAD = null;
+    let IDEAS = [];
+
+    let state = {
+      selectedId: null,
+      catFilter: 'ALL',
+      search: '',
+      unitMult: 100,
+      lang: 'zh',
+      anaTab: 'gex',
+      oiMode: 'oi',
+      simDay: 0,
+      hoverX: null
+    };
+
+    function fmtMoney(perShare, showSign = false) {
+      if (perShare === null || perShare === undefined || !Number.isFinite(perShare)) {
+        return state.lang === 'zh' ? '無上限 ∞' : 'Unlimited ∞';
+      }
+      const val = perShare * state.unitMult;
+      const abs = Math.abs(val);
+      const str = abs >= 1000
+        ? abs.toLocaleString('en-US', { maximumFractionDigits: state.unitMult === 1 ? 2 : 0 })
+        : abs.toFixed(state.unitMult === 1 ? 2 : 0);
+      if (showSign) return (val >= 0 ? '+$' : '-$') + str;
+      return '$' + str;
+    }
+
+    function fmtCompact(n) {
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (state.lang === 'zh') {
+        if (abs >= 1e8) return sign + (abs / 1e8).toFixed(2) + '億';
+        if (abs >= 1e4) return sign + (abs / 1e4).toFixed(1) + '萬';
+        return sign + Math.round(abs).toLocaleString();
+      }
+      if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2) + 'B';
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(1) + 'M';
+      if (abs >= 1e3) return sign + (abs / 1e3).toFixed(1) + 'K';
+      return sign + Math.round(abs).toLocaleString();
+    }
+
+    function catMeta(cat) {
+      if (cat === 'BULL') return { cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', rowSel: 'row-selected', zh: '看漲', en: 'BULL' };
+      if (cat === 'BEAR') return { cls: 'bg-rose-500/15 text-rose-300 border-rose-500/40', rowSel: 'row-selected-bear', zh: '看跌', en: 'BEAR' };
+      if (cat === 'NEUTRAL') return { cls: 'bg-violet-500/15 text-violet-300 border-violet-500/40', rowSel: 'row-selected-neutral', zh: '區間', en: 'RANGE' };
+      return { cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40', rowSel: 'row-selected-vol', zh: '波動', en: 'VOL' };
+    }
+
+    function miniPayoffSVG(it) {
+      const strikes = it.legs.map(l => l.strike);
+      const lo = Math.min(it.spot, ...strikes) * 0.88;
+      const hi = Math.max(it.spot, ...strikes) * 1.12;
+      const pts = [];
+      let mn = Infinity, mx = -Infinity;
+      for (let i = 0; i <= 28; i++) {
+        const s = lo + (hi - lo) * (i / 28);
+        const y = strategyPnLPerShare(it, s, 0);
+        pts.push({ x: i, y });
+        if (y < mn) mn = y;
+        if (y > mx) mx = y;
+      }
+      const span = Math.max(mx - mn, 1e-4);
+      const zeroY = 22 - ((0 - mn) / span) * 18;
+      const d = pts.map((p, i) => {
+        const px = 2 + (p.x / 28) * 52;
+        const py = 22 - ((p.y - mn) / span) * 18;
+        return `${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`;
+      }).join(' ');
+      const stroke = it.cat === 'BULL' ? '#34d399' : it.cat === 'BEAR' ? '#fb7185' : it.cat === 'NEUTRAL' ? '#a78bfa' : '#fbbf24';
+      return `<svg width="56" height="26" viewBox="0 0 56 26" class="shrink-0">
+        <line x1="2" y1="${Math.max(3, Math.min(23, zeroY)).toFixed(1)}" x2="54" y2="${Math.max(3, Math.min(23, zeroY)).toFixed(1)}" stroke="#334155" stroke-dasharray="2,2" stroke-width="1"/>
+        <path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 3. DATA LOADING
+    // =========================================================================
+    async function loadOptionsData() {
+      try {
+        const res = await fetch(`./data/options_ideas.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        PAYLOAD = await res.json();
+        IDEAS = PAYLOAD.ideas || [];
+        if (IDEAS.length && (!state.selectedId || !IDEAS.some(x => x.id === state.selectedId))) {
+          state.selectedId = IDEAS[0].id;
+        }
+        renderHeaderStrip();
+        renderCategoryCounts();
+        renderAll();
+      } catch (err) {
+        document.getElementById('ideaList').innerHTML = `
+          <div class="p-6 text-center text-xs text-rose-300 space-y-2">
+            <div>無法讀取期權策略數據 (${err.message})</div>
+            <div class="text-slate-400">請確認 <code>data/options_ideas.json</code> 已產生。</div>
+          </div>`;
+      }
+    }
+
+    function renderHeaderStrip() {
+      if (!PAYLOAD) return;
+      const mc = PAYLOAD.market_context || {};
+      const reg = mc.us_regime || 'NEUTRAL';
+      const vix = mc.vix != null ? `VIX ${Number(mc.vix).toFixed(2)}` : 'VIX --';
+      const vr = mc.vix_ratio != null ? `VIX/VIX3M ${Number(mc.vix_ratio).toFixed(3)}` : '';
+      const regCls = reg.includes('BEAR')
+        ? 'bg-rose-500/12 border-rose-500/35 text-rose-300'
+        : (reg.includes('BULL') ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300' : 'bg-amber-500/12 border-amber-500/35 text-amber-300');
+      const zh = state.lang === 'zh';
+
+      document.getElementById('contextStrip').innerHTML = `
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border font-mono tabular ${regCls}">
+          <span class="w-1.5 h-1.5 rounded-full ${reg.includes('BEAR') ? 'bg-rose-400' : 'bg-emerald-400'}"></span>
+          US: ${reg} • ${vix}
+        </span>
+        ${vr ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/12 border border-amber-500/35 text-amber-300 font-mono tabular">${vr}</span>` : ''}
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/12 border border-emerald-500/35 text-emerald-300 font-mono">
+          ✓ ${zh ? '100% 有限風險護欄 • 21–55 DTE' : '100% Defined-Risk • 21–55 DTE'}
+        </span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-slate-300 font-mono">
+          ✓ ${zh ? '財報地雷過濾 (ER ≤ 5d 標示)' : 'Earnings Shield (ER ≤ 5d flagged)'}
+        </span>
+      `;
+      document.getElementById('updatedStrip').textContent = `${zh ? '更新時間' : 'Updated'}: ${PAYLOAD.updated_at_hkt || '--'}`;
+    }
+
+    function renderCategoryCounts() {
+      const sc = (PAYLOAD && PAYLOAD.strategy_counts) || { ALL: IDEAS.length, BULL: 0, BEAR: 0, NEUTRAL: 0, VOL: 0 };
+      const zh = state.lang === 'zh';
+      const labels = {
+        ALL: zh ? `全部策略 (${sc.ALL})` : `All (${sc.ALL})`,
+        BULL: zh ? `🟢 看漲多頭 (${sc.BULL})` : `🟢 Bullish (${sc.BULL})`,
+        BEAR: zh ? `🔴 看跌空頭 (${sc.BEAR})` : `🔴 Bearish (${sc.BEAR})`,
+        NEUTRAL: zh ? `🟣 區間收租 (${sc.NEUTRAL})` : `🟣 Range (${sc.NEUTRAL})`,
+        VOL: zh ? `⚡ 波動爆發 (${sc.VOL})` : `⚡ Breakout (${sc.VOL})`
+      };
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.textContent = labels[btn.dataset.cat] || btn.dataset.cat;
+      });
+    }
+
+    // =========================================================================
+    // 4. LEFT LIST RENDERER
+    // =========================================================================
+    function getFilteredIdeas() {
+      const q = state.search.trim().toLowerCase();
+      return IDEAS.filter(it => {
+        if (state.catFilter !== 'ALL' && it.cat !== state.catFilter) return false;
+        if (q) {
+          const hay = `${it.ticker} ${it.name_en} ${it.name_zh} ${it.strategy} ${it.strategy_zh}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getSelected() {
+      return IDEAS.find(x => x.id === state.selectedId) || IDEAS[0] || null;
+    }
+
+    function renderList() {
+      const list = getFilteredIdeas();
+      const zh = state.lang === 'zh';
+      document.getElementById('feedCount').textContent = `${list.length} ${zh ? '筆機會' : 'ideas'}`;
+      const wrap = document.getElementById('ideaList');
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">${zh ? '無符合篩選條件的策略' : 'No matching strategies'}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(it => {
+        const cm = catMeta(it.cat);
+        const active = it.id === state.selectedId;
+        const ivCheap = it.analytics.iv_pct < it.analytics.hv_pct;
+        return `
+          <button type="button" data-id="${it.id}" class="w-full text-left px-3.5 py-3 row-item cursor-pointer ${active ? cm.rowSel : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono font-bold text-sm text-white tracking-tight">${it.ticker}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded border font-semibold ${cm.cls}">${zh ? cm.zh : cm.en}</span>
+                <span class="text-xs text-slate-400 truncate">${zh ? it.name_zh : it.name_en}</span>
+              </div>
+              <div class="text-right font-mono tabular shrink-0">
+                <div class="text-xs font-bold text-white">$${it.spot.toFixed(2)}</div>
+                <div class="text-[11px] ${it.chg_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${it.chg_pct >= 0 ? '+' : ''}${it.chg_pct.toFixed(2)}%</div>
+              </div>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-cyan-200 truncate">${it.strategy} ${zh ? `<span class="text-slate-400 font-normal">• ${it.strategy_zh}</span>` : ''}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-mono tabular">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-slate-300">${it.dte}D</span>
+                  <span class="px-1.5 py-0.5 rounded border ${ivCheap ? 'bg-cyan-500/12 text-cyan-300 border-cyan-500/30' : 'bg-amber-500/12 text-amber-300 border-amber-500/30'}">${ivCheap ? (zh ? 'IV<HV 買方優' : 'Cheap IV') : (zh ? 'IV>HV 賣方優' : 'Rich IV')}</span>
+                  <span class="text-slate-400">POP ${it.pop}%</span>
+                  ${!it.earnings_safe ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">💣 ER</span>` : ''}
+                </div>
+              </div>
+              ${miniPayoffSVG(it)}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('button[data-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedId = btn.dataset.id;
+          state.simDay = 0;
+          state.hoverX = null;
+          renderAll();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. HERO TRADE TICKET RENDERER
+    // =========================================================================
+    function renderHero() {
+      const it = getSelected();
+      if (!it) return;
+      const ana = it.analytics;
+      const cm = catMeta(it.cat);
+      const zh = state.lang === 'zh';
+      const ivCheap = ana.iv_pct < ana.hv_pct;
+      const unitLbl = state.unitMult === 100 ? (zh ? '/ 口 (100股)' : '/ ct (100sh)') : (zh ? '/ 股' : '/ sh');
+      const beText = (it.breakevens || []).length
+        ? it.breakevens.map(b => '$' + Number(b).toFixed(2)).join(' / ')
+        : '--';
+
+      document.getElementById('heroTicket').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xl sm:text-2xl font-extrabold font-mono text-white tracking-tight">${it.ticker}</span>
+              <span class="text-sm text-slate-300 font-medium">${zh ? it.name_zh : it.name_en}</span>
+              <span class="px-2 py-0.5 rounded-md border text-xs font-bold ${cm.cls}">${it.strategy}${zh ? ' • ' + it.strategy_zh : ''}</span>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700/90 text-cyan-300 font-medium">${zh ? it.signal_badge_zh : it.signal_badge_en}</span>
+              <span class="px-2 py-0.5 rounded border font-mono ${ana.gex_positive ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300' : 'bg-rose-500/12 border-rose-500/35 text-rose-300'}">
+                ${ana.gex_positive ? (zh ? '正 Gamma 穩定區' : 'Pos GEX') : (zh ? '負 Gamma 放大區' : 'Neg GEX')} (0G $${ana.zero_gamma})
+              </span>
+              <span class="px-2 py-0.5 rounded border font-mono ${ivCheap ? 'bg-cyan-500/12 border-cyan-500/35 text-cyan-300' : 'bg-amber-500/12 border-amber-500/35 text-amber-300'}">
+                IV ${ana.iv_pct.toFixed(1)}% vs HV ${ana.hv_pct.toFixed(1)}%
+              </span>
+              <span class="px-2 py-0.5 rounded border ${it.earnings_safe ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/20 border-rose-500/45 text-rose-200 font-bold'}">${zh ? it.earnings_zh : it.earnings_en}</span>
+            </div>
+          </div>
+
+          <div class="text-right font-mono tabular">
+            <div class="text-xs text-slate-400">${zh ? '現價 Spot' : 'Spot Price'}</div>
+            <div class="text-xl font-bold text-white">$${it.spot.toFixed(2)}</div>
+            <div class="text-xs ${it.chg_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${it.chg_pct >= 0 ? '+' : ''}${it.chg_pct.toFixed(2)}% • ${zh ? '到期' : 'Exp'} ${it.expiry} (${it.dte}D)</div>
+          </div>
+        </div>
+
+        <!-- 4 Glowing Institutional KPI Cards -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5">
+          <div class="subcard kpi-glow-cyan rounded-xl p-3">
+            <div class="text-xs text-slate-400">${zh ? '保本打和點 (Breakeven)' : 'Breakeven(s)'}</div>
+            <div class="mt-1 text-base sm:text-lg font-extrabold font-mono tabular text-cyan-300">${beText}</div>
+            <div class="mt-0.5 text-[11px] text-slate-400 font-mono tabular">±1σ: $${ana.exp_low.toFixed(1)} – $${ana.exp_high.toFixed(1)}</div>
+          </div>
+          <div class="subcard kpi-glow-emerald rounded-xl p-3">
+            <div class="text-xs text-slate-400">${zh ? '最大理論盈利' : 'Max Profit'} ${unitLbl}</div>
+            <div class="mt-1 text-base sm:text-lg font-extrabold font-mono tabular text-emerald-400">${fmtMoney(it.max_profit)}</div>
+            <div class="mt-0.5 text-[11px] text-slate-400 font-mono">${it.is_credit ? (zh ? '淨收權利金 Credit ' : 'Net Credit ') + fmtMoney(it.net_cashflow) : (zh ? '淨付成本 Debit ' : 'Net Debit ') + fmtMoney(-it.net_cashflow)}</div>
+          </div>
+          <div class="subcard kpi-glow-rose rounded-xl p-3">
+            <div class="text-xs text-slate-400">${zh ? '最大理論虧損' : 'Max Loss'} ${unitLbl}</div>
+            <div class="mt-1 text-base sm:text-lg font-extrabold font-mono tabular text-rose-400">-${fmtMoney(it.max_loss)}</div>
+            <div class="mt-0.5 text-[11px] text-emerald-300/90">✓ ${zh ? '100% 有限風險鎖死' : '100% Defined Risk'}</div>
+          </div>
+          <div class="subcard kpi-glow-amber rounded-xl p-3">
+            <div class="text-xs text-slate-400">${zh ? '估算勝率 POP / 盈虧比' : 'Est. POP / R:R'}</div>
+            <div class="mt-1 text-base sm:text-lg font-extrabold font-mono tabular text-amber-300">${it.pop}% <span class="text-xs font-semibold text-slate-300">• ${it.rr}</span></div>
+            <div class="mt-0.5 text-[11px] text-slate-400 font-mono">${zh ? '最大痛點' : 'Max Pain'} $${ana.max_pain} • P/C ${ana.pc_ratio}</div>
+          </div>
+        </div>
+
+        <!-- Leg-by-Leg Contract Ticket Table -->
+        <div class="rounded-xl overflow-hidden border border-slate-800 bg-[#080e1c]">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono tabular">
+              <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pl-3.5 pr-2 font-sans">${zh ? '操作 Leg' : 'Action'}</th>
+                  <th class="py-2 px-2 font-sans">${zh ? '合約類型' : 'Type'}</th>
+                  <th class="py-2 px-2 font-sans">${zh ? '到期日 (DTE)' : 'Expiry'}</th>
+                  <th class="py-2 px-2 text-right font-sans">${zh ? '行權價' : 'Strike'}</th>
+                  <th class="py-2 px-2 text-right font-sans">${zh ? '參考價 Mid' : 'Mid'}</th>
+                  <th class="py-2 px-2 text-right font-sans">Delta</th>
+                  <th class="py-2 px-2 text-right font-sans">IV</th>
+                  <th class="py-2 pl-2 pr-3.5 text-right font-sans">${zh ? '未平倉 OI' : 'OI'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/75">
+                ${it.legs.map(l => `
+                  <tr class="hover:bg-slate-800/30">
+                    <td class="py-2 pl-3.5 pr-2">
+                      <span class="px-2 py-0.5 rounded font-sans font-bold text-[11px] ${l.side > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35' : 'bg-rose-500/15 text-rose-300 border border-rose-500/35'}">
+                        ${l.side > 0 ? (zh ? 'BUY 買入' : 'BUY') : (zh ? 'SELL 賣出' : 'SELL')}
+                      </span>
+                    </td>
+                    <td class="py-2 px-2 font-semibold ${l.type === 'call' ? 'text-emerald-300' : 'text-rose-300'}">${l.type.toUpperCase()} ${zh ? (l.type === 'call' ? '看漲' : '看跌') : ''}</td>
+                    <td class="py-2 px-2 text-slate-300">${it.expiry} <span class="text-slate-500">(${it.dte}d)</span></td>
+                    <td class="py-2 px-2 text-right font-bold text-white">$${Number(l.strike).toFixed(2)}</td>
+                    <td class="py-2 px-2 text-right text-cyan-300" title="Bid $${l.bid} / Ask $${l.ask}">$${Number(l.prem).toFixed(2)}</td>
+                    <td class="py-2 px-2 text-right text-slate-300">${l.delta > 0 ? '+' : ''}${Number(l.delta).toFixed(2)}</td>
+                    <td class="py-2 px-2 text-right text-slate-300">${Number(l.iv).toFixed(1)}%</td>
+                    <td class="py-2 pl-2 pr-3.5 text-right text-slate-400">${Number(l.oi).toLocaleString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quant Decision Rationale -->
+        <div class="rounded-xl p-3.5 bg-gradient-to-r from-cyan-950/35 via-slate-900/60 to-emerald-950/25 border border-cyan-500/25 flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-bold shrink-0 mt-0.5">${zh ? 'AI 選約邏輯' : 'Quant Logic'}</span>
+          <p class="text-xs text-slate-200 leading-relaxed m-0">${zh ? it.reason_zh : it.reason_en}</p>
+        </div>
+      `;
+
+      const slider = document.getElementById('simDaySlider');
+      slider.max = Math.max(1, it.dte);
+      slider.value = Math.min(state.simDay, it.dte);
+      updateSimDayLabel(it);
+      document.getElementById('anaTickerPill').textContent = `${it.ticker} • ${it.expiry}`;
+    }
+
+    function updateSimDayLabel(it) {
+      const d = Number(state.simDay);
+      const zh = state.lang === 'zh';
+      const txt = d === 0 ? (zh ? '今天 T+0' : 'Today T+0') : (d >= it.dte ? (zh ? '到期日' : 'Expiry') : (zh ? `持有 +${d}天` : `Day +${d}`));
+      document.getElementById('simDayVal').textContent = txt;
+      document.getElementById('simDayLegend').textContent = txt;
+    }
+
+    // =========================================================================
+    // 6. HI-DPI CANVAS SETUP
+    // =========================================================================
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE PAYOFF STUDIO CANVAS
+    // =========================================================================
+    function drawPayoff() {
+      const it = getSelected();
+      if (!it) return;
+      const canvas = document.getElementById('pnlCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const ana = it.analytics;
+      const zh = state.lang === 'zh';
+
+      const pad = { l: 64, r: 22, t: 28, b: 36 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+
+      const keyPrices = [it.spot, ...it.legs.map(l => l.strike), ...(it.breakevens || [])];
+      const sMin = Math.min(it.spot * 0.84, Math.min(...keyPrices) * 0.93);
+      const sMax = Math.max(it.spot * 1.16, Math.max(...keyPrices) * 1.07);
+      const steps = 180;
+      const remDays = Math.max(0, it.dte - state.simDay);
+
+      const expPts = [], simPts = [];
+      let yMin = Infinity, yMax = -Infinity;
+      for (let i = 0; i <= steps; i++) {
+        const S = sMin + (sMax - sMin) * (i / steps);
+        const pe = strategyPnLPerShare(it, S, 0) * state.unitMult;
+        const ps = strategyPnLPerShare(it, S, remDays) * state.unitMult;
+        expPts.push({ S, y: pe });
+        simPts.push({ S, y: ps });
+        if (pe < yMin) yMin = pe;
+        if (pe > yMax) yMax = pe;
+        if (ps < yMin) yMin = ps;
+        if (ps > yMax) yMax = ps;
+      }
+      yMin = Math.min(yMin, -1);
+      yMax = Math.max(yMax, 1);
+      const yPad = (yMax - yMin) * 0.14;
+      yMin -= yPad;
+      yMax += yPad;
+
+      const xOf = S => pad.l + ((S - sMin) / (sMax - sMin)) * cw;
+      const yOf = val => pad.t + (1 - (val - yMin) / (yMax - yMin)) * ch;
+      const zeroY = yOf(0);
+
+      // ±1σ Zone
+      const x1L = Math.max(pad.l, xOf(ana.exp_low));
+      const x1R = Math.min(pad.l + cw, xOf(ana.exp_high));
+      if (x1R > x1L) {
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+        ctx.fillRect(x1L, pad.t, x1R - x1L, ch);
+      }
+
+      // Grid
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const val = yMin + (yMax - yMin) * (i / 4);
+        const yy = yOf(val);
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + cw, yy); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        const sign = val >= 0 ? '+' : '-';
+        const abs = Math.abs(val);
+        const lbl = sign + '$' + (abs >= 1000 ? (abs / 1000).toFixed(1) + 'k' : abs.toFixed(state.unitMult === 1 ? 1 : 0));
+        ctx.fillText(lbl, pad.l - 8, yy);
+      }
+
+      // Zero line
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pad.l, zeroY); ctx.lineTo(pad.l + cw, zeroY); ctx.stroke();
+
+      // Green Profit Fill
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, cw, Math.max(0, zeroY - pad.t)); ctx.clip();
+      const gradG = ctx.createLinearGradient(0, pad.t, 0, zeroY);
+      gradG.addColorStop(0, 'rgba(16, 185, 129, 0.36)');
+      gradG.addColorStop(1, 'rgba(16, 185, 129, 0.03)');
+      ctx.beginPath();
+      ctx.moveTo(xOf(expPts[0].S), zeroY);
+      expPts.forEach(p => ctx.lineTo(xOf(p.S), yOf(p.y)));
+      ctx.lineTo(xOf(expPts[expPts.length - 1].S), zeroY);
+      ctx.closePath();
+      ctx.fillStyle = gradG;
+      ctx.fill();
+      ctx.restore();
+
+      // Red Loss Fill
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, zeroY, cw, Math.max(0, pad.t + ch - zeroY)); ctx.clip();
+      const gradR = ctx.createLinearGradient(0, zeroY, 0, pad.t + ch);
+      gradR.addColorStop(0, 'rgba(244, 63, 94, 0.04)');
+      gradR.addColorStop(1, 'rgba(244, 63, 94, 0.34)');
+      ctx.beginPath();
+      ctx.moveTo(xOf(expPts[0].S), zeroY);
+      expPts.forEach(p => ctx.lineTo(xOf(p.S), yOf(p.y)));
+      ctx.lineTo(xOf(expPts[expPts.length - 1].S), zeroY);
+      ctx.closePath();
+      ctx.fillStyle = gradR;
+      ctx.fill();
+      ctx.restore();
+
+      function drawVLine(price, color, label, topOffset = 0) {
+        if (price < sMin || price > sMax) return;
+        const xx = xOf(price);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.15;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, pad.t + ch); ctx.stroke();
+        ctx.restore();
+
+        ctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(label).width + 10;
+        const bx = Math.max(pad.l, Math.min(pad.l + cw - tw, xx - tw / 2));
+        const by = pad.t + 3 + topOffset;
+        ctx.fillStyle = 'rgba(8, 13, 24, 0.9)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, tw, 17, 4);
+        else ctx.rect(bx, by, tw, 17);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, bx + tw / 2, by + 9);
+      }
+
+      drawVLine(ana.put_wall, '#fb7185', `${zh ? '看跌牆' : 'PutW'} $${ana.put_wall}`, 19);
+      drawVLine(ana.call_wall, '#34d399', `${zh ? '看漲牆' : 'CallW'} $${ana.call_wall}`, 19);
+      drawVLine(it.spot, '#e2e8f0', `${zh ? '現價' : 'Spot'} $${it.spot.toFixed(1)}`, 0);
+
+      // Expiry Curve
+      for (let i = 1; i < expPts.length; i++) {
+        const p0 = expPts[i - 1], p1 = expPts[i];
+        ctx.strokeStyle = (p0.y + p1.y) >= 0 ? '#10b981' : '#f43f5e';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(xOf(p0.S), yOf(p0.y)); ctx.lineTo(xOf(p1.S), yOf(p1.y)); ctx.stroke();
+      }
+
+      // T+N Curve
+      if (remDays > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        simPts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.S), yOf(p.y)) : ctx.lineTo(xOf(p.S), yOf(p.y)));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Breakeven Dots
+      (it.breakevens || []).forEach(be => {
+        if (be < sMin || be > sMax) return;
+        ctx.beginPath();
+        ctx.arc(xOf(be), zeroY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.strokeStyle = '#070c16';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // X-Axis Ticks
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i <= 6; i++) {
+        const S = sMin + (sMax - sMin) * (i / 6);
+        ctx.fillText('$' + S.toFixed(S >= 100 ? 0 : 1), xOf(S), pad.t + ch + 10);
+      }
+
+      // Hover Crosshair
+      if (state.hoverX !== null && state.hoverX >= pad.l && state.hoverX <= pad.l + cw) {
+        const S = sMin + ((state.hoverX - pad.l) / cw) * (sMax - sMin);
+        const pe = strategyPnLPerShare(it, S, 0);
+        const ps = strategyPnLPerShare(it, S, remDays);
+        const pct = ((S - it.spot) / it.spot) * 100;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(state.hoverX, pad.t); ctx.lineTo(state.hoverX, pad.t + ch); ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(state.hoverX, yOf(pe * state.unitMult), 5, 0, Math.PI * 2);
+        ctx.fillStyle = pe >= 0 ? '#10b981' : '#f43f5e';
+        ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        if (remDays > 0) {
+          ctx.beginPath();
+          ctx.arc(state.hoverX, yOf(ps * state.unitMult), 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#22d3ee';
+          ctx.fill(); ctx.strokeStyle = '#070c16'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+
+        document.getElementById('pnlHud').innerHTML = `
+          <span class="text-slate-300">${zh ? '股價' : 'Price'} <strong class="text-white">$${S.toFixed(2)}</strong> <span class="${pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)</span></span>
+          <span class="text-slate-600">|</span>
+          <span>${zh ? '到期' : 'Exp'} <strong class="${pe >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(pe, true)}</strong></span>
+          ${remDays > 0 ? `<span class="text-slate-600">|</span><span>${zh ? '模擬' : 'Sim'} <strong class="text-cyan-300">${fmtMoney(ps, true)}</strong></span>` : ''}
+        `;
+      } else {
+        const curSim = strategyPnLPerShare(it, it.spot, remDays);
+        document.getElementById('pnlHud').innerHTML = `
+          <span class="text-slate-400">${zh ? '現價' : 'Spot'} <strong class="text-white">$${it.spot.toFixed(2)}</strong></span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">${zh ? '打和' : 'BE'} <strong class="text-amber-300">${(it.breakevens || []).map(b => '$' + Number(b).toFixed(1)).join(' / ')}</strong></span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">${zh ? '模擬' : 'Sim'} <strong class="text-cyan-300">${fmtMoney(curSim, true)}</strong></span>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 8. 5 REAL INSTITUTIONAL ANALYTICS TABS (FUTU-GRADE)
+    // =========================================================================
+    function drawAnalytics() {
+      const it = getSelected();
+      if (!it) return;
+      const hdr = document.getElementById('anaHeaderBar');
+      const ftr = document.getElementById('anaFooter');
+      const canvas = document.getElementById('anaCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+
+      if (state.anaTab === 'gex') drawGEX(ctx, w, h, it, hdr, ftr);
+      else if (state.anaTab === 'maxpain') drawMaxPain(ctx, w, h, it, hdr, ftr);
+      else if (state.anaTab === 'oi') drawOI(ctx, w, h, it, hdr, ftr);
+      else if (state.anaTab === 'vol') drawVol(ctx, w, h, it, hdr, ftr);
+      else drawProbCone(ctx, w, h, it, hdr, ftr);
+    }
+
+    // --- TAB 1: REAL GAMMA EXPOSURE (GEX) ---
+    function drawGEX(ctx, w, h, it, hdr, ftr) {
+      const ana = it.analytics;
+      const zh = state.lang === 'zh';
+      const rows = ana.gex_profile || [];
+      hdr.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-white text-sm">${zh ? 'Gamma 敞口 (GEX)' : 'Gamma Exposure (GEX)'}</span>
+          <span class="px-2 py-0.5 rounded font-mono ${ana.gex_positive ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35' : 'bg-rose-500/15 text-rose-300 border border-rose-500/35'}">
+            ${ana.gex_positive ? (zh ? '正 Gamma 穩定區（低波動黏著）' : 'Positive Gamma (Pinning)') : (zh ? '負 Gamma 放大區（易趨勢加速）' : 'Negative Gamma (Amplified Moves)')}
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs tabular">
+          <span class="text-rose-400">● ${zh ? '看跌牆' : 'Put Wall'} $${ana.put_wall}</span>
+          <span class="text-amber-400">│ ${zh ? '零 Gamma' : 'Zero GEX'} $${ana.zero_gamma}</span>
+          <span class="text-emerald-400">● ${zh ? '看漲牆' : 'Call Wall'} $${ana.call_wall}</span>
+        </div>
+      `;
+      if (rows.length < 2) return;
+
+      const pad = { l: 58, r: 58, t: 28, b: 34 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+      const midY = pad.t + ch / 2;
+
+      const sMin = rows[0].k, sMax = rows[rows.length - 1].k;
+      const xOf = k => pad.l + ((k - sMin) / Math.max(1e-6, sMax - sMin)) * cw;
+      const zgX = Math.max(pad.l, Math.min(pad.l + cw, xOf(ana.zero_gamma)));
+
+      // Split Futu background
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.08)';
+      ctx.fillRect(pad.l, pad.t, Math.max(0, zgX - pad.l), ch);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+      ctx.fillRect(zgX, pad.t, Math.max(0, pad.l + cw - zgX), ch);
+
+      for (let i = 0; i <= 4; i++) {
+        const yy = pad.t + (ch * i) / 4;
+        ctx.strokeStyle = i === 2 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(51, 65, 85, 0.3)';
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + cw, yy); ctx.stroke();
+      }
+
+      const maxBar = Math.max(1, ...rows.map(r => Math.max(Math.abs(r.call_gex), Math.abs(r.put_gex))));
+      const maxCum = Math.max(1, ...rows.map(r => Math.abs(r.cum_gex || 0)));
+      const barW = Math.max(4, Math.floor((cw / rows.length) * 0.56));
+
+      rows.forEach(r => {
+        const xx = xOf(r.k);
+        const hc = (Math.abs(r.call_gex) / maxBar) * (ch * 0.44);
+        const hp = (Math.abs(r.put_gex) / maxBar) * (ch * 0.44);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(xx - barW / 2, midY - hc, barW, hc);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(xx - barW / 2, midY, barW, hp);
+      });
+
+      // Glowing Blue Cumulative Net GEX Curve
+      ctx.save();
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = 'rgba(59, 130, 246, 0.7)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      rows.forEach((r, i) => {
+        const xx = xOf(r.k);
+        const yy = midY - ((r.cum_gex || 0) / maxCum) * (ch * 0.43);
+        i === 0 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Zero Gamma Orange Line
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(zgX, pad.t); ctx.lineTo(zgX, pad.t + ch); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`0G ${ana.zero_gamma}`, zgX, pad.t - 10);
+
+      // Spot Dashed Line
+      const spX = Math.max(pad.l, Math.min(pad.l + cw, xOf(it.spot)));
+      ctx.save();
+      ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(spX, pad.t); ctx.lineTo(spX, pad.t + ch); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`${zh ? '現價' : 'Spot'} ${it.spot.toFixed(1)}`, spX, pad.t + 12);
+
+      // Wall annotations
+      const pwX = Math.max(pad.l + 32, Math.min(pad.l + cw - 32, xOf(ana.put_wall)));
+      const cwX = Math.max(pad.l + 32, Math.min(pad.l + cw - 32, xOf(ana.call_wall)));
+      ctx.fillStyle = '#fb7185'; ctx.fillText(`▲ ${zh ? '看跌牆' : 'PW'} ${ana.put_wall}`, pwX, pad.t + ch - 8);
+      ctx.fillStyle = '#34d399'; ctx.fillText(`▼ ${zh ? '看漲牆' : 'CW'} ${ana.call_wall}`, cwX, pad.t + 26);
+
+      // Dual Y-axes
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      [maxBar, maxBar * 0.5, 0, -maxBar * 0.5, -maxBar].forEach((v, i) => ctx.fillText(fmtCompact(v), pad.l - 6, pad.t + (ch * i) / 4 + 3));
+      ctx.textAlign = 'left';
+      [maxCum, maxCum * 0.5, 0, -maxCum * 0.5, -maxCum].forEach((v, i) => ctx.fillText(fmtCompact(v), pad.l + cw + 6, pad.t + (ch * i) / 4 + 3));
+
+      ctx.textAlign = 'center';
+      [0, Math.floor(rows.length / 2), rows.length - 1].forEach(idx => ctx.fillText(rows[idx].k, xOf(rows[idx].k), pad.t + ch + 16));
+
+      ftr.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+          <div class="flex flex-wrap items-center gap-3">
+            <span><span class="text-emerald-400">■</span> ${zh ? '看漲 Gamma' : 'Call GEX'}</span>
+            <span><span class="text-rose-500">■</span> ${zh ? '看跌 Gamma' : 'Put GEX'}</span>
+            <span><span class="text-blue-400">━</span> ${zh ? '淨 GEX 曲線' : 'Net GEX Curve'}</span>
+            <span><span class="text-amber-400">│</span> ${zh ? '零 Gamma 翻轉點' : 'Zero-Gamma Flip'}</span>
+          </div>
+          <span class="text-slate-300">${zh ? '正 Gamma 區做市商「高賣低買」壓抑波幅；負 Gamma 區則易引發趨勢加速。' : 'Dealers dampen moves in Pos-GEX and amplify trends in Neg-GEX.'}</span>
+        </div>
+      `;
+    }
+
+    // --- TAB 2: REAL MAX PAIN ---
+    function drawMaxPain(ctx, w, h, it, hdr, ftr) {
+      const ana = it.analytics;
+      const zh = state.lang === 'zh';
+      const rows = ana.max_pain_profile || [];
+      const diffPct = ((ana.max_pain - it.spot) / it.spot) * 100;
+      hdr.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-white text-sm">${zh ? '最大痛點價' : 'Max Pain'}: <span class="text-amber-400 font-mono text-base">$${ana.max_pain}</span></span>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">
+            ${zh ? '距離現價' : 'vs Spot'} ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%
+          </span>
+        </div>
+        <span class="text-slate-400">${zh ? '期權賣方到期總賠付金額最低的結算行權價' : 'Strike with minimum total option-holder payout at expiry'}</span>
+      `;
+      if (rows.length < 2) return;
+
+      const pad = { l: 58, r: 22, t: 28, b: 34 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+      const sMin = rows[0].k, sMax = rows[rows.length - 1].k;
+      const xOf = k => pad.l + ((k - sMin) / Math.max(1e-6, sMax - sMin)) * cw;
+      const maxTot = Math.max(1, ...rows.map(r => r.call_pay + r.put_pay)) * 1.12;
+
+      for (let i = 0; i <= 4; i++) {
+        const yy = pad.t + (ch * i) / 4;
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.32)';
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + cw, yy); ctx.stroke();
+      }
+
+      const barW = Math.max(4, Math.floor((cw / rows.length) * 0.62));
+      rows.forEach(r => {
+        const xx = xOf(r.k);
+        const hPut = (r.put_pay / maxTot) * ch;
+        const hCall = (r.call_pay / maxTot) * ch;
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(xx - barW / 2, pad.t + ch - hPut, barW, hPut);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(xx - barW / 2, pad.t + ch - hPut - hCall, barW, hCall);
+      });
+
+      const mpX = Math.max(pad.l, Math.min(pad.l + cw, xOf(ana.max_pain)));
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(mpX, pad.t); ctx.lineTo(mpX, pad.t + ch); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${zh ? '最大痛點' : 'MaxPain'} ${ana.max_pain}`, mpX, pad.t - 10);
+
+      const spX = Math.max(pad.l, Math.min(pad.l + cw, xOf(it.spot)));
+      ctx.save(); ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(spX, pad.t); ctx.lineTo(spX, pad.t + ch); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#e2e8f0'; ctx.fillText(`${zh ? '現價' : 'Spot'} ${it.spot.toFixed(1)}`, spX, pad.t + 12);
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px ui-monospace, monospace'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const v = maxTot * (1 - i / 4);
+        ctx.fillText('$' + fmtCompact(v), pad.l - 6, pad.t + (ch * i) / 4 + 3);
+      }
+      ctx.textAlign = 'center';
+      [0, Math.floor(rows.length / 2), rows.length - 1].forEach(idx => ctx.fillText(rows[idx].k, xOf(rows[idx].k), pad.t + ch + 16));
+
+      ftr.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+          <div class="flex items-center gap-3">
+            <span><span class="text-emerald-400">■</span> ${zh ? '認購 Call 賠付' : 'Call Payout'}</span>
+            <span><span class="text-rose-500">■</span> ${zh ? '認沽 Put 賠付' : 'Put Payout'}</span>
+            <span><span class="text-amber-400">│</span> ${zh ? '最大痛點（谷底）' : 'Max Pain Valley'}</span>
+          </div>
+          <span class="text-slate-300">${zh ? '到期日前 3–5 天股價常出現向最大痛點「磁吸靠攏」現象。' : 'Price often gravitates near Max Pain during expiry week.'}</span>
+        </div>
+      `;
+    }
+
+    // --- TAB 3: REAL OI / VOLUME BUTTERFLY + ITM/OTM TABLE ---
+    function drawOI(ctx, w, h, it, hdr, ftr) {
+      const ana = it.analytics;
+      const zh = state.lang === 'zh';
+      const isOI = state.oiMode === 'oi';
+      const rows = ana.oi_profile || [];
+      const sum = isOI ? ana.oi_summary : ana.vol_summary;
+
+      hdr.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <span class="font-bold text-white text-sm">${isOI ? (zh ? '未平倉量 (OI) 分布' : 'Open Interest (OI)') : (zh ? '當日成交量 (Vol) 分布' : 'Volume Distribution')}</span>
+          <div class="inline-flex rounded-lg bg-[#090f1d] border border-slate-700 p-0.5 text-xs font-semibold">
+            <button id="subOiBtn" class="px-2.5 py-0.5 rounded-md cursor-pointer ${isOI ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'}">${zh ? '持倉量 OI' : 'OI'}</button>
+            <button id="subVolBtn" class="px-2.5 py-0.5 rounded-md cursor-pointer ${!isOI ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'}">${zh ? '成交量 Vol' : 'Volume'}</button>
+          </div>
+        </div>
+        <span class="font-mono text-xs text-slate-300">P/C Ratio: <strong class="${ana.pc_ratio > 1 ? 'text-rose-400' : 'text-emerald-400'}">${ana.pc_ratio.toFixed(2)}</strong></span>
+      `;
+      document.getElementById('subOiBtn').onclick = () => { state.oiMode = 'oi'; drawAnalytics(); };
+      document.getElementById('subVolBtn').onclick = () => { state.oiMode = 'vol'; drawAnalytics(); };
+      if (rows.length < 2) return;
+
+      const pad = { l: 54, r: 22, t: 22, b: 32 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+      const midY = pad.t + ch / 2;
+      const sMin = rows[0].k, sMax = rows[rows.length - 1].k;
+      const xOf = k => pad.l + ((k - sMin) / Math.max(1e-6, sMax - sMin)) * cw;
+
+      const cKey = isOI ? 'call_oi' : 'call_vol';
+      const pKey = isOI ? 'put_oi' : 'put_vol';
+      const mx = Math.max(1, ...rows.map(r => Math.max(r[cKey], r[pKey]))) * 1.12;
+
+      for (let i = 0; i <= 4; i++) {
+        const yy = pad.t + (ch * i) / 4;
+        ctx.strokeStyle = i === 2 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.3)';
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + cw, yy); ctx.stroke();
+      }
+
+      const barW = Math.max(4, Math.floor((cw / rows.length) * 0.64));
+      rows.forEach(r => {
+        const xx = xOf(r.k);
+        const hc = (r[cKey] / mx) * (ch * 0.46);
+        const hp = (r[pKey] / mx) * (ch * 0.46);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(xx - barW / 2, midY - hc, barW, hc);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(xx - barW / 2, midY, barW, hp);
+      });
+
+      const spX = Math.max(pad.l, Math.min(pad.l + cw, xOf(it.spot)));
+      ctx.save(); ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(spX, pad.t); ctx.lineTo(spX, pad.t + ch); ctx.stroke(); ctx.restore();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px ui-monospace, monospace'; ctx.textAlign = 'right';
+      [mx, mx * 0.5, 0, mx * 0.5, mx].forEach((v, i) => ctx.fillText(fmtCompact(v), pad.l - 6, pad.t + (ch * i) / 4 + 3));
+      ctx.textAlign = 'center';
+      [0, Math.floor(rows.length / 2), rows.length - 1].forEach(idx => ctx.fillText(rows[idx].k, xOf(rows[idx].k), pad.t + ch + 14));
+
+      ftr.innerHTML = `
+        <div class="rounded-lg border border-slate-800 bg-[#090f1d] overflow-hidden">
+          <table class="w-full text-xs font-mono tabular">
+            <thead class="text-slate-400 border-b border-slate-800 bg-slate-900/70">
+              <tr>
+                <th class="py-1.5 pl-3 text-left font-sans">${zh ? '方向' : 'Side'}</th>
+                <th class="py-1.5 px-2 text-right font-sans">${zh ? '全部' : 'Total'}</th>
+                <th class="py-1.5 px-2 text-right font-sans">${zh ? '價內 (ITM)' : 'ITM'}</th>
+                <th class="py-1.5 pr-3 text-right font-sans">${zh ? '價外 (OTM)' : 'OTM'}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              <tr>
+                <td class="py-1.5 pl-3 text-emerald-400 font-sans font-semibold">${zh ? '看漲 Call' : 'Calls'}</td>
+                <td class="py-1.5 px-2 text-right text-white">${fmtCompact(sum.call_total)}</td>
+                <td class="py-1.5 px-2 text-right text-slate-300">${fmtCompact(sum.call_itm)}</td>
+                <td class="py-1.5 pr-3 text-right text-slate-300">${fmtCompact(sum.call_otm)}</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 pl-3 text-rose-400 font-sans font-semibold">${zh ? '看跌 Put' : 'Puts'}</td>
+                <td class="py-1.5 px-2 text-right text-white">${fmtCompact(sum.put_total)}</td>
+                <td class="py-1.5 px-2 text-right text-slate-300">${fmtCompact(sum.put_itm)}</td>
+                <td class="py-1.5 pr-3 text-right text-slate-300">${fmtCompact(sum.put_otm)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // --- TAB 4: REAL VOLATILITY ANALYSIS (HV HISTORY + LIVE IV + SMILE + TERM STRUCTURE) ---
+    function drawVol(ctx, w, h, it, hdr, ftr) {
+      const ana = it.analytics;
+      const zh = state.lang === 'zh';
+      const cheap = ana.iv_hv_ratio < 0.96;
+      const rankTxt = ana.iv_rank != null ? `${ana.iv_rank}` : (zh ? `累積中 (${ana.iv_hist_days}天)` : `Accruing (${ana.iv_hist_days}d)`);
+
+      hdr.innerHTML = `
+        <div class="grid grid-cols-4 gap-3 w-full text-center subcard rounded-lg p-2.5 font-mono tabular">
+          <div>
+            <div class="text-[11px] text-slate-400 font-sans">${zh ? '隱含波幅 IV' : 'ATM IV'}</div>
+            <div class="text-sm sm:text-base font-bold text-blue-400">${ana.iv_pct.toFixed(2)}%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 font-sans">${zh ? '30日實際波幅 HV' : '30D HV'}</div>
+            <div class="text-sm sm:text-base font-bold text-amber-400">${ana.hv_pct.toFixed(2)}%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 font-sans">${zh ? 'IV / HV 比值' : 'IV / HV'}</div>
+            <div class="text-sm sm:text-base font-bold ${cheap ? 'text-cyan-300' : 'text-rose-300'}">${ana.iv_hv_ratio.toFixed(2)}×</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 font-sans">${zh ? 'IV 等級 (真實紀錄)' : 'IV Rank'}</div>
+            <div class="text-sm sm:text-base font-bold text-white">${rankTxt}</div>
+          </div>
+        </div>
+      `;
+
+      const splitX = Math.floor(w * 0.56);
+      const padL = { l: 48, r: 16, t: 24, b: 30 };
+      const cw1 = splitX - padL.l - padL.r;
+      const ch = h - padL.t - padL.b;
+
+      const hvArr = (ana.hv_series || []).map(x => x.hv);
+      const allV = [...hvArr, ana.iv_pct];
+      const vMin = Math.max(0, Math.min(...allV) * 0.82);
+      const vMax = Math.max(...allV, vMin + 5) * 1.12;
+      const yOf = v => padL.t + (1 - (v - vMin) / (vMax - vMin)) * ch;
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(zh ? '30D 歷史波幅 HV vs 當前 IV' : '30D Realized HV vs Current IV', padL.l, 14);
+
+      for (let i = 0; i <= 3; i++) {
+        const val = vMin + (vMax - vMin) * (i / 3);
+        const yy = yOf(val);
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.32)';
+        ctx.beginPath(); ctx.moveTo(padL.l, yy); ctx.lineTo(padL.l + cw1, yy); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px ui-monospace, monospace'; ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(0) + '%', padL.l - 6, yy + 3);
+      }
+
+      // Draw HV curve
+      if (hvArr.length >= 2) {
+        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        hvArr.forEach((v, i) => {
+          const xx = padL.l + (i / (hvArr.length - 1)) * cw1;
+          i === 0 ? ctx.moveTo(xx, yOf(v)) : ctx.lineTo(xx, yOf(v));
+        });
+        ctx.stroke();
+      }
+
+      // Current ATM IV Horizontal Dashed Reference + Dot
+      const ivY = yOf(ana.iv_pct);
+      ctx.save();
+      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL.l, ivY); ctx.lineTo(padL.l + cw1, ivY); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(padL.l + cw1, ivY, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px ui-monospace, monospace';
+      ctx.textAlign = 'left'; ctx.fillText((ana.hv_series && ana.hv_series[0] ? ana.hv_series[0].d : '-45d'), padL.l, padL.t + ch + 16);
+      ctx.textAlign = 'right'; ctx.fillText(zh ? '今日' : 'Now', padL.l + cw1, padL.t + ch + 16);
+
+      // Divider
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+      ctx.beginPath(); ctx.moveTo(splitX + 6, 12); ctx.lineTo(splitX + 6, h - 12); ctx.stroke();
+
+      // Right Panel: Real Volatility Smile (Skew)
+      const rx0 = splitX + 44;
+      const rw = w - rx0 - 16;
+      const smile = ana.smile || [];
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(zh ? '波動率微笑 (Live Skew)' : 'Live Volatility Smile', rx0, 14);
+
+      if (smile.length >= 2) {
+        const sMin = smile[0].k, sMax = smile[smile.length - 1].k;
+        const smMin = Math.min(...smile.map(p => p.iv)) * 0.88;
+        const smMax = Math.max(...smile.map(p => p.iv), smMin + 5) * 1.1;
+
+        for (let i = 0; i <= 3; i++) {
+          const val = smMin + (smMax - smMin) * (i / 3);
+          const yy = padL.t + (1 - (val - smMin) / (smMax - smMin)) * ch;
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.3)';
+          ctx.beginPath(); ctx.moveTo(rx0, yy); ctx.lineTo(rx0 + rw, yy); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'right';
+          ctx.fillText(val.toFixed(0) + '%', rx0 - 5, yy + 3);
+        }
+
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        smile.forEach((p, i) => {
+          const xx = rx0 + ((p.k - sMin) / Math.max(1e-6, sMax - sMin)) * rw;
+          const yy = padL.t + (1 - (p.iv - smMin) / (smMax - smMin)) * ch;
+          i === 0 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy);
+        });
+        ctx.stroke();
+
+        const atmX = Math.max(rx0, Math.min(rx0 + rw, rx0 + ((it.spot - sMin) / Math.max(1e-6, sMax - sMin)) * rw));
+        ctx.save(); ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(atmX, padL.t); ctx.lineTo(atmX, padL.t + ch); ctx.stroke(); ctx.restore();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'left'; ctx.fillText('$' + sMin, rx0, padL.t + ch + 16);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#fbbf24'; ctx.fillText('ATM', atmX, padL.t + ch + 16);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('$' + sMax, rx0 + rw, padL.t + ch + 16);
+      }
+
+      const tsPills = (ana.term_structure || []).map(t => `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700/80 font-mono text-slate-300">${t.dte}D: <strong class="text-cyan-300">${t.iv}%</strong></span>`).join(' ');
+      ftr.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-300 font-semibold">${zh ? '期限結構:' : 'Term Structure:'}</span>
+            ${tsPills || '--'}
+          </div>
+          <span class="${cheap ? 'text-cyan-300' : 'text-amber-300'} font-medium">
+            ${cheap ? (zh ? 'IV 低於實際波幅 → 期權偏便宜（買方優勢）' : 'IV < HV → Cheap options (Debit edge)') : (zh ? 'IV 高於實際波幅 → 期權偏貴（賣方收租優勢）' : 'IV > HV → Rich options (Credit edge)')}
+          </span>
+        </div>
+      `;
+    }
+
+    // --- TAB 5: REAL ±1σ PROBABILITY CONE ---
+    function drawProbCone(ctx, w, h, it, hdr, ftr) {
+      const ana = it.analytics;
+      const zh = state.lang === 'zh';
+      hdr.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-white text-sm">${zh ? '機率分析：68.27% (±1σ) 預期波幅錐' : 'Probability Cone: 68.27% (±1σ)'}</span>
+          <span class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 text-blue-300 font-mono tabular">
+            ${it.dte}D: $${ana.exp_low.toFixed(2)} ~ $${ana.exp_high.toFixed(2)}
+          </span>
+        </div>
+        <span class="font-mono text-xs text-slate-400">ATM IV ${ana.iv_pct.toFixed(2)}%</span>
+      `;
+
+      const pad = { l: 56, r: 60, t: 22, b: 34 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+
+      const maxD = Math.max(60, it.dte + 10);
+      const maxMove = it.spot * (ana.iv_pct / 100) * Math.sqrt(maxD / 365) * 1.18;
+      const pMin = Math.max(0.01, it.spot - maxMove);
+      const pMax = it.spot + maxMove;
+      const xOf = d => pad.l + (d / maxD) * cw;
+      const yOf = p => pad.t + (1 - (p - pMin) / (pMax - pMin)) * ch;
+
+      for (let i = 0; i <= 4; i++) {
+        const p = pMin + (pMax - pMin) * (i / 4);
+        const yy = yOf(p);
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.28)';
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + cw, yy); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'right';
+        ctx.fillText(p.toFixed(1), pad.l - 8, yy + 3);
+      }
+
+      const steps = 60;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const d = (maxD * i) / steps;
+        const m = it.spot * (ana.iv_pct / 100) * Math.sqrt(d / 365);
+        i === 0 ? ctx.moveTo(xOf(d), yOf(it.spot + m)) : ctx.lineTo(xOf(d), yOf(it.spot + m));
+      }
+      for (let i = steps; i >= 0; i--) {
+        const d = (maxD * i) / steps;
+        const m = it.spot * (ana.iv_pct / 100) * Math.sqrt(d / 365);
+        ctx.lineTo(xOf(d), yOf(Math.max(pMin, it.spot - m)));
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.10)';
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2.4;
+      ctx.shadowColor = 'rgba(59, 130, 246, 0.65)'; ctx.shadowBlur = 8;
+      [1, -1].forEach(sign => {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const d = (maxD * i) / steps;
+          const m = it.spot * (ana.iv_pct / 100) * Math.sqrt(d / 365);
+          const yy = yOf(Math.max(pMin, it.spot + sign * m));
+          i === 0 ? ctx.moveTo(xOf(d), yy) : ctx.lineTo(xOf(d), yy);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      [ana.exp_high, it.spot, ana.exp_low].forEach((val, idx) => {
+        const yy = yOf(val);
+        ctx.save();
+        ctx.strokeStyle = idx === 1 ? 'rgba(245, 158, 11, 0.72)' : 'rgba(245, 158, 11, 0.45)';
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + cw, yy); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#fb923c'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'left';
+        ctx.fillText(val.toFixed(1), pad.l + cw + 6, yy + 3);
+      });
+
+      (ana.prob_cone || []).forEach(node => {
+        const xx = xOf(node.dte);
+        ctx.save(); ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)'; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, pad.t + ch); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#60a5fa'; ctx.font = '10.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(node.upper.toFixed(1), xx, yOf(node.upper) + 14);
+        ctx.fillText(node.lower.toFixed(1), xx, yOf(Math.max(pMin, node.lower)) - 7);
+        ctx.fillStyle = node.dte === it.dte ? '#fbbf24' : '#94a3b8';
+        ctx.fillText(`+${node.dte}d`, xx, pad.t + ch + 16);
+      });
+
+      ftr.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+          <span><span class="text-blue-400">━</span> ±1σ (68.27%) • <span class="text-orange-400">┄</span> ${zh ? `目標到期 (${it.dte}D) 邊界` : `Target (${it.dte}D) Bounds`}</span>
+          <span class="text-slate-300">${zh ? '買方策略打和點應落在藍線內；賣方收租行權價放在藍線附近勝率最高。' : 'Debit breakevens should stay inside the cone; credit shorts work best near the boundary.'}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ORCHESTRATION & EVENTS
+    // =========================================================================
+    function renderAll() {
+      renderList();
+      renderHero();
+      drawPayoff();
+      drawAnalytics();
+    }
+
+    function applyStaticI18N() {
+      const zh = state.lang === 'zh';
+      document.getElementById('hdrTitle').textContent = zh ? 'Alpha 期權策略實驗室' : 'Alpha Options Lab';
+      document.getElementById('hdrLiveBadge').textContent = zh ? 'LIVE US OPTIONS • 8 策略引擎' : 'LIVE US OPTIONS • 8 MODELS';
+      document.getElementById('hdrSub').textContent = zh
+        ? '美股機構級期權分析（GEX 看漲跌牆 / 最大痛點 / IV-HV / ±1σ 機率錐）× 100% 有限風險自動選約'
+        : 'Institutional US Options Analytics (GEX Walls / Max Pain / IV-HV / ±1σ Cone) × 100% Defined-Risk Selector';
+      document.getElementById('btnUnit100').textContent = zh ? '每口 (100股)' : 'Per Contract (100)';
+      document.getElementById('btnUnit1').textContent = zh ? '每股' : 'Per Share';
+      document.getElementById('navReload').textContent = zh ? '重新整理' : 'Refresh';
+      document.getElementById('navFactors').textContent = zh ? '因子實驗室' : 'Factor Lab';
+      document.getElementById('navGuide').textContent = zh ? '使用手冊' : 'Guide';
+      document.getElementById('navBack').textContent = zh ? '返回儀表板' : 'Dashboard';
+      document.getElementById('feedTitle').textContent = zh ? 'AI 推薦期權策略清單' : 'AI Options Strategy Feed';
+      document.getElementById('feedHint').textContent = zh ? '點擊任一標的切換右側深度分析' : 'Click any ticker for deep-dive';
+      document.getElementById('pnlTitle').textContent = zh ? '互動式盈虧結構圖（P&L Payoff Studio）' : 'Interactive P&L Payoff Studio';
+      document.getElementById('pnlSub').textContent = zh
+        ? '滑鼠移動查看任意到期價盈虧 • 拖動時間軸觀察「今日 T+0 理論曲線」隨時間價值 (Theta) 的變化'
+        : 'Hover to inspect expiry & T+0 Black-Scholes P&L • Drag slider to simulate Theta decay';
+      document.getElementById('legProfit').textContent = zh ? '到期盈利' : 'Expiry Profit';
+      document.getElementById('legLoss').textContent = zh ? '到期虧損' : 'Expiry Loss';
+      document.getElementById('legSimPrefix').textContent = zh ? '模擬曲線' : 'Simulated';
+      document.getElementById('lblSlider').textContent = zh ? '時間軸模擬:' : 'Simulate Day:';
+      document.getElementById('anaTitle').textContent = zh ? '機構級期權深度分析' : 'Institutional Options Analytics';
+      document.getElementById('searchBox').placeholder = zh ? '搜尋代號 / 策略 (例: QQQ, 鐵鷹)...' : 'Search ticker / strategy (e.g. QQQ, Condor)...';
+      const tabNames = zh
+        ? { gex: 'Gamma 敞口', maxpain: '最大痛點', oi: '持倉/成交分布', vol: '波幅 & 微笑', prob: '±1σ 機率分析' }
+        : { gex: 'Gamma (GEX)', maxpain: 'Max Pain', oi: 'OI / Volume', vol: 'Vol & Smile', prob: '±1σ Prob Cone' };
+      document.querySelectorAll('.ana-tab').forEach(b => { b.textContent = tabNames[b.dataset.tab] || b.textContent; });
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.catFilter = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          const active = b.dataset.cat === state.catFilter;
+          b.className = active
+            ? 'cat-btn px-3 py-1.5 rounded-lg bg-cyan-600 text-white cursor-pointer transition'
+            : 'cat-btn px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:border-cyan-500/50 cursor-pointer transition';
+        });
+        const list = getFilteredIdeas();
+        if (list.length && !list.some(x => x.id === state.selectedId)) {
+          state.selectedId = list[0].id;
+          state.simDay = 0;
+        }
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchBox').addEventListener('input', e => { state.search = e.target.value; renderList(); });
+    document.getElementById('btnReload').addEventListener('click', () => loadOptionsData());
+
+    document.getElementById('btnUnit100').addEventListener('click', () => {
+      state.unitMult = 100;
+      document.getElementById('btnUnit100').className = 'px-2.5 py-1 rounded-md bg-cyan-600 text-white cursor-pointer transition';
+      document.getElementById('btnUnit1').className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition';
+      renderHero(); drawPayoff();
+    });
+    document.getElementById('btnUnit1').addEventListener('click', () => {
+      state.unitMult = 1;
+      document.getElementById('btnUnit1').className = 'px-2.5 py-1 rounded-md bg-cyan-600 text-white cursor-pointer transition';
+      document.getElementById('btnUnit100').className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition';
+      renderHero(); drawPayoff();
+    });
+
+    document.getElementById('btnZh').addEventListener('click', () => {
+      state.lang = 'zh';
+      document.getElementById('btnZh').className = 'px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer transition';
+      document.getElementById('btnEn').className = 'px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition';
+      applyStaticI18N(); renderHeaderStrip(); renderCategoryCounts(); renderAll();
+    });
+    document.getElementById('btnEn').addEventListener('click', () => {
+      state.lang = 'en';
+      document.getElementById('btnEn').className = 'px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer transition';
+      document.getElementById('btnZh').className = 'px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer transition';
+      applyStaticI18N(); renderHeaderStrip(); renderCategoryCounts(); renderAll();
+    });
+
+    document.querySelectorAll('.ana-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.anaTab = btn.dataset.tab;
+        document.querySelectorAll('.ana-tab').forEach(b => {
+          const act = b.dataset.tab === state.anaTab;
+          b.className = act
+            ? 'ana-tab tab-active px-3 py-1.5 rounded-lg border border-transparent cursor-pointer transition'
+            : 'ana-tab px-3 py-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 text-slate-400 hover:text-white cursor-pointer transition';
+        });
+        drawAnalytics();
+      });
+    });
+
+    document.getElementById('simDaySlider').addEventListener('input', e => {
+      state.simDay = Number(e.target.value);
+      const it = getSelected();
+      if (it) updateSimDayLabel(it);
+      drawPayoff();
+    });
+
+    const pnlCanvas = document.getElementById('pnlCanvas');
+    pnlCanvas.addEventListener('mousemove', e => {
+      const rect = pnlCanvas.getBoundingClientRect();
+      state.hoverX = e.clientX - rect.left;
+      drawPayoff();
+    });
+    pnlCanvas.addEventListener('mouseleave', () => { state.hoverX = null; drawPayoff(); });
+    window.addEventListener('resize', () => { drawPayoff(); drawAnalytics(); });
+
+    loadOptionsData();
+  </script>
+</body>
+</html>
