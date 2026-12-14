@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: alpha-scanner-run
@@ -37,6 +38,7 @@ jobs:
 
       - name: Run 15-minute HK & US Pattern Scanner & Exit Monitor
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
           ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
@@ -48,6 +50,7 @@ jobs:
             python scanner.py
           fi
           python exit_monitor.py
+          python health_monitor.py --mode scan
 
       - name: Commit updated live signals to GitHub Pages
         run: |

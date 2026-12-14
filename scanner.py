@@ -256,6 +256,7 @@ def compute_leading_indicators(
                 vix_early_spike = bool((vix_ratio >= 0.94) and (vix_ratio_chg5 > 0.05))
 
     credit_stress = False
+    credit_below50 = False
     credit_ret10 = 0.0
     if df_hyg is not None and df_ief is not None and len(df_hyg) >= 55 and len(df_ief) >= 55:
         h_s = df_hyg["Close"].dropna()
@@ -269,7 +270,8 @@ def compute_leading_indicators(
                 c_now = float(cred.iloc[-1])
                 c_prev10 = float(cred.iloc[-11])
                 credit_ret10 = ((c_now / c_prev10) - 1.0) * 100.0 if c_prev10 > 0 else 0.0
-                credit_stress = bool((c_now < c_e20) and (c_now < c_s50) and (credit_ret10 <= -1.2))
+                credit_below50 = bool(c_now < c_s50)
+                credit_stress = bool((c_now < c_e20) and credit_below50 and (credit_ret10 <= -1.2))
 
     triggers_en: List[str] = []
     triggers_zh: List[str] = []
@@ -304,6 +306,7 @@ def compute_leading_indicators(
         "vix_inverted": vix_inverted,
         "vix_early_spike": vix_early_spike,
         "credit_stress": credit_stress,
+        "credit_below50": credit_below50,
         "credit_ret10_pct": round(credit_ret10, 2),
         "triggers_en": triggers_en,
         "triggers_zh": triggers_zh,
@@ -455,6 +458,7 @@ def analyze_ticker(
     ml_model: Optional[Dict[str, Any]],
     now_hkt: datetime,
     leading_stressed: bool = False,
+    leading: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
     """Run Option C 5-Strategy Detector + Walk-Forward ML Scoring."""
     tk = item["ticker"]
@@ -599,14 +603,26 @@ def analyze_ticker(
     if not strategy:
         return None
 
-    # --- Build ML Feature Vector & Score ---
+    # --- Build ML Feature Vector (Supports Gen-1 Base, Gen-2 Macro Leading & Gen-3 Interactions) ---
+    lead_d = leading or {}
+    vix_ratio_f = float(lead_d.get("vix_ratio", 0.90) or 0.90)
+    vix_chg5_f = float(lead_d.get("vix_ratio_chg5", 0.0) or 0.0)
+    cred_ret10_f = float(lead_d.get("credit_ret10_pct", 0.0) or 0.0)
+    cred_b50_f = 1.0 if lead_d.get("credit_below50") else 0.0
+    dist_s200_f = float(((price - sma200_d) / sma200_d) * 100.0) if sma200_d > 0 else 0.0
+    s_ov = 1.0 if strategy == "Oversold Reversal" else 0.0
+    s_pb = 1.0 if strategy == "RS Pullback" else 0.0
+    s_sq = 1.0 if strategy == "BB Squeeze" else 0.0
+    s_tr = 1.0 if strategy == "20D Trend" else 0.0
+    s_cb = 1.0 if strategy == "HK Bear CBBC" else 0.0
+
     feat_dict = {
         "rsi14": float(rsi14_d),
         "rsi2": float(rsi2_d),
         "dist_e10_atr": float((price - ema10_d) / max(1e-6, atr_d)),
         "dist_e20_atr": float((price - ema20_d) / max(1e-6, atr_d)),
         "dist_s50_pct": float(((price - sma50_d) / sma50_d) * 100.0) if sma50_d > 0 else 0.0,
-        "dist_s200_pct": float(((price - sma200_d) / sma200_d) * 100.0) if sma200_d > 0 else 0.0,
+        "dist_s200_pct": dist_s200_f,
         "atr_pct": float((atr_d / price) * 100.0),
         "ret1": float(change_pct),
         "ret5": float(ret5),
@@ -619,11 +635,20 @@ def analyze_ticker(
         "idx_bull": 1.0 if regime["bull"] else 0.0,
         "vix": float(vix_val),
         "is_hk": 1.0 if item["region"] == "HK" else 0.0,
-        "strat_oversold": 1.0 if strategy == "Oversold Reversal" else 0.0,
-        "strat_pullback": 1.0 if strategy == "RS Pullback" else 0.0,
-        "strat_squeeze": 1.0 if strategy == "BB Squeeze" else 0.0,
-        "strat_trend": 1.0 if strategy == "20D Trend" else 0.0,
-        "strat_bear_cbbc": 1.0 if strategy == "HK Bear CBBC" else 0.0,
+        "strat_oversold": s_ov,
+        "strat_pullback": s_pb,
+        "strat_squeeze": s_sq,
+        "strat_trend": s_tr,
+        "strat_bear_cbbc": s_cb,
+        "vix_ratio": vix_ratio_f,
+        "vix_curve_chg5": vix_chg5_f,
+        "credit_ret10": cred_ret10_f,
+        "credit_below50": cred_b50_f,
+        "ix_oversold_x_vix": s_ov * float(vix_val),
+        "ix_trend_x_rs": s_tr * float(rs20),
+        "ix_mom_x_vixratio": (s_tr + s_sq + s_pb) * vix_ratio_f,
+        "ix_pullback_x_dist200": s_pb * dist_s200_f,
+        "ix_cbbc_x_hkdist50": s_cb * float(regime["dist50"]),
     }
     ml_res = score_with_ml(feat_dict, strategy, ml_model)
     conviction = ml_res["conviction"]
@@ -1489,12 +1514,14 @@ def run_scan(force_region: Optional[str] = None) -> None:
     if leading_stressed:
         print(f"[{now_hkt.strftime('%H:%M HKT')}] Leading Momentum Shield ACTIVE ({leading['level']}) — pausing new momentum longs; keeping Oversold Reversal & HK Bear CBBC.")
 
+    fetched_count = 0
     for item in targets:
         tk = item["ticker"]
         df_15m = extract_ticker_df(raw_15m, tk, single_15m)
         df_1d = extract_ticker_df(raw_1d, tk, single_1d)
         if df_15m is None or df_1d is None:
             continue
+        fetched_count += 1
 
         # Track live regional breadth (% of watchlist stocks > 50-SMA)
         if len(df_1d) >= 50:
@@ -1507,7 +1534,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
 
         res = analyze_ticker(
             item, df_15m, df_1d, regimes[item["region"]], vix_val, ml_model, now_hkt,
-            leading_stressed=leading_stressed,
+            leading_stressed=leading_stressed, leading=leading,
         )
         if res:
             signals.append(res)
@@ -1666,6 +1693,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
         "updated_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "active_regions": active_regions,
         "scanned_count": len(tickers),
+        "fetched_count": fetched_count,
         "market_regime": {
             "US": regimes["US"]["label"],
             "HK": regimes["HK"]["label"],

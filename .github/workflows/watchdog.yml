@@ -1,0 +1,47 @@
+name: Quant Ops Uptime & Anomaly Watchdog
+
+on:
+  schedule:
+    # Twice daily: 08:35 UTC (16:35 HKT, right after HKEX close) & 21:35 UTC (05:35 HKT, right after US close)
+    - cron: '35 8 * * 1-5'
+    - cron: '35 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install minimal dependencies
+        run: pip install pytz
+
+      - name: Run Independent Uptime & Abnormality Watchdog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: python health_monitor.py --mode watchdog
+
+      - name: Commit updated ops health state
+        run: |
+          git config user.name "alpha-screener-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: watchdog ops health check"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi

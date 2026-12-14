@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   retrain:
@@ -24,13 +25,24 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Walk-Forward ML Trainer & Live Outcome Grader
-        run: python train_ml.py
+      - name: Run 3-Gen RSI Walk-Forward Trainer, Signal Grader & Evolution Reporter
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          python train_ml.py
+          python health_monitor.py --mode rsi-report
 
-      - name: Commit updated ML model & graded signal history
+      - name: Commit updated RSI ML model & audit telemetry
         run: |
           git config user.name "alpha-screener-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/ml_model.json data/signal_history.json data/ml_audit_log.json
-          git diff --staged --quiet || git commit -m "chore: weekly ML model retrain & signal grading"
-          git push
+          git add data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: weekly RSI ML evolution & signal grading"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi

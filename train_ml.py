@@ -46,12 +46,6 @@ MIN_PROMOTE_TOP_PF = 1.35
 MIN_PROMOTE_AUC = 0.55
 MAX_CHAMPION_TOLERANCE = 0.03
 
-CHALLENGER_GRID = [
-    {"c": c_val, "recency_weight": rw}
-    for c_val in (0.03, 0.1, 0.3, 1.0)
-    for rw in (1.0, 1.8)
-]
-
 STRATEGIES = [
     "Oversold Reversal",
     "RS Pullback",
@@ -86,6 +80,36 @@ FEATURE_NAMES = [
     "strat_bear_cbbc",
 ]
 
+MACRO_LEADING_FEATURES = [
+    "vix_ratio",
+    "vix_curve_chg5",
+    "credit_ret10",
+    "credit_below50",
+]
+
+INTERACTION_FEATURES = [
+    "ix_oversold_x_vix",
+    "ix_trend_x_rs",
+    "ix_mom_x_vixratio",
+    "ix_pullback_x_dist200",
+    "ix_cbbc_x_hkdist50",
+]
+
+FEATURE_GENERATIONS = {
+    "gen1_base": FEATURE_NAMES,
+    "gen2_macro": FEATURE_NAMES + MACRO_LEADING_FEATURES,
+    "gen3_interactions": FEATURE_NAMES + MACRO_LEADING_FEATURES + INTERACTION_FEATURES,
+}
+
+# RSI Multi-Generation Challenger Grid: 3 Feature Generations x L2/L1 Pruning x Recency Weighting
+CHALLENGER_GRID = [
+    {"generation": gen, "penalty": pen, "c": c_val, "recency_weight": rw}
+    for gen in ("gen1_base", "gen2_macro", "gen3_interactions")
+    for pen, c_list in (("l2", (0.05, 0.1, 0.3)), ("l1", (0.1, 0.25)))
+    for c_val in c_list
+    for rw in (1.0, 1.8)
+]
+
 
 def load_json(path: Path, default: Any) -> Any:
     if path.exists():
@@ -114,7 +138,7 @@ def download_3y_data(watchlist: List[Dict[str, Any]], cache_path: Optional[Path]
         with open(cache_path, "rb") as f:
             return pickle.load(f)
 
-    tickers = [w["ticker"] for w in watchlist] + ["SPY", "^HSI", "^VIX"]
+    tickers = list(dict.fromkeys([w["ticker"] for w in watchlist] + ["SPY", "^HSI", "^VIX", "^VIX3M", "HYG", "IEF"]))
     print(f"[TRAIN] Downloading 3-year daily data for {len(tickers)} tickers...")
     raw = yf.download(tickers, period="3y", interval="1d", group_by="ticker", threads=True, progress=False)
 
@@ -228,6 +252,27 @@ def generate_option_c_trades(watchlist: List[Dict[str, Any]], data: Dict[str, pd
         if "^VIX" in data
         else {}
     )
+
+    # Build strictly causal daily Macro Leading Feature map (^VIX/^VIX3M & HYG/IEF)
+    macro_map: Dict[Any, Dict[str, float]] = {}
+    if "^VIX" in data and "^VIX3M" in data:
+        v_s = data["^VIX"]["Close"].dropna()
+        v3_s = data["^VIX3M"]["Close"].reindex(v_s.index).ffill()
+        vr = (v_s / v3_s.replace(0, np.nan)).ffill().fillna(0.90)
+        vr_chg5 = vr - vr.shift(5).fillna(vr)
+        for dt_i, r_val, c5_val in zip(vr.index, vr.to_numpy(float), vr_chg5.to_numpy(float)):
+            macro_map.setdefault(dt_i.date(), {})["vix_ratio"] = float(r_val)
+            macro_map[dt_i.date()]["vix_curve_chg5"] = float(c5_val)
+    if "HYG" in data and "IEF" in data:
+        h_s = data["HYG"]["Close"].dropna()
+        i_s = data["IEF"]["Close"].reindex(h_s.index).ffill()
+        cr = (h_s / i_s.replace(0, np.nan)).ffill()
+        cr_ret10 = cr.pct_change(10).fillna(0.0) * 100.0
+        cr_s50 = cr.rolling(50, min_periods=20).mean()
+        cr_b50 = (cr < cr_s50).astype(float).fillna(0.0)
+        for dt_i, r10_val, b50_val in zip(cr.index, cr_ret10.to_numpy(float), cr_b50.to_numpy(float)):
+            macro_map.setdefault(dt_i.date(), {})["credit_ret10"] = float(r10_val)
+            macro_map[dt_i.date()]["credit_below50"] = float(b50_val)
 
     trades: List[Dict[str, Any]] = []
     for item in watchlist:
@@ -351,6 +396,19 @@ def generate_option_c_trades(watchlist: List[Dict[str, Any]], data: Dict[str, pd
 
             busy_until = exit_idx
             net_pct = (realized - cost_rt) * 100.0
+            vix_val = float(vix_map.get(d, 20.0))
+            m_feat = macro_map.get(d, {})
+            vix_ratio_val = float(m_feat.get("vix_ratio", 0.90))
+            vix_chg5_val = float(m_feat.get("vix_curve_chg5", 0.0))
+            cred_ret10_val = float(m_feat.get("credit_ret10", 0.0))
+            cred_b50_val = float(m_feat.get("credit_below50", 0.0))
+            dist_s200_val = float((price - sma200[i]) / sma200[i] * 100.0) if sma200[i] > 0 else 0.0
+            s_ov = 1.0 if strategy == "Oversold Reversal" else 0.0
+            s_pb = 1.0 if strategy == "RS Pullback" else 0.0
+            s_sq = 1.0 if strategy == "BB Squeeze" else 0.0
+            s_tr = 1.0 if strategy == "20D Trend" else 0.0
+            s_cb = 1.0 if strategy == "HK Bear CBBC" else 0.0
+
             trades.append({
                 "ticker": tk,
                 "region": region,
@@ -365,7 +423,7 @@ def generate_option_c_trades(watchlist: List[Dict[str, Any]], data: Dict[str, pd
                 "dist_e10_atr": float((price - ema10[i]) / atr_d),
                 "dist_e20_atr": float((price - ema20[i]) / atr_d),
                 "dist_s50_pct": float((price - sma50[i]) / sma50[i] * 100.0) if sma50[i] > 0 else 0.0,
-                "dist_s200_pct": float((price - sma200[i]) / sma200[i] * 100.0) if sma200[i] > 0 else 0.0,
+                "dist_s200_pct": dist_s200_val,
                 "atr_pct": float((atr_d / price) * 100.0),
                 "ret1": float(ret1),
                 "ret5": float(ret5),
@@ -376,13 +434,24 @@ def generate_option_c_trades(watchlist: List[Dict[str, Any]], data: Dict[str, pd
                 "idx_dist50": float(idx_f["dist50"]),
                 "idx_ret20": float(idx_f["ret20"]),
                 "idx_bull": float(idx_f["bull"]),
-                "vix": float(vix_map.get(d, 20.0)),
+                "vix": vix_val,
                 "is_hk": 1.0 if region == "HK" else 0.0,
-                "strat_oversold": 1.0 if strategy == "Oversold Reversal" else 0.0,
-                "strat_pullback": 1.0 if strategy == "RS Pullback" else 0.0,
-                "strat_squeeze": 1.0 if strategy == "BB Squeeze" else 0.0,
-                "strat_trend": 1.0 if strategy == "20D Trend" else 0.0,
-                "strat_bear_cbbc": 1.0 if strategy == "HK Bear CBBC" else 0.0,
+                "strat_oversold": s_ov,
+                "strat_pullback": s_pb,
+                "strat_squeeze": s_sq,
+                "strat_trend": s_tr,
+                "strat_bear_cbbc": s_cb,
+                # Gen-2 Macro Leading Features
+                "vix_ratio": vix_ratio_val,
+                "vix_curve_chg5": vix_chg5_val,
+                "credit_ret10": cred_ret10_val,
+                "credit_below50": cred_b50_val,
+                # Gen-3 Non-Linear Regime Interactions
+                "ix_oversold_x_vix": s_ov * vix_val,
+                "ix_trend_x_rs": s_tr * float(rs20),
+                "ix_mom_x_vixratio": (s_tr + s_sq + s_pb) * vix_ratio_val,
+                "ix_pullback_x_dist200": s_pb * dist_s200_val,
+                "ix_cbbc_x_hkdist50": s_cb * float(idx_f["dist50"]),
             })
 
     return pd.DataFrame(trades).sort_values("entry_date").reset_index(drop=True)
@@ -441,8 +510,13 @@ def score_dataframe_with_model(df: pd.DataFrame, model: Dict[str, Any]) -> Optio
 
 
 def walk_forward_validate(
-    df: pd.DataFrame, c_val: float = 0.1, recency_weight: float = 1.0
+    df: pd.DataFrame,
+    c_val: float = 0.1,
+    recency_weight: float = 1.0,
+    generation: str = "gen1_base",
+    penalty: str = "l2",
 ) -> Tuple[Dict[str, Any], pd.DataFrame]:
+    feat_cols = FEATURE_GENERATIONS.get(generation, FEATURE_NAMES)
     df = df.copy()
     df["entry_dt"] = pd.to_datetime(df["entry_date"])
     df["exit_dt"] = pd.to_datetime(df["exit_date"])
@@ -458,16 +532,17 @@ def walk_forward_validate(
             continue
 
         sample_w = make_sample_weights(train_df, test_q.start_time, recency_weight)
+        solver = "liblinear" if penalty == "l1" else "lbfgs"
         pipe = Pipeline([
             ("scaler", StandardScaler()),
-            ("clf", LogisticRegression(C=c_val, max_iter=500)),
+            ("clf", LogisticRegression(C=c_val, penalty=penalty, solver=solver, max_iter=500)),
         ])
         pipe.fit(
-            train_df[FEATURE_NAMES].to_numpy(float),
+            train_df[feat_cols].to_numpy(float),
             train_df["win"].to_numpy(int),
             clf__sample_weight=sample_w,
         )
-        p_win = pipe.predict_proba(test_df[FEATURE_NAMES].to_numpy(float))[:, 1]
+        p_win = pipe.predict_proba(test_df[feat_cols].to_numpy(float))[:, 1]
         test_df["p_win"] = p_win
 
         # Compute expected net return % using training-fold per-strategy payoff ratios (zero leakage!)
@@ -492,6 +567,8 @@ def walk_forward_validate(
 
     top = oos[oos["ml_conv"] >= 8.0]
     metrics = {
+        "generation": generation,
+        "penalty": penalty,
         "c": c_val,
         "recency_weight": recency_weight,
         "oos_window": f"{oos['entry_date'].min()} -> {oos['entry_date'].max()}",
@@ -624,27 +701,41 @@ def main() -> None:
     df_all = generate_option_c_trades(watchlist, data)
     print(f"[TRAIN] Generated {len(df_all)} Option C trades ({df_all['entry_date'].min()} -> {df_all['entry_date'].max()})")
 
-    # 3. Multi-Challenger Walk-Forward Tournament (8 regularized candidates)
+    # 3. 3-Generation RSI Walk-Forward Evolution Tournament (30 regularized & L1-pruned candidates)
     best_metrics: Optional[Dict[str, Any]] = None
     best_oos: pd.DataFrame = pd.DataFrame()
     best_score = -1.0
+    gen_best: Dict[str, Dict[str, Any]] = {}
 
     for cfg in CHALLENGER_GRID:
-        m, oos_df = walk_forward_validate(df_all, c_val=cfg["c"], recency_weight=cfg["recency_weight"])
-        # Rank candidates by Top-Tier PF + overall PF + AUC bonus (only if non-inverted)
+        m, oos_df = walk_forward_validate(
+            df_all,
+            c_val=cfg["c"],
+            recency_weight=cfg["recency_weight"],
+            generation=cfg["generation"],
+            penalty=cfg["penalty"],
+        )
+        # Rank candidates by Top-Tier PF + overall PF + AUC bonus (only if non-inverted & >=100 top trades)
         valid_rank = (m["oos_top_pf"] >= m["oos_pf"]) and (m["oos_top_trades"] >= 100)
         composite = (m["oos_top_pf"] * 0.60 + m["oos_pf"] * 0.40 + m["oos_auc"] * 0.25) if valid_rank else -1.0
-        print(
-            f"[CHALLENGER] C={cfg['c']:<4} RW={cfg['recency_weight']:<3} -> "
-            f"OOS PF={m['oos_pf']:.2f} | Top PF={m['oos_top_pf']:.2f} ({m['oos_top_trades']} tr) | AUC={m['oos_auc']:.3f}"
-        )
+
+        gkey = cfg["generation"]
+        if composite > gen_best.get(gkey, {}).get("_score", -2.0):
+            gen_best[gkey] = {**m, "_score": round(composite, 4)}
+
         if composite > best_score:
             best_score = composite
             best_metrics = m
             best_oos = oos_df
 
+    for gkey, gm in gen_best.items():
+        print(
+            f"[RSI GEN LEADER] {gkey:<18} ({gm['penalty']} C={gm['c']:<4} RW={gm['recency_weight']}) -> "
+            f"OOS PF={gm['oos_pf']:.2f} | Top PF={gm['oos_top_pf']:.2f} ({gm['oos_top_trades']} tr) | AUC={gm['oos_auc']:.3f}"
+        )
+
     assert best_metrics is not None
-    print(f"[BEST CHALLENGER] {json.dumps(best_metrics, indent=2)}")
+    print(f"[BEST RSI CHALLENGER] {json.dumps(best_metrics, indent=2)}")
 
     # 4. Rolling 12-Month Strategy Health & Auto-Throttling
     strategy_health, strategy_penalties = compute_strategy_health(best_oos)
@@ -654,10 +745,10 @@ def main() -> None:
     existing_model = load_json(MODEL_PATH, None)
     champion_eval = None
     if existing_model and not best_oos.empty:
-        # Compare against Champion's stored OOS top PF (strict apples-to-apples walk-forward baseline)
         champ_stored = existing_model.get("oos_metrics", {})
         champion_eval = {
             "trained_at_hkt": existing_model.get("trained_at_hkt"),
+            "generation": existing_model.get("generation", "gen1_base"),
             "oos_pf": float(champ_stored.get("oos_pf", 0.0)),
             "oos_top_pf": float(champ_stored.get("oos_top_pf", 0.0)),
             "oos_auc": float(champ_stored.get("oos_auc", 0.0)),
@@ -679,6 +770,32 @@ def main() -> None:
 
     promoted = len(gate_reasons) == 0
 
+    # Fit candidate briefly to record feature importance / pruning diagnostics for the RSI audit log
+    win_gen = best_metrics["generation"]
+    win_feats = FEATURE_GENERATIONS[win_gen]
+    win_pen = best_metrics.get("penalty", "l2")
+    win_solver = "liblinear" if win_pen == "l1" else "lbfgs"
+
+    df_all = df_all.copy()
+    df_all["exit_dt"] = pd.to_datetime(df_all["exit_date"])
+    final_weights = make_sample_weights(df_all, df_all["exit_dt"].max(), best_metrics["recency_weight"])
+
+    pipe = Pipeline([
+        ("scaler", StandardScaler()),
+        ("clf", LogisticRegression(C=best_metrics["c"], penalty=win_pen, solver=win_solver, max_iter=500)),
+    ])
+    pipe.fit(
+        df_all[win_feats].to_numpy(float),
+        df_all["win"].to_numpy(int),
+        clf__sample_weight=final_weights,
+    )
+    scaler: StandardScaler = pipe.named_steps["scaler"]
+    clf: LogisticRegression = pipe.named_steps["clf"]
+    coefs_arr = clf.coef_[0]
+    feat_pairs = sorted(zip(win_feats, coefs_arr), key=lambda x: x[1], reverse=True)
+    top_pos = [f"{fn} ({w:+.2f})" for fn, w in feat_pairs[:5] if w > 0.01]
+    pruned_cnt = int(sum(1 for _, w in feat_pairs if abs(w) < 1e-4))
+
     # Always append to weekly audit log (keeps last 52 runs)
     audit_log: List[Dict[str, Any]] = load_json(AUDIT_LOG_PATH, [])
     audit_log.append({
@@ -687,6 +804,9 @@ def main() -> None:
         "gate_notes": "PASSED ALL 4 GATES" if promoted else "; ".join(gate_reasons),
         "challenger": best_metrics,
         "champion_prev": champion_eval,
+        "generation_leaderboard": {k: {kk: vv for kk, vv in v.items() if kk != "_score"} for k, v in gen_best.items()},
+        "top_positive_features": top_pos,
+        "pruned_feature_count": pruned_cnt,
         "strategy_health_12m": strategy_health,
         "live_stats": live_stats,
     })
@@ -696,24 +816,7 @@ def main() -> None:
         print(f"[4-GATE LOCK] Kept existing Champion model. Reasons: {'; '.join(gate_reasons)}")
         return
 
-    # 6. Fit winning Challenger config on full historical trades
-    df_all = df_all.copy()
-    df_all["exit_dt"] = pd.to_datetime(df_all["exit_date"])
-    final_weights = make_sample_weights(df_all, df_all["exit_dt"].max(), best_metrics["recency_weight"])
-
-    pipe = Pipeline([
-        ("scaler", StandardScaler()),
-        ("clf", LogisticRegression(C=best_metrics["c"], max_iter=500)),
-    ])
-    pipe.fit(
-        df_all[FEATURE_NAMES].to_numpy(float),
-        df_all["win"].to_numpy(int),
-        clf__sample_weight=final_weights,
-    )
-    scaler: StandardScaler = pipe.named_steps["scaler"]
-    clf: LogisticRegression = pipe.named_steps["clf"]
-
-    # Per-strategy realized payoff stats (for expected-return conviction calibration)
+    # 6. Per-strategy realized payoff stats (for expected-return conviction calibration)
     strat_payoffs: Dict[str, Dict[str, float]] = {}
     for s in STRATEGIES:
         sub = df_all[df_all["strategy"] == s]
@@ -730,14 +833,18 @@ def main() -> None:
             }
 
     model_payload = {
-        "version": f"v3-option-c-lr-c{best_metrics['c']}-rw{best_metrics['recency_weight']}",
+        "version": f"v4-rsi-{win_gen}-{win_pen}-c{best_metrics['c']}-rw{best_metrics['recency_weight']}",
+        "generation": win_gen,
+        "penalty": win_pen,
         "trained_at_hkt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "train_trades": int(len(df_all)),
-        "features": FEATURE_NAMES,
+        "features": win_feats,
         "scaler_mean": [round(float(x), 6) for x in scaler.mean_],
         "scaler_scale": [round(float(x if x > 1e-9 else 1.0), 6) for x in scaler.scale_],
-        "coef": [round(float(x), 6) for x in clf.coef_[0]],
+        "coef": [round(float(x), 6) for x in coefs_arr],
         "intercept": round(float(clf.intercept_[0]), 6),
+        "top_positive_features": top_pos,
+        "pruned_feature_count": pruned_cnt,
         "strategy_payoffs": strat_payoffs,
         "strategy_health_12m": strategy_health,
         "strategy_penalties": strategy_penalties,
@@ -745,7 +852,7 @@ def main() -> None:
         "live_stats": live_stats,
     }
     save_json(MODEL_PATH, model_payload)
-    print(f"[TRAIN] Promoted new Champion -> {MODEL_PATH} ({model_payload['version']} | OOS PF={best_metrics['oos_pf']}, Top PF={best_metrics['oos_top_pf']})")
+    print(f"[TRAIN] Promoted new RSI Champion -> {MODEL_PATH} ({model_payload['version']} | OOS PF={best_metrics['oos_pf']}, Top PF={best_metrics['oos_top_pf']}, AUC={best_metrics['oos_auc']})")
 
 
 if __name__ == "__main__":

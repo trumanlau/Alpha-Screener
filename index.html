@@ -144,6 +144,7 @@
           <span id="regimeStripBadge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono text-slate-300"></span>
           <span id="rule16Badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums cursor-help"></span>
           <span id="leadingBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums cursor-help"></span>
+          <a id="opsHealthBadge" href="https://github.com/trumanlau/Alpha-Screener/issues?q=is%3Aissue+is%3Aopen+label%3Aops-ticket" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono tabular-nums transition"></a>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <!-- Last Scan Timestamp & Next Scan Countdown -->
@@ -2271,6 +2272,7 @@
       renderMacroWarningBanner();
       renderRule16Badge();
       renderLeadingBadge();
+      renderOpsHealthBadge();
       updateLiveClockAndCountdown();
     }
 
@@ -2627,6 +2629,28 @@
         : `12Y Proven Leading Indicators | VIX/VIX3M: ${Number(l.vix_ratio).toFixed(2)} (\u22651.00 = Inverted) | HYG/IEF 10D: ${credSign}${l.credit_ret10_pct}%\n${hint}`;
     }
 
+    function renderOpsHealthBadge() {
+      const el = document.getElementById('opsHealthBadge');
+      if (!el || !state.opsHealth) return;
+      const o = state.opsHealth;
+      const isZh = state.lang === 'zh';
+      el.classList.remove('hidden');
+      if (o.issues_url) el.href = o.issues_url;
+      if (o.status === 'CRITICAL') {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold bg-rose-500/20 border-rose-500/50 text-rose-200 hover:bg-rose-500/30 transition';
+        el.textContent = isZh ? `\uD83D\uDEA8 \u7CFB\u7D71\u5DE5\u55AE (${o.ticket_count})` : `\uD83D\uDEA8 Ops Alert (${o.ticket_count})`;
+      } else if (o.status === 'WARN') {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25 transition';
+        el.textContent = isZh ? `\u26A0 \u7570\u5E38\u5DE5\u55AE (${o.ticket_count})` : `\u26A0 Ops Ticket (${o.ticket_count})`;
+      } else {
+        el.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono bg-slate-900/90 border-slate-700/80 text-emerald-300 hover:border-emerald-500/50 transition';
+        el.textContent = isZh ? '\u2713 Ops: \u6B63\u5E38' : '\u2713 Ops: OK';
+      }
+      el.title = isZh
+        ? `\u81EA\u52D5\u76E3\u63A7\u72C0\u614B (${o.checked_at_hkt || '--'}) \u2022 \u9EDE\u64CA\u67E5\u770B GitHub \u5DE5\u55AE`
+        : `Automated Quant Ops Watchdog (${o.checked_at_hkt || '--'}) \u2022 Click to view GitHub Tickets`;
+    }
+
     function renderMacroWarningBanner() {
       const banner = document.getElementById('macroWarningBanner');
       if (!banner || !state.marketRisk) return;
@@ -2696,6 +2720,7 @@
         state.marketRisk = payload.market_risk || null;
         state.ruleOf16 = payload.rule_of_16 || null;
         state.leadingIndicators = payload.leading_indicators || null;
+        state.opsHealth = payload.ops_health || null;
         const regBadge = document.getElementById('regimeStripBadge');
         if (regBadge && payload.market_regime) {
           const mr = payload.market_regime;
@@ -2706,6 +2731,7 @@
         renderMacroWarningBanner();
         renderRule16Badge();
         renderLeadingBadge();
+        renderOpsHealthBadge();
         updateLiveClockAndCountdown();
         renderTable();
         renderSelectedDetail();
