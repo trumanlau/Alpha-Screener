@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>使用手冊 — HK &amp; US Alpha Screener</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 18% 8%, rgba(16, 185, 129, 0.12), transparent 36%),
+                  radial-gradient(circle at 84% 12%, rgba(6, 182, 212, 0.11), transparent 38%),
+                  #070c17;
+      color: #e2e8f0;
+      font-family: Inter, "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(11, 17, 32, 0.96));
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .sub-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Sticky Top Nav -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080d18]/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="./index.html" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+          <i data-lucide="radar" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-white leading-tight group-hover:text-emerald-300 transition">HK &amp; US Alpha Screener</div>
+          <div class="text-[11px] text-slate-400">使用手冊與交易指南</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-4 text-xs text-slate-400">
+        <a href="#how-it-works" class="hover:text-white transition">運作原理</a>
+        <a href="#features" class="hover:text-white transition">五大核心功能</a>
+        <a href="#strategies" class="hover:text-white transition">實戰策略</a>
+        <a href="#cheatsheet" class="hover:text-white transition">畫面速查</a>
+        <a href="#routine" class="hover:text-white transition">每日 3 分鐘</a>
+      </nav>
+
+      <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-900/30">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        返回即時儀表板
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-12">
+
+    <!-- HERO SECTION -->
+    <section class="glass-card rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-semibold mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        24 小時全自動雲端量化雷達 • 12 年真實數據回測驗證
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+        你的港美股 AI 選股與避險副駕駛
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed max-w-3xl">
+        不用熬夜盯盤、不用憑感覺追高殺低。<strong class="text-white">Alpha Screener</strong> 每 15 分鐘在雲端自動掃描
+        <strong class="text-emerald-300">167 檔港美股市場龍頭</strong>，結合<strong class="text-cyan-300">華爾街領先避險雷達</strong>與<strong class="text-amber-300">會自己讀書進化的 AI 評分大腦</strong>，只在勝率高、風報比划算時提醒你出手，並在大市轉弱前提前拉響警報。
+      </p>
+
+      <!-- Key Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7">
+        <div class="sub-pill rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">即時監控標的</div>
+          <div class="text-xl font-extrabold text-white mt-0.5">167 <span class="text-xs font-normal text-slate-400">檔港美龍頭</span></div>
+        </div>
+        <div class="sub-pill rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">歷史驗證跨度</div>
+          <div class="text-xl font-extrabold text-cyan-300 mt-0.5">12 年 <span class="text-xs font-normal text-slate-400">(2015–2026)</span></div>
+        </div>
+        <div class="sub-pill rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">AI 高分獲利因子</div>
+          <div class="text-xl font-extrabold text-emerald-400 mt-0.5">1.71 <span class="text-xs font-normal text-slate-400">Gen-3 盲測</span></div>
+        </div>
+        <div class="sub-pill rounded-xl p-3.5">
+          <div class="text-[11px] text-slate-400">大市股災提前命中</div>
+          <div class="text-xl font-extrabold text-amber-300 mt-0.5">7 / 7 <span class="text-xs font-normal text-slate-400">100% 預警</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAIN POINTS -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+        <h2 class="text-xl font-bold text-white">它幫你解決哪 4 個散戶最常虧錢的痛點？</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+        <div class="glass-card rounded-xl p-4 flex gap-3">
+          <span class="text-xl shrink-0">🕒</span>
+          <div>
+            <div class="font-bold text-white">沒時間同時盯港股與美股</div>
+            <p class="text-slate-400 text-xs mt-1 leading-relaxed">港股白天開、美股半夜開。雲端每 15 分鐘自動幫你掃完整份清單，只有出現高分好球才寄信通知。</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-xl p-4 flex gap-3">
+          <span class="text-xl shrink-0">⛈️</span>
+          <div>
+            <div class="font-bold text-white">大市要轉熊了還在盲目接飛刀</div>
+            <p class="text-slate-400 text-xs mt-1 leading-relaxed">期權曲線與信用債市場提早亮燈時，系統會自動暫停追高訊號，並彈出紅色避險提醒。</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-xl p-4 flex gap-3">
+          <span class="text-xl shrink-0">💣</span>
+          <div>
+            <div class="font-bold text-white">買完隔天遇到財報或利空暴雷</div>
+            <p class="text-slate-400 text-xs mt-1 leading-relaxed">內建「財報避雷針」與即時新聞檢查，距離財報 ≤ 5 天自動扣分警告，順手幫你瞄一眼突發利空。</p>
+          </div>
+        </div>
+        <div class="glass-card rounded-xl p-4 flex gap-3">
+          <span class="text-xl shrink-0">📐</span>
+          <div>
+            <div class="font-bold text-white">進場沒計畫、止損全靠感覺</div>
+            <p class="text-slate-400 text-xs mt-1 leading-relaxed">每筆訊號都直接算好進場區間、止損價、目標價與 ≤ 20% 倉位上限股數，買完還能自動幫你盯止損。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS & DATA SOURCES -->
+    <section id="how-it-works" class="space-y-5">
+      <div class="flex items-center gap-2">
+        <i data-lucide="workflow" class="w-5 h-5 text-cyan-400"></i>
+        <h2 class="text-xl font-bold text-white">運作原理與數據來源（30 秒看懂！）</h2>
+      </div>
+
+      <!-- Visual 5-Step Flow -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5">
+        <div class="glass-card rounded-xl p-3.5 border-cyan-500/30">
+          <div class="text-[11px] font-bold text-cyan-300">STEP 1 • 數據收集</div>
+          <div class="text-xs font-semibold text-white mt-1">📡 公開官方市場源</div>
+          <p class="text-[11px] text-slate-400 mt-1">Yahoo Finance 股價/財報 + CBOE 恐慌曲線 + 信用債 + Google News + Reddit 熱度</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 border-amber-500/30">
+          <div class="text-[11px] font-bold text-amber-300">STEP 2 • 天氣濾網</div>
+          <div class="text-xs font-semibold text-white mt-1">🌦️ 大市避險雷達</div>
+          <p class="text-[11px] text-slate-400 mt-1">判斷牛/熊市況、市寬健康度，偵測期權與債市壓力並自動啟動防守護盾</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 border-emerald-500/30">
+          <div class="text-[11px] font-bold text-emerald-300">STEP 3 • 策略篩選</div>
+          <div class="text-xs font-semibold text-white mt-1">🎯 5 大實戰戰法</div>
+          <p class="text-[11px] text-slate-400 mt-1">精準捕捉急跌洗盤、強勢回踩、擠壓突破、20 日主升浪與港股熊證對沖</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 border-indigo-500/30">
+          <div class="text-[11px] font-bold text-indigo-300">STEP 4 • AI 打分</div>
+          <div class="text-xs font-semibold text-white mt-1">🧠 1.0–9.9 信心評分</div>
+          <p class="text-[11px] text-slate-400 mt-1">由每週自我進化的 AI 模型評估勝率與期望報酬，把雜訊濾掉只留好球</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 border-rose-500/30">
+          <div class="text-[11px] font-bold text-rose-300">STEP 5 • 排雷推送</div>
+          <div class="text-xs font-semibold text-white mt-1">📲 劇本 + 警示通知</div>
+          <p class="text-[11px] text-slate-400 mt-1">避開 5 天內財報、附上新聞與止損計畫，更新儀表板並寄送 Email 通知</p>
+        </div>
+      </div>
+
+      <div class="sub-pill rounded-xl p-4 text-xs text-slate-300 leading-relaxed flex items-start gap-3">
+        <i data-lucide="database" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+        <div>
+          <strong class="text-white">數據可靠嗎？需要付費 API 嗎？</strong>
+          完全不需要。我們的策略屬於持股數天～數週的波段與趨勢交易，日線收盤價與成交量取自公開官方交易所數據源（Yahoo Finance），與 Bloomberg 等終端準確度幾乎一致；搭配完全免費公開的期權曲線（`^VIX / ^VIX3M`）、債市信用（`HYG / IEF`）、Google News RSS 與 Reddit 討論熱度，全自動跑在雲端 GitHub Actions 上，完全零成本、不需開電腦。
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 CORE FEATURES -->
+    <section id="features" class="space-y-5">
+      <div class="flex items-center gap-2">
+        <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
+        <h2 class="text-xl font-bold text-white">五大核心功能詳解</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Feature 1 -->
+        <div class="glass-card rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">功能 1</span>
+            <h3 class="text-base font-bold text-white">🌦️ 提前聞到崩盤的大市逃生雷達</h3>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            傳統均線（如跌破 50 日線）屬於事後指標。我們實測了過去 <strong>12 年（2015–2026）</strong> 美股 7 次大崩盤，只留下兩個真正會提前預警的華爾街領先指標：
+          </p>
+          <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+            <li><strong class="text-slate-200">期權恐慌曲線（VIX / VIX3M）：</strong> 短期恐慌超越長期（倒掛 ≥ 1.0 或急升），代表大戶正在搶買避險保險。</li>
+            <li><strong class="text-slate-200">高收益債信用壓力（HYG / IEF）：</strong> 債市資金永遠比股市更早嗅到緊縮（2020 疫情大跌前它提前了 <strong class="text-amber-300">16 天</strong> 亮燈！）。</li>
+          </ul>
+          <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200">
+            🛡️ <strong>自動動能護盾：</strong>只要任一領先指標亮燈，系統自動暫停追高型買入訊號（10 年回測直接把高分獲利因子從 1.51 拉升至 1.61！）。
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="glass-card rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">功能 2</span>
+            <h3 class="text-base font-bold text-white">🔊 單日「雜訊 vs 真資金」過濾（Rule of 16）</h3>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            透過期權界經典公式 <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">VIX ÷ 16</code> 算出今天市場原本預期的正常波幅，再用超白話標籤直接告訴你：
+          </p>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">SPY: Normal Move</span><span class="text-slate-400">正常震盪雜訊，別自己嚇自己</span></div>
+            <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px]">⚠ Heavy Selling</span><span class="text-slate-400">真實大賣壓跌破區間，別急著撈底</span></div>
+            <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/40 font-mono text-[10px]">🔥 Panic Drop</span><span class="text-slate-400">極端 2 倍恐慌急跌，歷史 5 日反彈機率達 80%！</span></div>
+            <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px]">⚡ Strong Buying</span><span class="text-slate-400">機構真買盤湧入，正面多頭確認</span></div>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="glass-card rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">功能 3</span>
+            <h3 class="text-base font-bold text-white">🧠 雙重自我進化大腦（RSI + 策略實驗室）</h3>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            這不是寫死不動的傳統指標，系統內建 <strong>兩套持續進化的雲端研發引擎</strong>：
+          </p>
+          <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+            <li><strong class="text-slate-200">每週日 AI 盲測進化（3 代 30 個模型）：</strong> 自動批改過去訊號考卷、讓 3 代模型競賽並自動剪除無用特徵；唯有通過 4 道嚴格考驗的新冠軍才會自動升級（已自動進化至 <strong class="text-emerald-300">Gen-3 PF 1.71</strong>！），失靈策略則自動降權。</li>
+            <li><strong class="text-slate-200">每兩天全球多語種「策略自動研究實驗室」：</strong> 自動從 <strong>英 / 繁簡中 / 日 / 韓</strong> 的 arXiv 論文、Reddit 量化板、YouTube 與 GitHub 蒐集新點子（過濾垃圾廣告），把候選策略丟進 167 檔港美股 3 年盲測，達標才自動開提案工單等你審核——絕不亂改實盤！</li>
+          </ul>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="glass-card rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">功能 4 &amp; 5</span>
+            <h3 class="text-base font-bold text-white">💣 財報避雷 + 新聞熱度 + 24/7 斷線彈窗看門狗</h3>
+          </div>
+          <ul class="text-xs text-slate-400 space-y-2 list-disc list-inside leading-relaxed">
+            <li><strong class="text-rose-300">財報避雷針（💣 ER ≤ 5d）：</strong> 5 天內要發財報的買入訊號會亮紅燈並自動扣減 <strong>-0.8 分</strong>，避免買在財報前一天賭跳空。</li>
+            <li><strong class="text-amber-300">即時新聞 + Reddit 熱度（📰 / 🔥）：</strong> 附上最新 2 則新聞標題（出現 FDA、降評、調查等危險字自動標紅 ⚠）與 Reddit 熱議排名，純輔助參考、不干擾 AI 分數。</li>
+            <li><strong class="text-emerald-300">斷線即時 Popup + IT 工單看門狗：</strong> 開盤中若超過 60 分鐘未更新或出現訊號暴增/乾旱，儀表板立刻跳出醒目警告視窗，同時寄 Email 並在 GitHub 自動開立（恢復後自動關閉）工單！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 STRATEGIES TABLE -->
+    <section id="strategies" class="space-y-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="target" class="w-5 h-5 text-emerald-400"></i>
+        <h2 class="text-xl font-bold text-white">5 大實戰策略 + 2 大輔助雷達</h2>
+      </div>
+      <p class="text-xs text-slate-400">經過 12 年（2015–2026）嚴格回測淘汰弱策略後，留下「3 套快進快出高勝率波段 + 2 套主升浪趨勢 + 熊市對沖」黃金組合：</p>
+
+      <div class="glass-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">標籤名稱</th>
+                <th class="py-3 px-3">白話解釋</th>
+                <th class="py-3 px-3">啟動市況</th>
+                <th class="py-3 px-3">平均持股</th>
+                <th class="py-3 px-4">定位與出場邏輯</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-slate-300">
+              <tr class="hover:bg-slate-800/30">
+                <td class="py-3 px-4 font-bold text-emerald-300 whitespace-nowrap">Oversold Reversal<br><span class="text-[10px] font-normal text-slate-400">超賣洗盤反彈</span></td>
+                <td class="py-3 px-3">長線多頭好股票突然急跌洗盤，短線博反彈</td>
+                <td class="py-3 px-3 whitespace-nowrap">全天候</td>
+                <td class="py-3 px-3 font-mono whitespace-nowrap">約 6 天</td>
+                <td class="py-3 px-4">~62% 高勝率，彈回 5-EMA 迅速鎖利</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30">
+                <td class="py-3 px-4 font-bold text-cyan-300 whitespace-nowrap">RS Pullback<br><span class="text-[10px] font-normal text-slate-400">強勢股回踩</span></td>
+                <td class="py-3 px-3">跑贏大市的領漲股，短暫回檔踩到 10 日線</td>
+                <td class="py-3 px-3 whitespace-nowrap">平穩～牛市</td>
+                <td class="py-3 px-3 font-mono whitespace-nowrap">約 7 天</td>
+                <td class="py-3 px-4">~62% 高勝率，順勢低吸快打</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30">
+                <td class="py-3 px-4 font-bold text-indigo-300 whitespace-nowrap">BB Squeeze<br><span class="text-[10px] font-normal text-slate-400">布林擠壓突破</span></td>
+                <td class="py-3 px-3">波動壓縮到極致後，放量向上噴出整理區</td>
+                <td class="py-3 px-3 whitespace-nowrap text-emerald-400">僅強牛市</td>
+                <td class="py-3 px-3 font-mono whitespace-nowrap">2.5～4 週</td>
+                <td class="py-3 px-4">跌破 20-EMA 移動止盈，贏家抱 ~32 天</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30">
+                <td class="py-3 px-4 font-bold text-sky-300 whitespace-nowrap">20D Trend<br><span class="text-[10px] font-normal text-slate-400">20日新高趨勢</span></td>
+                <td class="py-3 px-3">強勢領漲龍頭創 20 日新高，一路順勢抱大波段</td>
+                <td class="py-3 px-3 whitespace-nowrap text-emerald-400">僅強牛市</td>
+                <td class="py-3 px-3 font-mono whitespace-nowrap">3～5 週</td>
+                <td class="py-3 px-4">12 年獲利王（PF 1.62），贏家抱 ~38 天</td>
+              </tr>
+              <tr class="hover:bg-slate-800/30">
+                <td class="py-3 px-4 font-bold text-rose-300 whitespace-nowrap">HK Bear CBBC<br><span class="text-[10px] font-normal text-slate-400">港股熊證對沖</span></td>
+                <td class="py-3 px-3">恒指深熊時，弱勢港股超買反彈，以遠收回熊證博回落</td>
+                <td class="py-3 px-3 whitespace-nowrap text-rose-400">僅港股深熊</td>
+                <td class="py-3 px-3 font-mono whitespace-nowrap">約 3–4 天</td>
+                <td class="py-3 px-4">熊市防守保護傘，回落至 5-EMA 即收割</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="py-3 px-4 font-bold text-rose-400 whitespace-nowrap">SELL Warning<br><span class="text-[10px] font-normal text-slate-400">破位賣出預警</span></td>
+                <td class="py-3 px-3">帶量跌破 20/50 日線的早期破位股（自動濾掉已超賣的 RSI &lt; 35）</td>
+                <td class="py-3 px-3 whitespace-nowrap">全天候雷達</td>
+                <td class="py-3 px-3 text-slate-500">—</td>
+                <td class="py-3 px-4">提醒手上持股該減倉/止損，切勿接飛刀</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="py-3 px-4 font-bold text-amber-300 whitespace-nowrap">Watch Radar<br><span class="text-[10px] font-normal text-slate-400">觀察雷達</span></td>
+                <td class="py-3 px-3">「快要達標」的潛力觀察清單（僅顯示，不寄信）</td>
+                <td class="py-3 px-3 whitespace-nowrap">全天候雷達</td>
+                <td class="py-3 px-3 text-slate-500">—</td>
+                <td class="py-3 px-4">讓你提前放進券商自選股做好準備</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL CHEATSHEET -->
+    <section id="cheatsheet" class="space-y-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="book-open" class="w-5 h-5 text-cyan-400"></i>
+        <h2 class="text-xl font-bold text-white">畫面燈號速查表（第一次打開一看就懂）</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div class="glass-card rounded-xl p-4 space-y-1.5">
+          <div class="inline-block px-2 py-0.5 rounded bg-rose-950/80 border border-rose-500/40 text-rose-200 font-bold">CORRECTION WARNING</div>
+          <div class="font-semibold text-white">頂部紅色 / 琥珀色橫幅</div>
+          <p class="text-slate-400 leading-relaxed">代表大市風險分數達 45（警戒）或 70+（紅燈）。這時應優先防守、減持弱勢多單、保留 40–50% 現金。</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 space-y-1.5">
+          <div class="inline-block px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">8.5 / 10</div>
+          <div class="font-semibold text-white">AI 信心評分（≥ 8.0 為 A+ 好球）</div>
+          <p class="text-slate-400 leading-relaxed">8.0 以上是 AI 認證勝率與期望報酬最高的一流機會（會自動寄信）；7.0–7.9 屬觀察或輕倉級。</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 space-y-1.5">
+          <div class="inline-flex gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold">💣 ER 2d</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 font-bold">🔥 #3</span>
+          </div>
+          <div class="font-semibold text-white">財報地雷 &amp; Reddit 熱度</div>
+          <p class="text-slate-400 leading-relaxed"><strong class="text-rose-300">💣 ER 2d</strong>＝2 天後公布財報（建議等業績後）；<strong class="text-amber-300">🔥 #3</strong>＝Reddit 美股熱議第 3 名（提防散戶過度狂熱）。</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 space-y-1.5">
+          <div class="inline-block px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono">✓ Options &amp; Credit: Calm</div>
+          <div class="font-semibold text-white">華爾街領先壓力燈號</div>
+          <p class="text-slate-400 leading-relaxed">綠色＝期權曲線與債市平穩；一旦轉為琥珀/紅色 <code class="text-rose-300">🚨 Early Warning</code>，代表大戶避險升溫，動能護盾自動啟動。</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 space-y-1.5">
+          <div class="inline-block px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-300 font-mono">✓ Ops: OK</div>
+          <div class="font-semibold text-white">系統健康看門狗</div>
+          <p class="text-slate-400 leading-relaxed">點擊可直達 GitHub 異常工單紀錄；若開盤中斷線或出現異常，網站也會自動跳出警告 Popup 提醒你。</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 space-y-1.5">
+          <div class="inline-block px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-bold">Entry / Stop-Loss / T1</div>
+          <div class="font-semibold text-white">右下角完整交易劇本</div>
+          <p class="text-slate-400 leading-relaxed">直接幫你算出合理買入區間、嚴格止損價、目標價、以及符合單股 ≤ 20% 上限的最多可買股數。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-MINUTE DAILY ROUTINE -->
+    <section id="routine" class="glass-card rounded-2xl p-6 sm:p-8 space-y-5 border-emerald-500/30">
+      <div class="flex items-center gap-2">
+        <i data-lucide="zap" class="w-5 h-5 text-emerald-400"></i>
+        <h2 class="text-xl font-bold text-white">每天只要 3 分鐘！最簡單的實戰操作流程</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="sub-pill rounded-xl p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center">1</div>
+          <div class="font-bold text-white text-sm">看大市天氣（10 秒）</div>
+          <p class="text-xs text-slate-400 leading-relaxed">先瞄一眼頂部有沒有<strong class="text-rose-300">紅色調整預警橫幅</strong>。綠燈正常找機會；紅燈先防守、檢查手上股票有沒有掉進 <code class="text-rose-300">SELL Warning</code>。</p>
+        </div>
+
+        <div class="sub-pill rounded-xl p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center justify-center">2</div>
+          <div class="font-bold text-white text-sm">只挑好球＋排雷（1 分鐘）</div>
+          <p class="text-xs text-slate-400 leading-relaxed">專注看 <strong class="text-emerald-300">≥ 8.0/10</strong> 的高分訊號（或直接等 Email 通知）。點開確認：① 沒有 <strong class="text-rose-300">💣 5 天內財報</strong>、② 瞄一眼最新新聞沒有突發利空。</p>
+        </div>
+
+        <div class="sub-pill rounded-xl p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center">3</div>
+          <div class="font-bold text-white text-sm">照劇本下單＋交給系統盯止損（2 分鐘）</div>
+          <p class="text-xs text-slate-400 leading-relaxed">在自己的券商 App 確認即時報價在 Entry Zone 內再買入，同步掛好 <strong class="text-rose-300">Stop-Loss</strong>，再點右下角「Track Position / Copy positions.json」交給系統自動盯出場！</p>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5">
+        <i data-lucide="shield-check" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+        <div>
+          <strong>溫馨提醒：</strong>Alpha Screener 是你的量化決策與紀律風控助手，<strong>不會自動連接券商下單</strong>。任何策略都無法保證 100% 必勝——嚴格遵守單筆止損與 ≤ 20% 單股上限，才是長期穩健獲利的真正核心！
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+        <a href="./index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          <i data-lucide="radar" class="w-4 h-4"></i>
+          馬上打開即時儀表板
+        </a>
+        <span class="text-[11px] text-slate-500">HK &amp; US Alpha Screener • Powered by Option C + Gen-3 RSI AI</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
