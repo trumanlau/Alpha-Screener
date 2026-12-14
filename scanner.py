@@ -24,8 +24,11 @@ import math
 import os
 import smtplib
 import time
+import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -1105,6 +1108,170 @@ def send_market_warning_email(warnings: List[Dict[str, Any]], cfg: Dict[str, Any
         return False
 
 
+RISK_NEWS_KEYWORDS = (
+    "fda", "sec ", "probe", "investigation", "offering", "downgrade",
+    "lawsuit", "halt", "bankrupt", "guidance cut", "earnings miss", "plunge", "subpoena",
+)
+
+
+def fetch_reddit_buzz() -> Dict[str, Dict[str, Any]]:
+    """Fetch Top 100 Reddit stock mention heat from ApeWisdom (free public JSON, 1 call/scan)."""
+    out: Dict[str, Dict[str, Any]] = {}
+    try:
+        req = urllib.request.Request(
+            "https://apewisdom.io/api/v1.0/filter/all-stocks/page/1",
+            headers={"User-Agent": "Mozilla/5.0 (AlphaScreener/1.0)"},
+        )
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            payload = json.loads(resp.read().decode("utf-8", errors="ignore"))
+        for row in payload.get("results", []):
+            tk = str(row.get("ticker", "")).strip().upper()
+            if not tk:
+                continue
+            rank = int(row.get("rank", 999))
+            mentions = int(row.get("mentions", 0) or 0)
+            prev = int(row.get("mentions_24h_ago", 0) or 0)
+            chg_pct = int(round(((mentions - prev) / prev) * 100)) if prev > 0 else (100 if mentions > 0 else 0)
+            out[tk] = {
+                "rank": rank,
+                "mentions": mentions,
+                "mentions_24h_ago": prev,
+                "chg_pct": chg_pct,
+            }
+    except Exception:
+        pass
+    return out
+
+
+def fetch_earnings_info(ticker: str, today_d: date) -> Optional[Dict[str, Any]]:
+    """Fetch next earnings date via yfinance calendar (works on both US & HK tickers)."""
+    try:
+        cal = yf.Ticker(ticker).calendar
+        if not isinstance(cal, dict):
+            return None
+        raw_dates = cal.get("Earnings Date")
+        if raw_dates is None:
+            return None
+        if not isinstance(raw_dates, list):
+            raw_dates = [raw_dates]
+        parsed: List[date] = []
+        for item in raw_dates:
+            if isinstance(item, datetime):
+                parsed.append(item.date())
+            elif isinstance(item, date):
+                parsed.append(item)
+            elif isinstance(item, str):
+                try:
+                    parsed.append(datetime.fromisoformat(item[:10]).date())
+                except Exception:
+                    pass
+        future = sorted([d for d in parsed if (d - today_d).days >= 0])
+        if not future:
+            return None
+        nxt = future[0]
+        days = int((nxt - today_d).days)
+        return {
+            "date": nxt.isoformat(),
+            "days": days,
+            "is_risk": bool(0 <= days <= 5),
+        }
+    except Exception:
+        return None
+
+
+def fetch_stock_news(ticker: str, name_en: str, region: str) -> List[Dict[str, Any]]:
+    """Fetch top 2 latest headlines via Google News RSS (free, no API key, fail-safe)."""
+    try:
+        query = f"{name_en} {ticker} stock" if region == "HK" else f"{ticker} stock"
+        url = (
+            "https://news.google.com/rss/search?"
+            f"q={urllib.parse.quote_plus(query)}&hl=en-US&gl=US&ceid=US:en"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (AlphaScreener/1.0)"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            raw_xml = resp.read()
+        root = ET.fromstring(raw_xml)
+        items: List[Dict[str, Any]] = []
+        for el in root.findall(".//item")[:2]:
+            full_title = (el.findtext("title") or "").strip()
+            link = (el.findtext("link") or "").strip()
+            source = ""
+            if " - " in full_title:
+                title_part, source = full_title.rsplit(" - ", 1)
+            else:
+                title_part = full_title
+            low_t = title_part.lower()
+            risk_flag = any(kw in low_t for kw in RISK_NEWS_KEYWORDS)
+            if title_part:
+                items.append({
+                    "title": title_part[:130],
+                    "source": source[:40],
+                    "link": link,
+                    "risk_flag": risk_flag,
+                })
+        return items
+    except Exception:
+        return []
+
+
+def enrich_signals_context(
+    signals: List[Dict[str, Any]],
+    top_sells: List[Dict[str, Any]],
+    watch_radar: List[Dict[str, Any]],
+    now_hkt: datetime,
+) -> None:
+    """Attach Earnings Bomb Shield (-0.8 on Buy <=5d), Google News RSS, and ApeWisdom Reddit Buzz."""
+    all_items = signals + top_sells + watch_radar
+    if not all_items:
+        return
+
+    reddit_map = fetch_reddit_buzz()
+    today_d = now_hkt.date()
+    unique_meta = {s["ticker"]: (s.get("name", s["ticker"]), s.get("region", "US")) for s in all_items}
+
+    earnings_map: Dict[str, Optional[Dict[str, Any]]] = {}
+    news_map: Dict[str, List[Dict[str, Any]]] = {}
+
+    def _worker(tk_meta):
+        tk, (nm, reg) = tk_meta
+        return tk, fetch_earnings_info(tk, today_d), fetch_stock_news(tk, nm, reg)
+
+    try:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for tk, er, nw in pool.map(_worker, list(unique_meta.items())):
+                earnings_map[tk] = er
+                news_map[tk] = nw
+    except Exception:
+        pass
+
+    er_shielded = 0
+    for s in all_items:
+        tk = s["ticker"]
+        if s.get("region") == "US" and tk in reddit_map:
+            s["reddit_buzz"] = reddit_map[tk]
+        if earnings_map.get(tk):
+            s["earnings"] = earnings_map[tk]
+        if news_map.get(tk):
+            s["news"] = news_map[tk]
+
+    # Option B: Auto Earnings Bomb Shield (-0.8 conviction on Buy setups within <= 5 days of earnings)
+    for s in signals:
+        er = s.get("earnings")
+        if er and er.get("is_risk") and s.get("direction") != "BEAR":
+            s["earningsRisk"] = True
+            s["conviction"] = round(max(1.0, float(s["conviction"]) - 0.8), 1)
+            er_shielded += 1
+
+    if er_shielded:
+        signals.sort(key=lambda x: x["conviction"], reverse=True)
+
+    print(
+        f"[{now_hkt.strftime('%H:%M HKT')}] Context enriched -> "
+        f"{len(unique_meta)} tickers | Reddit buzz matched: {sum(1 for s in all_items if s.get('reddit_buzz'))} | "
+        f"Earnings Shield (-0.8) applied: {er_shielded}"
+    )
+
+
 def record_signal_history(signals: List[Dict[str, Any]], now_hkt: datetime) -> None:
     """Append unique daily signals to data/signal_history.json for weekly ML outcome grading."""
     hist_path = DATA_DIR / "signal_history.json"
@@ -1163,10 +1330,20 @@ def send_email_alert(signals_to_alert: List[Dict[str, Any]], cfg: Dict[str, Any]
         risk = max(0.01, abs(s["price"] - s["stopLoss"]))
         reward = max(0.01, abs(s["target1"] - s["price"]))
         rr = reward / risk
+        er = s.get("earnings")
+        rb = s.get("reddit_buzz")
+        tags = []
+        if er and er.get("is_risk"):
+            tags.append(f'<span style="color:#fb7185;font-weight:bold;">&#128163; ER in {er["days"]}d ({er["date"]})</span>')
+        elif er and er.get("days", 99) <= 21:
+            tags.append(f'<span style="color:#94a3b8;">ER {er["days"]}d</span>')
+        if rb and rb.get("rank", 999) <= 50:
+            tags.append(f'<span style="color:#fbbf24;">&#128293; Reddit #{rb["rank"]} ({rb["chg_pct"]:+d}%)</span>')
+        tags_html = f'<br><span style="font-size:11px;">{" &bull; ".join(tags)}</span>' if tags else ""
         rows_html.append(
             f"""
             <tr>
-              <td style="padding:10px;border-bottom:1px solid #1e293b;"><strong>{s['ticker']}</strong><br><span style="color:#94a3b8;font-size:12px;">{s['name']} / {s['name_zh']}</span></td>
+              <td style="padding:10px;border-bottom:1px solid #1e293b;"><strong>{s['ticker']}</strong><br><span style="color:#94a3b8;font-size:12px;">{s['name']} / {s['name_zh']}</span>{tags_html}</td>
               <td style="padding:10px;border-bottom:1px solid #1e293b;">{s['strategy']}</td>
               <td style="padding:10px;border-bottom:1px solid #1e293b;font-weight:bold;color:#10b981;">{s['conviction']}/10<br><span style="color:#94a3b8;font-size:11px;">ML {s.get('mlWinProb', 0):.0f}% P(Win)</span></td>
               <td style="padding:10px;border-bottom:1px solid #1e293b;">{sym}{s['price']:.2f} ({s['rvol']:.1f}x Vol)</td>
@@ -1385,6 +1562,9 @@ def run_scan(force_region: Optional[str] = None) -> None:
     for r in radar_candidates[:6]:
         r.pop("_radarRank", None)
         watch_radar.append(r)
+
+    # Enrich final displayed signals with Earnings Bomb Shield (-0.8 <=5d), Google News RSS, and Reddit Buzz
+    enrich_signals_context(signals, top_sells, watch_radar, now_hkt)
 
     # Log real Option C signals to signal_history.json for weekly ML grading loop
     if signals:

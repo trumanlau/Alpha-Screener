@@ -349,6 +349,9 @@
           </div>
         </div>
 
+        <!-- Earnings Shield, Reddit Buzz & Latest News Context Strip -->
+        <div id="contextIntelStrip" class="hidden space-y-1.5"></div>
+
         <!-- 4-Factor Conviction Breakdown -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="factorGrid">
           <!-- Populated by JS -->
@@ -1546,13 +1549,22 @@
             ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
             : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
 
+          const erTag = (sig.earnings && sig.earnings.is_risk)
+            ? `<span class="text-[9px] font-bold px-1 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0" title="Earnings on ${sig.earnings.date}">\uD83D\uDCA3 ER ${sig.earnings.days}d</span>`
+            : '';
+          const rdTag = (sig.reddit_buzz && sig.reddit_buzz.rank <= 50)
+            ? `<span class="text-[9px] font-bold px-1 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0" title="Reddit #${sig.reddit_buzz.rank} (${sig.reddit_buzz.mentions} mentions, ${sig.reddit_buzz.chg_pct >= 0 ? '+' : ''}${sig.reddit_buzz.chg_pct}%)">\uD83D\uDD25 #${sig.reddit_buzz.rank}</span>`
+            : '';
+
           return `<tr data-id="${sig.id}" class="signal-row cursor-pointer transition hover:bg-slate-800/50 ${isSelected ? 'row-selected' : ''}">
             <td class="py-2.5 pl-3 pr-1.5">
               <div class="flex items-center gap-1.5">
                 <span class="text-[9px] font-bold px-1 py-0.5 rounded border shrink-0 ${regCls}">${sig.region}</span>
                 <div class="min-w-0">
-                  <div class="font-bold text-white leading-tight whitespace-nowrap">${sig.ticker}</div>
-                  <div class="text-[10px] text-slate-400 truncate max-w-[96px]">${sigField(sig, 'name')}</div>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="font-bold text-white leading-tight whitespace-nowrap">${sig.ticker}</span>${erTag}${rdTag}
+                  </div>
+                  <div class="text-[10px] text-slate-400 truncate max-w-[116px]">${sigField(sig, 'name')}</div>
                 </div>
               </div>
             </td>
@@ -1628,6 +1640,67 @@
           mlProbEl.classList.remove('hidden');
         } else {
           mlProbEl.classList.add('hidden');
+        }
+      }
+
+      // Earnings Shield, Reddit Buzz & Latest News Strip
+      const ctxEl = document.getElementById('contextIntelStrip');
+      if (ctxEl) {
+        const isZh = state.lang === 'zh';
+        const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const blocks = [];
+
+        if (sig.earnings) {
+          const er = sig.earnings;
+          if (er.is_risk) {
+            blocks.push(
+              `<div class="px-2.5 py-1.5 rounded-lg border border-rose-500/45 bg-rose-950/40 text-rose-200 text-[11px] font-medium flex items-center justify-between gap-2">` +
+              `<span>\uD83D\uDCA3 ${isZh ? `\u696D\u7E3E\u98A8\u96AA\u8B66\u544A\uFF1A${er.days} \u5929\u5F8C\u516C\u5E03 (${er.date}) \u2014 \u4FE1\u5FC3\u5DF2\u81EA\u52D5\u6263\u6E1B -0.8\uFF0C\u5EFA\u8B70\u7B49\u696D\u7E3E\u5F8C\u518D\u884C\u52D5` : `Earnings Bomb Shield: Reports in ${er.days}d (${er.date}) \u2014 Conviction adjusted -0.8; wait until after results`}</span>` +
+              `</div>`
+            );
+          } else if (er.days <= 60) {
+            blocks.push(
+              `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono text-slate-300">` +
+              `\uD83D\uDCC5 ${isZh ? `\u4E0B\u6B21\u696D\u7E3E: ${er.date} (${er.days}\u5929\u5F8C)` : `Next Earnings: ${er.date} (${er.days}d)`}</span>`
+            );
+          }
+        }
+
+        if (sig.reddit_buzz && sig.reddit_buzz.rank <= 100) {
+          const rb = sig.reddit_buzz;
+          const chgSign = rb.chg_pct >= 0 ? '+' : '';
+          const hotCls = rb.rank <= 25
+            ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+            : 'bg-slate-900/90 border-slate-700/80 text-slate-300';
+          blocks.push(
+            `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono ${hotCls}">` +
+            `\uD83D\uDD25 ${isZh ? `Reddit \u71B1\u5EA6 #${rb.rank} \u2022 ${rb.mentions} \u6B21\u63D0\u53CA (${chgSign}${rb.chg_pct}% vs 24h)` : `Reddit Buzz: #${rb.rank} \u2022 ${rb.mentions} mentions (${chgSign}${rb.chg_pct}% vs 24h)`}</span>`
+          );
+        }
+
+        let newsHtml = '';
+        if (Array.isArray(sig.news) && sig.news.length > 0) {
+          const links = sig.news.map(n => {
+            const flag = n.risk_flag ? '<span class="text-rose-400 font-bold mr-1">\u26A0</span>' : '';
+            const src = n.source ? ` <span class="text-slate-500">(${escHtml(n.source)})</span>` : '';
+            const href = n.link ? escHtml(n.link) : '#';
+            return `<li class="truncate"><a href="${href}" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 transition">${flag}${escHtml(n.title)}${src} \u2197</a></li>`;
+          }).join('');
+          newsHtml = `<div class="subcard rounded-lg px-2.5 py-2 text-[11px] text-slate-300">` +
+            `<div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1">\uD83D\uDCF0 ${isZh ? '\u6700\u65B0\u65B0\u805E\u50AC\u5316\u5291' : 'Latest News Headlines'}</div>` +
+            `<ul class="space-y-0.5">${links}</ul></div>`;
+        }
+
+        const pillParts = blocks.filter(b => b.startsWith('<span'));
+        const bannerParts = blocks.filter(b => b.startsWith('<div'));
+        const pillsRow = pillParts.length ? `<div class="flex flex-wrap items-center gap-1.5">${pillParts.join('')}</div>` : '';
+        const combined = bannerParts.join('') + pillsRow + newsHtml;
+        if (combined) {
+          ctxEl.innerHTML = combined;
+          ctxEl.classList.remove('hidden');
+        } else {
+          ctxEl.innerHTML = '';
+          ctxEl.classList.add('hidden');
         }
       }
 
