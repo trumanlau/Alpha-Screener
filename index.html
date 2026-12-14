@@ -127,6 +127,11 @@
           <span id="lblPortfolioBtn" class="hidden md:inline">Portfolio / Rules</span>
         </button>
 
+        <a href="./factors.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/35 hover:bg-cyan-500/20 transition" title="Multi-Factor Auto-Pilot Lab / 多因子實驗室">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+          <span id="lblFactorBtn" class="hidden md:inline">Factor Lab</span>
+        </a>
+
         <a href="./guide.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/20 transition" title="User Guide / 使用手冊">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           <span id="lblGuideBtn" class="hidden md:inline">Guide</span>
@@ -617,6 +622,7 @@
         testAlert: 'Test Alert',
         alertsBtn: 'Alerts',
         portfolioBtn: 'Portfolio / Rules',
+        factorBtn: 'Factor Lab',
         guideBtn: 'Guide',
         hkSession: 'HKEX Regular:',
         usSession: 'US Regular:',
@@ -747,6 +753,7 @@
         testAlert: '模擬預警',
         alertsBtn: '預警記錄',
         portfolioBtn: '持倉與規則',
+        factorBtn: '因子實驗室',
         guideBtn: '使用手冊',
         hkSession: '港股盤中:',
         usSession: '美股盤中:',
@@ -1716,6 +1723,19 @@
           );
         }
 
+        const fRec = state.factorsMap && state.factorsMap[sig.ticker];
+        if (fRec) {
+          const fd = fRec.fundamentals || {};
+          const qCls = (fRec.quality_grade === 'A+' || fRec.quality_grade === 'A')
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : (fRec.quality_grade === 'D' ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' : 'bg-slate-900/90 border-slate-700/80 text-slate-300');
+          const fTip = `Quality ${fRec.factors.quality}/100 | Rev Growth: ${fd.rev_growth_pct != null ? fd.rev_growth_pct + '%' : 'N/A'} | Gross Margin: ${fd.gross_margin_pct != null ? fd.gross_margin_pct + '%' : 'N/A'} | ROE: ${fd.roe_pct != null ? fd.roe_pct + '%' : 'N/A'} | Fwd P/E: ${fd.forward_pe != null ? fd.forward_pe + 'x' : 'N/A'}`;
+          blocks.push(
+            `<a href="./factors.html" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono cursor-help ${qCls}" title="${escHtml(fTip)}">` +
+            `\uD83D\uDC8E ${isZh ? `\u57FA\u672C\u9762\u9AD4\u8CEA: ${fRec.quality_grade} (\u591A\u56E0\u5B50 ${fRec.autopilot_score})` : `Quality: ${fRec.quality_grade} (Factor ${fRec.autopilot_score})`}</a>`
+          );
+        }
+
         let newsHtml = '';
         if (Array.isArray(sig.news) && sig.news.length > 0) {
           const links = sig.news.map(n => {
@@ -2208,6 +2228,7 @@
       setText('lblTestAlert', t('testAlert'));
       setText('lblAlertsBtn', t('alertsBtn'));
       setText('lblPortfolioBtn', t('portfolioBtn'));
+      setText('lblFactorBtn', t('factorBtn'));
       setText('lblGuideBtn', t('guideBtn'));
       setText('lblHkSession', t('hkSession'));
       setText('lblUsSession', t('usSession'));
@@ -2870,6 +2891,17 @@
           regBadge.textContent = `US: ${mr.US || '--'} \u2022 HK: ${mr.HK || '--'}${vixStr}`;
           regBadge.classList.remove('hidden');
         }
+        // Also load daily multi-factor quality grades (non-blocking)
+        try {
+          const fres = await fetch('./data/factors.json?t=' + Date.now(), { cache: 'no-store' });
+          if (fres.ok) {
+            const fp = await fres.json();
+            const fmap = {};
+            for (const item of (fp.stocks || [])) fmap[item.ticker] = item;
+            state.factorsMap = fmap;
+          }
+        } catch (e) {}
+
         renderMacroWarningBanner();
         renderRule16Badge();
         renderLeadingBadge();

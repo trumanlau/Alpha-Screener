@@ -23,25 +23,27 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install minimal dependencies
-        run: pip install pytz
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
-      - name: Run Independent Uptime & Abnormality Watchdog
+      - name: Run Daily 40D-IC Auto-Pilot Factor Engine & Ops Watchdog
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
           ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        run: python health_monitor.py --mode watchdog
+        run: |
+          python factor_engine.py
+          python health_monitor.py --mode watchdog
 
-      - name: Commit updated ops health state
+      - name: Commit updated daily factors & ops health state
         run: |
           git config user.name "alpha-screener-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/
           if ! git diff --staged --quiet; then
-            git commit -m "chore: watchdog ops health check"
+            git commit -m "chore: daily 40D-IC factor ranking & watchdog check"
             git pull --rebase --autostash origin main || true
             git push
           fi

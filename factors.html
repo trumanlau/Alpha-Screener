@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Factor Lab — HK &amp; US Alpha Screener</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 15% 6%, rgba(6, 182, 212, 0.11), transparent 34%),
+                  radial-gradient(circle at 86% 10%, rgba(16, 185, 129, 0.11), transparent 36%),
+                  #070c17;
+      color: #e2e8f0;
+      font-family: Inter, "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.94), rgba(11, 17, 32, 0.97));
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .subcard {
+      background: rgba(12, 19, 34, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+    }
+    input[type="range"] {
+      accent-color: #10b981;
+    }
+    input[type="range"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080d18]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="pageTitle" class="text-sm sm:text-base font-bold text-white">多因子量化選股實驗室</h1>
+            <span id="updatedBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">DAILY AUTO</span>
+          </div>
+          <p id="pageSub" class="text-[11px] text-slate-400">10 年實證 Regime + 40D IC 自動調參引擎 • 預設全自動監控，可隨時切換自訂配方</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 text-[11px] font-semibold">
+          <button id="btnZh" type="button" class="px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer">繁中</button>
+          <button id="btnEn" type="button" class="px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">EN</button>
+        </div>
+        <a href="./guide.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="lblGuide">使用手冊</span>
+        </a>
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span id="lblBack">返回儀表板</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+
+    <!-- Mode Switch + AI Auto-Pilot Explanation Banner -->
+    <section class="panel rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Auto-Pilot vs Customize Switch -->
+        <div class="inline-flex rounded-xl bg-slate-950 border border-slate-700 p-1 text-xs font-bold">
+          <button id="btnModeAuto" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer">
+            <span>🤖</span>
+            <span id="lblModeAuto">Auto-Pilot（AI 自動調參）</span>
+          </button>
+          <button id="btnModeCustom" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+            <span>🎛️</span>
+            <span id="lblModeCustom">Customize（自訂配方）</span>
+          </button>
+        </div>
+
+        <!-- Region Switch -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-700 p-0.5 text-xs font-semibold">
+            <button data-reg="ALL" class="reg-btn px-3 py-1 rounded-md bg-cyan-600 text-white cursor-pointer">全部 (HK+US)</button>
+            <button data-reg="US" class="reg-btn px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">US 美股</button>
+            <button data-reg="HK" class="reg-btn px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">HK 港股</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg subcard text-xs text-slate-300 cursor-pointer">
+            <input id="chkLiveOnly" type="checkbox" class="rounded accent-emerald-500" />
+            <span id="lblLiveOnly">僅顯示今日有訊號</span>
+          </label>
+          <input id="searchInput" type="text" placeholder="搜尋代號 / 名稱 / 板塊..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 w-44 sm:w-52" />
+        </div>
+      </div>
+
+      <!-- AI Quant Manager Commentary Box -->
+      <div id="autoPilotBox" class="rounded-xl p-3.5 border border-emerald-500/35 bg-emerald-950/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="autoStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🤖 AI AUTO-PILOT ACTIVE</span>
+            <span id="regimeChip" class="text-[11px] font-mono text-cyan-300">Regime: --</span>
+          </div>
+          <p id="autoReasonText" class="text-xs text-slate-200 leading-relaxed">Loading daily 40D IC Auto-Pilot weights...</p>
+        </div>
+        <div id="icChips" class="flex flex-wrap items-center gap-1.5 shrink-0 text-[10px] font-mono"></div>
+      </div>
+
+      <!-- Custom Presets (Shown cleanly when in Customize mode) -->
+      <div id="customPresetsBar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span id="lblPresets" class="text-slate-400 mr-1">快速風格配方：</span>
+          <button data-preset="balanced" class="preset-btn px-2.5 py-1 rounded-lg subcard hover:border-cyan-500 text-slate-200 cursor-pointer">⚖ 平衡成長</button>
+          <button data-preset="momentum" class="preset-btn px-2.5 py-1 rounded-lg subcard hover:border-emerald-500 text-emerald-300 cursor-pointer">🚀 強動能進攻</button>
+          <button data-preset="defensive" class="preset-btn px-2.5 py-1 rounded-lg subcard hover:border-amber-500 text-amber-300 cursor-pointer">🛡️ 高品質防禦</button>
+          <button data-preset="value" class="preset-btn px-2.5 py-1 rounded-lg subcard hover:border-indigo-500 text-indigo-300 cursor-pointer">💎 價值體質</button>
+        </div>
+        <button id="btnResetAuto" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 cursor-pointer">
+          ↺ 恢復 AI 自動配比
+        </button>
+      </div>
+
+      <!-- 6 Factor Weight Sliders -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5" id="slidersGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Multi-Factor Leaderboard Table -->
+    <section class="panel rounded-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-white flex items-center gap-2">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+          <span id="tableHeaderLbl">全市場多因子綜合排行榜</span>
+          <span id="countBadge" class="text-[11px] font-mono text-slate-400 font-normal">--</span>
+        </div>
+        <div id="tableHint" class="text-[11px] text-slate-400">滑鼠移到「體質等級」可查看營收成長、毛利率、ROE 與 Forward P/E</div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2.5 pl-4 pr-2 w-12">#</th>
+              <th class="py-2.5 px-2">股票 / 板塊</th>
+              <th class="py-2.5 px-2 text-right">現價 / 20D</th>
+              <th class="py-2.5 px-2 text-center">綜合分</th>
+              <th class="py-2.5 px-2 text-center">體質</th>
+              <th class="py-2.5 px-2 text-right">動能</th>
+              <th class="py-2.5 px-2 text-right">趨勢</th>
+              <th class="py-2.5 px-2 text-right">低波</th>
+              <th class="py-2.5 px-2 text-right">量能</th>
+              <th class="py-2.5 px-2 text-right">成長品質</th>
+              <th class="py-2.5 px-2 text-right">估值</th>
+              <th class="py-2.5 pl-2 pr-4 text-right">今日訊號</th>
+            </tr>
+          </thead>
+          <tbody id="factorTableBody" class="divide-y divide-slate-800/70">
+            <tr><td colspan="12" class="py-10 text-center text-slate-400">Loading factor matrix...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const FACTOR_KEYS = ['momentum', 'trend', 'low_vol', 'volume', 'quality', 'value'];
+    const FACTOR_META = {
+      momentum: { zh: '動能 Momentum', en: 'Momentum', color: 'text-emerald-300' },
+      trend:    { zh: '趨勢 Trend',    en: 'Trend',    color: 'text-cyan-300' },
+      low_vol:  { zh: '低波動 Low-Vol',en: 'Low-Vol',  color: 'text-amber-300' },
+      volume:   { zh: '量能 Volume',   en: 'Volume',   color: 'text-sky-300' },
+      quality:  { zh: '基本面體質 Quality', en: 'Quality & Growth', color: 'text-indigo-300' },
+      value:    { zh: '估值便宜度 Value',   en: 'Valuation',        color: 'text-purple-300' }
+    };
+    const PRESETS = {
+      balanced:  { momentum: 20, trend: 20, low_vol: 15, volume: 10, quality: 25, value: 10 },
+      momentum:  { momentum: 35, trend: 25, low_vol: 5,  volume: 15, quality: 15, value: 5  },
+      defensive: { momentum: 5,  trend: 10, low_vol: 30, volume: 5,  quality: 35, value: 15 },
+      value:     { momentum: 10, trend: 10, low_vol: 15, volume: 5,  quality: 30, value: 30 }
+    };
+
+    const st = {
+      lang: (localStorage.getItem('alpha_lang') === 'en') ? 'en' : 'zh',
+      mode: 'auto', // 'auto' | 'custom'
+      region: 'ALL',
+      liveOnly: false,
+      query: '',
+      data: null,
+      weights: { momentum: 20, trend: 20, low_vol: 15, volume: 10, quality: 25, value: 10 }
+    };
+
+    function getActiveAutoWeights() {
+      if (!st.data || !st.data.autopilot) return PRESETS.balanced;
+      const ap = st.data.autopilot[st.region] || st.data.autopilot.ALL;
+      return { ...(ap.weights || PRESETS.balanced) };
+    }
+
+    function gradeBadge(g) {
+      if (g === 'A+') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45';
+      if (g === 'A')  return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40';
+      if (g === 'B')  return 'bg-slate-800 text-slate-200 border-slate-600';
+      if (g === 'C')  return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+      return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+    }
+
+    function scoreTone(v) {
+      if (v >= 80) return 'text-emerald-300 font-bold';
+      if (v >= 65) return 'text-cyan-300 font-semibold';
+      if (v < 35)  return 'text-rose-400';
+      return 'text-slate-300';
+    }
+
+    function renderSliders() {
+      const grid = document.getElementById('slidersGrid');
+      const total = Math.max(1, FACTOR_KEYS.reduce((a, k) => a + Number(st.weights[k] || 0), 0));
+      const disabled = st.mode === 'auto';
+
+      grid.innerHTML = FACTOR_KEYS.map(k => {
+        const raw = Number(st.weights[k] || 0);
+        const pct = Math.round((raw / total) * 100);
+        const lbl = st.lang === 'zh' ? FACTOR_META[k].zh : FACTOR_META[k].en;
+        return `<div class="subcard rounded-lg p-2.5">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="font-semibold ${FACTOR_META[k].color} truncate">${lbl}</span>
+            <span class="font-mono font-bold text-white">${pct}%</span>
+          </div>
+          <input type="range" min="0" max="50" step="5" value="${raw}" data-fkey="${k}" ${disabled ? 'disabled' : ''} class="factor-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+        </div>`;
+      }).join('');
+
+      if (!disabled) {
+        grid.querySelectorAll('.factor-slider').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            st.weights[e.target.dataset.fkey] = Number(e.target.value);
+            renderSliders();
+            renderTable();
+          });
+        });
+      }
+    }
+
+    function renderModeAndBanner() {
+      const isZh = st.lang === 'zh';
+      const isAuto = st.mode === 'auto';
+
+      document.getElementById('btnModeAuto').className = isAuto
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer';
+      document.getElementById('btnModeCustom').className = !isAuto
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-600 text-white transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer';
+
+      document.getElementById('customPresetsBar').classList.toggle('hidden', isAuto);
+      document.getElementById('btnZh').className = isZh ? 'px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer' : 'px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer';
+      document.getElementById('btnEn').className = !isZh ? 'px-2 py-1 rounded-md bg-slate-700 text-white cursor-pointer' : 'px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer';
+
+      document.getElementById('pageTitle').textContent = isZh ? '多因子量化選股實驗室' : 'Multi-Factor Quant Lab';
+      document.getElementById('pageSub').textContent = isZh
+        ? '10 年實證 Regime + 40D IC 每日自動調參 • 預設 AI 全自動監控，可隨時切換自訂配方'
+        : '10Y-Proven Daily Regime + 40D IC Auto-Pilot • Automated by default, customizable anytime';
+      document.getElementById('lblModeAuto').textContent = isZh ? 'Auto-Pilot（AI 自動調參）' : 'Auto-Pilot (AI Managed)';
+      document.getElementById('lblModeCustom').textContent = isZh ? 'Customize（自訂配方）' : 'Customize (Manual)';
+      document.getElementById('lblLiveOnly').textContent = isZh ? '僅顯示今日有訊號' : 'Live Signals Only';
+      document.getElementById('lblGuide').textContent = isZh ? '使用手冊' : 'Guide';
+      document.getElementById('lblBack').textContent = isZh ? '返回儀表板' : 'Back to Dashboard';
+      document.getElementById('tableHeaderLbl').textContent = isZh ? '全市場多因子綜合排行榜' : 'Cross-Sectional Multi-Factor Leaderboard';
+      document.getElementById('tableHint').textContent = isZh
+        ? '滑鼠移到「體質」徽章可查看營收成長、毛利率、ROE 與 Forward P/E'
+        : 'Hover any Quality Grade badge to inspect Revenue Growth, Gross Margin, ROE & Forward P/E';
+      document.getElementById('btnResetAuto').textContent = isZh ? '↺ 恢復 AI 自動配比' : '↺ Reset to AI Auto-Pilot';
+
+      if (st.data && st.data.autopilot) {
+        const ap = st.data.autopilot[st.region] || st.data.autopilot.ALL;
+        document.getElementById('updatedBadge').textContent = `DAILY • ${st.data.updated_at_hkt}`;
+        document.getElementById('autoStatusBadge').textContent = isAuto
+          ? (isZh ? '🤖 AI 量化經理自動監控中' : '🤖 AI AUTO-PILOT ACTIVE')
+          : (isZh ? '🎛️ 自訂配方模式（即時重算）' : '🎛️ CUSTOM RECIPE MODE');
+        document.getElementById('autoStatusBadge').className = isAuto
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+        document.getElementById('regimeChip').textContent = `${st.region} Regime: ${ap.regime}`;
+        document.getElementById('autoReasonText').textContent = isAuto
+          ? (isZh ? ap.reason_zh : ap.reason_en)
+          : (isZh ? '你目前正在手動自訂 6 大因子權重，拖動下方滑桿即可即時重新排序全部港美股。' : 'Custom override active — drag any factor slider below to re-rank all HK & US stocks live.');
+
+        const ic = ap.ic_40d || {};
+        document.getElementById('icChips').innerHTML = ['momentum', 'trend', 'low_vol', 'volume'].map(k => {
+          const val = Number(ic[k] || 0);
+          const cls = val >= 0.05 ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10'
+            : (val <= -0.05 ? 'text-rose-300 border-rose-500/35 bg-rose-500/10' : 'text-slate-300 border-slate-700 bg-slate-900');
+          const nm = isZh ? FACTOR_META[k].zh.split(' ')[0] : FACTOR_META[k].en;
+          return `<span class="px-2 py-0.5 rounded border ${cls}" title="40-day empirical Rank IC">${nm} IC ${val >= 0 ? '+' : ''}${val.toFixed(2)}</span>`;
+        }).join('');
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('factorTableBody');
+      if (!st.data || !Array.isArray(st.data.stocks)) return;
+
+      const totalW = Math.max(1, FACTOR_KEYS.reduce((a, k) => a + Number(st.weights[k] || 0), 0));
+      const q = st.query.trim().toLowerCase();
+
+      const scored = st.data.stocks
+        .filter(s => st.region === 'ALL' || s.region === st.region)
+        .filter(s => !st.liveOnly || Boolean(s.live_signal))
+        .filter(s => !q || s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.name_zh || '').toLowerCase().includes(q) || (s.sector || '').toLowerCase().includes(q))
+        .map(s => {
+          let score = s.autopilot_score;
+          if (st.mode === 'custom' || st.region !== 'ALL') {
+            score = FACTOR_KEYS.reduce((acc, k) => acc + Number(s.factors[k] || 50) * (Number(st.weights[k] || 0) / totalW), 0);
+          }
+          return { ...s, _score: Number(score.toFixed(1)) };
+        })
+        .sort((a, b) => b._score - a._score);
+
+      document.getElementById('countBadge').textContent = `(${scored.length} stocks)`;
+      if (scored.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="py-10 text-center text-slate-400">${st.lang === 'zh' ? '沒有符合條件的標的' : 'No matching stocks'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = scored.map((s, idx) => {
+        const regCls = s.region === 'HK' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        const sym = s.currency === 'USD' ? '$' : 'HK$';
+        const fd = s.fundamentals || {};
+        const tip = [
+          `Quality Score: ${s.factors.quality}/100 (${s.quality_grade})`,
+          `Rev Growth: ${fd.rev_growth_pct != null ? fd.rev_growth_pct + '%' : 'N/A'}`,
+          `Gross Margin: ${fd.gross_margin_pct != null ? fd.gross_margin_pct + '%' : 'N/A'}`,
+          `ROE: ${fd.roe_pct != null ? fd.roe_pct + '%' : 'N/A'}`,
+          `Forward P/E: ${fd.forward_pe != null ? fd.forward_pe + 'x' : 'N/A'}`
+        ].join('\n');
+
+        let sigCell = '<span class="text-slate-600">—</span>';
+        if (s.live_signal) {
+          const stg = s.live_signal.strategy;
+          const badgeCls = stg === 'SELL Warning' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+            : (stg === 'Watch Radar' ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35');
+          sigCell = `<a href="./index.html" class="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold whitespace-nowrap ${badgeCls}">${stg} (${s.live_signal.conviction})</a>`;
+        }
+
+        const rankCls = idx < 3 ? 'text-amber-300 font-extrabold' : (idx < 10 ? 'text-emerald-300 font-bold' : 'text-slate-500');
+        const dispName = st.lang === 'zh' ? (s.name_zh || s.name) : s.name;
+
+        return `<tr class="hover:bg-slate-800/40 transition">
+          <td class="py-2.5 pl-4 pr-2 font-mono ${rankCls}">#${idx + 1}</td>
+          <td class="py-2.5 px-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] font-bold px-1 py-0.5 rounded border shrink-0 ${regCls}">${s.region}</span>
+              <div>
+                <div class="font-bold text-white leading-tight">${s.ticker}</div>
+                <div class="text-[10px] text-slate-400 truncate max-w-[160px]">${dispName} • ${s.sector}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-2.5 px-2 text-right font-mono whitespace-nowrap">
+            <div class="text-white font-semibold">${sym}${s.price.toFixed(2)}</div>
+            <div class="text-[10px] ${s.ret20 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">20D ${s.ret20 >= 0 ? '+' : ''}${s.ret20}%</div>
+          </td>
+          <td class="py-2.5 px-2 text-center">
+            <span class="inline-block px-2 py-0.5 rounded-md font-mono font-extrabold text-xs ${s._score >= 75 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-200 border border-slate-700'}">${s._score.toFixed(1)}</span>
+          </td>
+          <td class="py-2.5 px-2 text-center">
+            <span class="inline-block px-2 py-0.5 rounded border font-mono font-bold text-[11px] cursor-help ${gradeBadge(s.quality_grade)}" title="${tip}">${s.quality_grade}</span>
+          </td>
+          <td class="py-2.5 px-2 text-right font-mono ${scoreTone(s.factors.momentum)}">${s.factors.momentum.toFixed(0)}</td>
+          <td class="py-2.5 px-2 text-right font-mono ${scoreTone(s.factors.trend)}">${s.factors.trend.toFixed(0)}</td>
+          <td class="py-2.5 px-2 text-right font-mono ${scoreTone(s.factors.low_vol)}">${s.factors.low_vol.toFixed(0)}</td>
+          <td class="py-2.5 px-2 text-right font-mono ${scoreTone(s.factors.volume)}">${s.factors.volume.toFixed(0)}</td>
+          <td class="py-2.5 px-2 text-right font-mono ${scoreTone(s.factors.quality)}">${s.factors.quality.toFixed(0)}</td>
+          <td class="py-2.5 px-2 text-right font-mono ${scoreTone(s.factors.value)}">${s.factors.value.toFixed(0)}</td>
+          <td class="py-2.5 pl-2 pr-4 text-right">${sigCell}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function syncAll() {
+      if (st.mode === 'auto') st.weights = getActiveAutoWeights();
+      renderModeAndBanner();
+      renderSliders();
+      renderTable();
+    }
+
+    async function init() {
+      lucide.createIcons();
+      document.getElementById('btnModeAuto').addEventListener('click', () => { st.mode = 'auto'; syncAll(); });
+      document.getElementById('btnModeCustom').addEventListener('click', () => { st.mode = 'custom'; syncAll(); });
+      document.getElementById('btnResetAuto').addEventListener('click', () => { st.mode = 'auto'; syncAll(); });
+      document.getElementById('btnZh').addEventListener('click', () => { st.lang = 'zh'; localStorage.setItem('alpha_lang', 'zh'); syncAll(); });
+      document.getElementById('btnEn').addEventListener('click', () => { st.lang = 'en'; localStorage.setItem('alpha_lang', 'en'); syncAll(); });
+      document.getElementById('chkLiveOnly').addEventListener('change', (e) => { st.liveOnly = e.target.checked; renderTable(); });
+      document.getElementById('searchInput').addEventListener('input', (e) => { st.query = e.target.value; renderTable(); });
+
+      document.querySelectorAll('.reg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.region = btn.dataset.reg;
+          document.querySelectorAll('.reg-btn').forEach(b => {
+            b.className = b.dataset.reg === st.region
+              ? 'reg-btn px-3 py-1 rounded-md bg-cyan-600 text-white cursor-pointer'
+              : 'reg-btn px-3 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer';
+          });
+          syncAll();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.mode = 'custom';
+          st.weights = { ...PRESETS[btn.dataset.preset] };
+          syncAll();
+        });
+      });
+
+      try {
+        const res = await fetch('./data/factors.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          st.data = await res.json();
+          syncAll();
+        }
+      } catch (e) {
+        document.getElementById('factorTableBody').innerHTML = '<tr><td colspan="12" class="py-10 text-center text-rose-400">Failed to load data/factors.json</td></tr>';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
