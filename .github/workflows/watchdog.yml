@@ -18,25 +18,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Daily 40D-IC Auto-Pilot Factor Engine, Options Lab & Ops Watchdog
+      - name: Run Daily 40D-IC Auto-Pilot Factor Engine (isolated)
+        continue-on-error: true
+        run: python factor_engine.py
+
+      - name: Run Daily US Options Lab Engine (isolated)
+        continue-on-error: true
+        run: python options_engine.py
+
+      - name: Run Ops Watchdog & Anomaly Ticketing (isolated)
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
           ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        run: |
-          python factor_engine.py
-          python options_engine.py
-          python health_monitor.py --mode watchdog
+        run: python health_monitor.py --mode watchdog
 
       - name: Commit updated daily factors, options lab & ops health state
         run: |

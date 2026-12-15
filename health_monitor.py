@@ -179,16 +179,19 @@ def send_ops_email(alerts: List[Dict[str, Any]], now_hkt: datetime, dry_run: boo
 
     top = alerts[0]
     subject = f"[OPS TICKET {top['severity']}] {top['code']}: {top['title']}"
-    rows = "".join(
-        f"<tr>"
-        f"<td style='padding:8px;border-bottom:1px solid #1e293b;'><b>{a['code']}</b> ({a['severity']})</td>"
-        f"<td style='padding:8px;border-bottom:1px solid #1e293b;'>{a['title']}</td>"
-        f"<td style='padding:8px;border-bottom:1px solid #1e293b;'>{a['summary']}</td>"
-        f"<td style='padding:8px;border-bottom:1px solid #1e293b;'>"
-        f"{'<a href=\"' + a['url'] + '\" style=\"color:#38bdf8;\">View Ticket</a>' if a.get('url') else 'Logged'}</td>"
-        f"</tr>"
-        for a in alerts
-    )
+    row_parts = []
+    for a in alerts:
+        url = a.get("url")
+        link_html = f'<a href="{url}" style="color:#38bdf8;">View Ticket</a>' if url else "Logged"
+        row_parts.append(
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e293b;'><b>{a['code']}</b> ({a['severity']})</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e293b;'>{a['title']}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e293b;'>{a['summary']}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e293b;'>{link_html}</td>"
+            f"</tr>"
+        )
+    rows = "".join(row_parts)
     html = f"""
     <div style="font-family:Inter,Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:24px;border-radius:12px;">
       <h2 style="margin:0 0 8px 0;color:#fbbf24;">Alpha-Screener Quant Ops Ticket Alert ({now_hkt.strftime('%Y-%m-%d %H:%M HKT')})</h2>

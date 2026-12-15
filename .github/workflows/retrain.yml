@@ -17,24 +17,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run 3-Gen RSI Walk-Forward Trainer, Signal Grader & Evolution Reporter
+      - name: Run 3-Gen RSI Walk-Forward Trainer & Signal Grader
+        run: python train_ml.py
+
+      - name: Publish RSI Evolution Report (non-blocking)
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
           ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        run: |
-          python train_ml.py
-          python health_monitor.py --mode rsi-report
+        run: python health_monitor.py --mode rsi-report
 
       - name: Commit updated RSI ML model & audit telemetry
         run: |
