@@ -121,13 +121,26 @@ def open_or_update_ticket(
         return (existing.get("html_url") if existing else f"dry-run://{code}"), (existing is None)
 
     if existing:
+        # Avoid spamming comments on repeated 15-min runs; comment at most once every 6 hours
         num = existing["number"]
-        gh_request(
-            "POST",
-            f"/issues/{num}/comments",
-            {"body": f"**Update ({now_hkt.strftime('%Y-%m-%d %H:%M HKT')}):** Condition still active.\n\n{body_md}"},
-        )
-        print(f"[OPS TICKET] Updated existing Issue #{num}: {tag}")
+        updated_at = str(existing.get("updated_at") or existing.get("created_at") or "")
+        should_comment = True
+        if updated_at:
+            try:
+                upd_dt = datetime.fromisoformat(updated_at.replace("Z", "+00:00")).astimezone(HKT)
+                if now_hkt - upd_dt < timedelta(hours=6):
+                    should_comment = False
+            except Exception:
+                pass
+        if should_comment:
+            gh_request(
+                "POST",
+                f"/issues/{num}/comments",
+                {"body": f"**Update ({now_hkt.strftime('%Y-%m-%d %H:%M HKT')}):** Condition still active.\n\n{body_md}"},
+            )
+            print(f"[OPS TICKET] Updated existing Issue #{num}: {tag}")
+        else:
+            print(f"[OPS TICKET] Existing Issue #{num} ({tag}) already open (<6h); suppressing repeat comment/email.")
         return existing.get("html_url"), False
 
     ensure_label("ops-ticket", "d93f0b", "Automated Alpha-Screener Quant Ops abnormality ticket")
@@ -346,8 +359,9 @@ def evaluate_anomalies(
             if (us_today + us_yest) == 0:
                 ops_down_reasons.append(f"0 US session scans recorded for overnight session ending {today_str} {now_hkt.strftime('%H:%M HKT')}.")
     else:
-        # Clean scan just finished -> OPS-DOWN is resolved!
+        # Clean scan just finished -> OPS-DOWN & SCAN-CRASH are resolved!
         resolved.append("OPS-DOWN")
+        resolved.append("SCAN-CRASH")
 
     if ops_down_reasons:
         incidents.append({
@@ -498,7 +512,7 @@ def handle_rsi_evolution_report(audit_log: List[Dict[str, Any]], open_issues: Li
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Alpha-Screener Quant Ops Watchdog & Auto-Ticketing")
-    parser.add_argument("--mode", choices=["scan", "watchdog", "rsi-report"], default="scan")
+    parser.add_argument("--mode", choices=["scan", "watchdog", "rsi-report", "crash-alert"], default="scan")
     parser.add_argument("--dry-run", action="store_true", help="Evaluate anomalies without creating GitHub Issues or sending emails")
     args = parser.parse_args()
 
@@ -506,6 +520,41 @@ def main() -> None:
     payload = load_json(SIGNALS_PATH, {})
     audit_log = load_json(AUDIT_LOG_PATH, [])
     ops_state = load_json(OPS_STATE_PATH, {})
+
+    if args.mode == "crash-alert":
+        # Dedicated 1-email-per-outage crash handler invoked via `if: failure()` in scan.yml
+        open_issues = [] if args.dry_run else list_open_ops_issues()
+        run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
+        repo = os.environ.get("GITHUB_REPOSITORY", "trumanlau/Alpha-Screener").strip()
+        run_url = f"https://github.com/{repo}/actions/runs/{run_id}" if run_id else f"https://github.com/{repo}/actions"
+        body = (
+            f"### Automated Crash Alert (`SCAN-CRASH`)\n"
+            f"- **Detected at:** `{now_hkt.strftime('%Y-%m-%d %H:%M HKT')}`\n"
+            f"- **Failed Workflow Run:** {run_url}\n"
+            f"- **Last Healthy Scan:** `{payload.get('updated_at_hkt', 'unknown')}`\n\n"
+            f"#### Spam-Free Policy\n"
+            f"Only **1 email** is sent while this issue stays open. Once `scan.yml` passes again, this ticket will auto-close."
+        )
+        url, is_new = open_or_update_ticket(
+            "SCAN-CRASH",
+            "P1",
+            "Intraday scanner workflow crashed",
+            body,
+            open_issues,
+            args.dry_run,
+            now_hkt,
+        )
+        if is_new:
+            inc = {
+                "code": "SCAN-CRASH",
+                "severity": "P1",
+                "title": "Intraday scanner workflow crashed",
+                "summary": f"scan.yml failed at {now_hkt.strftime('%H:%M HKT')}. Only 1 alert email sent until recovery.",
+                "url": url or run_url,
+            }
+            send_ops_email([inc], now_hkt, args.dry_run)
+        print(f"[OPS CRASH-ALERT] {now_hkt.strftime('%H:%M HKT')} | is_new={is_new} | ticket={url}")
+        return
 
     if args.mode == "scan" and payload:
         ledger = record_scan_telemetry(payload, now_hkt)
