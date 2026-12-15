@@ -96,6 +96,28 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: python exit_monitor.py
 
+      - name: Refresh US Options Lab (every 30m during US regular hours, non-blocking)
+        continue-on-error: true
+        run: |
+          SHOULD_RUN=$(python - <<'PY'
+          from datetime import datetime
+          import os, pytz
+          ny = datetime.now(pytz.timezone("America/New_York"))
+          hm = ny.hour * 60 + ny.minute
+          us_open = (ny.weekday() < 5) and (9 * 60 + 25 <= hm <= 16 * 60 + 20)
+          half_hr = (ny.minute < 14) or (28 <= ny.minute < 44)
+          force = os.environ.get("FORCE_REGION", "").upper() in ("US", "ALL")
+          print("1" if (force or (us_open and half_hr)) else "0")
+          PY
+          )
+          if [ "$SHOULD_RUN" = "1" ]; then
+            python options_engine.py
+          else
+            echo "[options_engine] Outside US 30m window; skipping."
+          fi
+        env:
+          FORCE_REGION: ${{ github.event.inputs.force_region }}
+
       - name: Run Ops Telemetry & Health Monitor (non-blocking)
         continue-on-error: true
         env:
