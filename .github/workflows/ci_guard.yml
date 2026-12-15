@@ -1,0 +1,71 @@
+name: Push-Time CI Guard (Zero Broken Deploys)
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'data/**'
+      - '*.md'
+  workflow_dispatch:
+
+jobs:
+  ci-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile & Syntax-Check All Python Scripts
+        run: |
+          python -m py_compile *.py
+          python - <<'PY'
+          import ast, json, re
+          from pathlib import Path
+
+          root = Path(".")
+          # 1. Verify all .py files parse cleanly without tricky f-string backslashes
+          for p in sorted(root.glob("*.py")):
+              src = p.read_text(encoding="utf-8")
+              tree = ast.parse(src, filename=str(p))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.FormattedValue):
+                      seg = ast.get_source_segment(src, node)
+                      if seg and "\\" in seg:
+                          raise SystemExit(f"Unsafe backslash in f-string: {p.name}:{node.lineno}")
+              print(f"[OK] {p.name}")
+
+          # 2. Verify core HTML pages have balanced <script> tags and valid DOM refs
+          for html_name in ["index.html", "factors.html", "options.html", "guide.html"]:
+              p = root / html_name
+              if p.exists():
+                  txt = p.read_text(encoding="utf-8")
+                  assert txt.count("<script") == txt.count("</script>"), f"Unbalanced <script> in {html_name}"
+                  if html_name == "options.html":
+                      ids = set(re.findall(r'id="([^"]+)"', txt))
+                      refs = set(re.findall(r"getElementById\('([^']+)'\)", txt))
+                      missing = refs - ids
+                      assert not missing, f"Missing DOM IDs in options.html: {missing}"
+                  print(f"[OK] {html_name}")
+
+          # 3. Verify core JSON files parse cleanly
+          for jname in ["data/signals.json", "data/factors.json", "data/options_ideas.json"]:
+              p = root / jname
+              if p.exists():
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print(f"[OK] {jname}")
+          PY
+
+      - name: Smoke-Test Ops Monitor & Health Modes
+        run: |
+          python health_monitor.py --mode scan --dry-run
+          python health_monitor.py --mode crash-alert --dry-run
+          python exit_monitor.py
+          python ops_check.py
