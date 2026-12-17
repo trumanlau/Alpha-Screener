@@ -23,7 +23,10 @@ def fetch(url: str):
 def main() -> int:
     try:
         runs = fetch(f"https://api.github.com/repos/{REPO}/actions/runs?per_page=15").get("workflow_runs", [])
-        issues = fetch(f"https://api.github.com/repos/{REPO}/issues?state=open&labels=ops-ticket&per_page=10")
+        raw_issues = fetch(f"https://api.github.com/repos/{REPO}/issues?state=open&labels=ops-ticket&per_page=10")
+        # Ignore informational P3 research/evolution proposals so Auto-Healer only alerts on real outages/anomalies
+        info_tags = ("[STRATEGY-PROPOSAL]", "[RSI-EVOLUTION]")
+        issues = [i for i in raw_issues if not any(tag in str(i.get("title", "")) for tag in info_tags)]
     except Exception as exc:
         print(f"HEALTH: CHECK_ERROR ({exc})")
         return 0  # Non-fatal during offline smoke tests
