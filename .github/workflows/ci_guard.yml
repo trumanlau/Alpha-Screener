@@ -48,23 +48,27 @@ jobs:
               if p.exists():
                   txt = p.read_text(encoding="utf-8")
                   assert txt.count("<script") == txt.count("</script>"), f"Unbalanced <script> in {html_name}"
-                  if html_name == "options.html":
-                      ids = set(re.findall(r'id="([^"]+)"', txt))
-                      refs = set(re.findall(r"getElementById\('([^']+)'\)", txt))
+                  if html_name in ("index.html", "options.html"):
+                      ids = set(re.findall(r'id=["\']([^"\']+)["\']', txt))
+                      refs = {m.group(2) for m in re.finditer(r"""getElementById\(\s*(['"])([^'"]+)\1\s*\)""", txt)}
                       missing = refs - ids
-                      assert not missing, f"Missing DOM IDs in options.html: {missing}"
+                      assert not missing, f"Missing DOM IDs in {html_name}: {missing}"
                   print(f"[OK] {html_name}")
 
-          # 3. Verify core JSON files parse cleanly
-          for jname in ["data/signals.json", "data/factors.json", "data/options_ideas.json"]:
+          # 3. Verify core JSON files parse cleanly & match required schema
+          for jname in ["data/signals.json", "data/factors.json", "data/options_ideas.json", "data/financials_deep.json"]:
               p = root / jname
               if p.exists():
-                  json.loads(p.read_text(encoding="utf-8"))
+                  data = json.loads(p.read_text(encoding="utf-8"))
+                  if jname == "data/financials_deep.json":
+                      required_keys = {"updated_at_hkt", "updated_at_iso", "count", "stocks"}
+                      assert required_keys <= set(data.keys()), f"Missing keys in {jname}: {required_keys - set(data.keys())}"
                   print(f"[OK] {jname}")
           PY
 
       - name: Smoke-Test Ops Monitor & Health Modes
         run: |
+          python -c "import financials_engine; print('[OK] financials_engine import')"
           python health_monitor.py --mode scan --dry-run
           python health_monitor.py --mode crash-alert --dry-run
           python exit_monitor.py
