@@ -28,6 +28,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python 3.12
@@ -51,7 +52,9 @@ jobs:
             if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.force_region }}" ]; then
               python "$script_path" --force "${{ github.event.inputs.force_region }}"
             else
-              python "$script_path"
+              # Schedule fallback must scan ALL regions: auto-detect published stale
+              # carry-forward signals on 2026-12-16 (HK-only run, US cards stale).
+              python "$script_path" --force ALL
             fi
           }
 
@@ -128,6 +131,30 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: python health_monitor.py --mode scan
 
+      - name: Sanity gate — refuse to publish a partial scan
+        env:
+          FORCE_REGION: ${{ github.event.inputs.force_region }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          force = os.environ.get("FORCE_REGION", "").strip().upper()
+          if force in ("HK", "US"):
+              print(f"[sanity gate] Intentional single-region dispatch (FORCE_REGION={force}); skipping partial-scan check.")
+              sys.exit(0)
+          with open("data/signals.json", encoding="utf-8") as f:
+              data = json.load(f)
+          active_regions = data.get("active_regions")
+          scanned_count = data.get("scanned_count")
+          print(f"[sanity gate] active_regions={active_regions} scanned_count={scanned_count}")
+          if set(active_regions or []) != {"HK", "US"}:
+              print("::error::Refusing to publish partial scan: active_regions must be exactly HK and US.")
+              sys.exit(1)
+          if not isinstance(scanned_count, (int, float)) or scanned_count < 100:
+              print("::error::Refusing to publish partial scan: scanned_count must be at least 100.")
+              sys.exit(1)
+          print("[sanity gate] OK: both regions present with a full scan count.")
+          PY
+
       - name: Commit updated live signals to GitHub Pages
         run: |
           git config user.name "alpha-screener-bot"
@@ -135,8 +162,26 @@ jobs:
           git add data/
           if ! git diff --staged --quiet; then
             git commit -m "chore: update intraday signals"
-            git pull --rebase --autostash origin main || true
-            git push
+            pushed=0
+            for attempt in 1 2 3; do
+              if git push; then
+                pushed=1
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                echo "Push rejected (attempt $attempt/3); rebasing onto latest origin/main and retrying..."
+                git fetch origin
+                if ! git rebase -X theirs origin/main; then
+                  git rebase --abort || true
+                  echo "::error::Rebase onto origin/main failed; refusing to publish signals."
+                  exit 1
+                fi
+              fi
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "::error::Push still rejected after 3 attempts; refusing to publish signals."
+              exit 1
+            fi
           fi
 
       - name: Send 1-time Crash Alert Email (on failure or LKG fallback, no repeat spam)
