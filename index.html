@@ -1976,6 +1976,12 @@
           const optTag = (state.optionsMap[sig.ticker] && state.optionsMap[sig.ticker].length)
             ? `<span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 shrink-0">OPT</span>`
             : '';
+          // Whale-flow second evidence. NO_OPINION gets no badge on purpose:
+          // uncovered HK names and quiet US names should not look inferior.
+          const wf = sig.whale_flow || {};
+          const wfTag = (wf.state === 'CONFIRMS' || wf.state === 'CONTRADICTS')
+            ? `<span class="text-[9px] font-mono font-bold px-1 py-0.2 rounded border shrink-0 ${wf.state === 'CONFIRMS' ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' : 'bg-orange-500/15 text-orange-300 border-orange-500/40'}" title="${escHtml(wf.detail_zh || '')}">${wf.state === 'CONFIRMS' ? '🐋同向' : '🐋反向'}${wf.oi_status === 'oi_confirmed' ? '·OI' : (wf.oi_status === 'oi_partial' ? '·OI½' : '·暫定')}</span>`
+            : '';
 
           return `<tr data-id="${escHtml(sig.id)}" class="signal-row cursor-pointer transition hover:bg-slate-800/45 ${isSelected ? 'row-selected' : ''}">
             <td class="py-2 pl-3 pr-1.5">
@@ -1983,7 +1989,7 @@
                 <span class="text-[9px] font-bold font-mono px-1 py-0.5 rounded border shrink-0 ${regCls}">${sig.region}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1 flex-wrap">
-                    <span class="font-bold text-white leading-tight whitespace-nowrap">${escHtml(sig.ticker)}</span>${qTag}${optTag}${erTag}${rdTag}
+                    <span class="font-bold text-white leading-tight whitespace-nowrap">${escHtml(sig.ticker)}</span>${qTag}${optTag}${wfTag}${erTag}${rdTag}
                   </div>
                   <div class="text-[10px] text-slate-400 truncate max-w-[130px]">${escHtml(sigField(sig, 'name'))}</div>
                 </div>

@@ -40,6 +40,7 @@ import pytz
 import yfinance as yf
 
 from signal_lifecycle import empty_state, lifecycle_payload, update_lifecycle
+from whale_flow import WhaleFlowEvidence
 
 HKT = pytz.timezone("Asia/Hong_Kong")
 US_EAST = pytz.timezone("America/New_York")
@@ -1709,6 +1710,13 @@ def run_scan(force_region: Optional[str] = None) -> None:
     merged_radar = _dedup_sigs(watch_radar + kept_other_radar)[:6]
     merged_signals = _dedup_sigs((merged_real[:max_out]) + merged_sells + merged_radar)
 
+    # Options-flow second evidence, attached after selection so it cannot
+    # change strategies, scoring, sorting, or alerts. The daily whale job
+    # commits data/whale_flow.json after each US close; a missing, corrupt,
+    # or stale file yields NO_OPINION and the scan continues normally.
+    whale_flow_meta = WhaleFlowEvidence.load(DATA_DIR / "whale_flow.json").attach(
+        merged_signals, now_hkt)
+
     # Preserve personal exit alerts injected by exit_monitor.py
     prev_alerts = existing_payload.get("recent_alerts", []) if isinstance(existing_payload, dict) else []
     personal_exit_alerts = [a for a in prev_alerts if str(a.get("id", "")).startswith("exit-")][:6]
@@ -1752,6 +1760,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
         "signals": merged_signals,
         "recent_alerts": (personal_exit_alerts + live_buy_alerts)[:14],
         "signal_lifecycle": lifecycle_payload(lifecycle_state),
+        "whale_flow_meta": whale_flow_meta,
     }
     save_json(DATA_DIR / "signals.json", payload)
     print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10), {len(top_sells)} SELL Warnings, {len(watch_radar)} Watch Radar.")
