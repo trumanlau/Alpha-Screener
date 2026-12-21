@@ -39,6 +39,8 @@ import pandas as pd
 import pytz
 import yfinance as yf
 
+from signal_lifecycle import empty_state, lifecycle_payload, update_lifecycle
+
 HKT = pytz.timezone("Asia/Hong_Kong")
 US_EAST = pytz.timezone("America/New_York")
 ROOT = Path(__file__).resolve().parent
@@ -1515,6 +1517,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
         print(f"[{now_hkt.strftime('%H:%M HKT')}] Leading Momentum Shield ACTIVE ({leading['level']}) — pausing new momentum longs; keeping Oversold Reversal & HK Bear CBBC.")
 
     fetched_count = 0
+    observed_prices: Dict[str, float] = {}
     for item in targets:
         tk = item["ticker"]
         df_15m = extract_ticker_df(raw_15m, tk, single_15m)
@@ -1522,6 +1525,12 @@ def run_scan(force_region: Optional[str] = None) -> None:
         if df_15m is None or df_1d is None:
             continue
         fetched_count += 1
+        try:
+            observed_price = float(df_15m["Close"].iloc[-1])
+            if observed_price > 0:
+                observed_prices[tk] = observed_price
+        except Exception:
+            pass
 
         # Track live regional breadth (% of watchlist stocks > 50-SMA)
         if len(df_1d) >= 50:
@@ -1596,6 +1605,27 @@ def run_scan(force_region: Optional[str] = None) -> None:
     # Log real Option C signals to signal_history.json for weekly ML grading loop
     if signals:
         record_signal_history(signals, now_hkt)
+
+    # Persistent lifecycle: fresh signals open/update records, while the
+    # price map for every fetched ticker lets disappeared signals reach a
+    # recorded stop, target, expiry or confirmed data-dropout outcome.
+    # Watch Radar stays display-only, matching its existing treatment.
+    lifecycle_path = DATA_DIR / "signal_lifecycle.json"
+    lifecycle_state = load_json(lifecycle_path, None)
+    try:
+        lifecycle_state = update_lifecycle(
+            lifecycle_state,
+            signals + top_sells,
+            observed_prices,
+            active_regions,
+            now_hkt,
+        )
+        save_json(lifecycle_path, lifecycle_state)
+    except Exception as exc:
+        # Recording must never take the live scan down with it.
+        print(f"[lifecycle] Update failed, keeping prior state: {exc}")
+        if not isinstance(lifecycle_state, dict):
+            lifecycle_state = empty_state()
 
     # Cooldown filtering for BUY email alerts & Market Correction Warning emails
     history_path = DATA_DIR / "alert_history.json"
@@ -1721,6 +1751,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
         },
         "signals": merged_signals,
         "recent_alerts": (personal_exit_alerts + live_buy_alerts)[:14],
+        "signal_lifecycle": lifecycle_payload(lifecycle_state),
     }
     save_json(DATA_DIR / "signals.json", payload)
     print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10), {len(top_sells)} SELL Warnings, {len(watch_radar)} Watch Radar.")
