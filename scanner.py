@@ -40,6 +40,7 @@ import pytz
 import yfinance as yf
 
 from signal_lifecycle import empty_state, lifecycle_payload, update_lifecycle
+from sell_warning_episodes import decide_publications as decide_sell_publications
 from whale_flow import WhaleFlowEvidence
 
 HKT = pytz.timezone("Asia/Hong_Kong")
@@ -133,6 +134,7 @@ def compute_benchmark_regime(df_idx: Optional[pd.DataFrame]) -> Dict[str, Any]:
         "deep_bear": False,
         "dist50": 0.0,
         "ret20": 0.0,
+        "ret1": 0.0,
     }
     if df_idx is None or len(df_idx) < 55:
         return default
@@ -166,6 +168,7 @@ def compute_benchmark_regime(df_idx: Optional[pd.DataFrame]) -> Dict[str, Any]:
         "deep_bear": deep_bear,
         "dist50": round(dist50, 2),
         "ret20": round(ret20, 2),
+        "ret1": round(((price / c[-2]) - 1.0) * 100.0, 2) if len(c) > 2 and c[-2] > 0 else 0.0,
         "below_e20": bool(price < e20[-1]),
         "below_s50": bool(price < s50[-1]),
         "e20_falling": bool(e20_slope < 0.0),
@@ -1020,6 +1023,18 @@ def detect_sell_warning(
         "strategy": "SELL Warning",
         "isSellWarning": True,
         "_sellRank": round((-change_pct) * rvol_d + max(0.0, -ret5) * 0.5, 2),
+        # Internal inputs for the episode publication layer
+        # (sell_warning_episodes.py); popped before the card is published.
+        "_atrPct": round((atr_d / price) * 100.0, 3) if price > 0 and atr_d > 0 else 0.0,
+        "_moveAtr": round(abs(change_pct) / ((atr_d / price) * 100.0), 3)
+        if price > 0 and atr_d > 0
+        else 0.0,
+        "_gapPct": round(
+            ((float(df_d["Open"].iloc[-1]) / prev_close) - 1.0) * 100.0, 3
+        )
+        if prev_close > 0 and "Open" in df_d.columns
+        else 0.0,
+        "_excessRet1": round(change_pct - float(regime.get("ret1", 0.0) or 0.0), 3),
         "patternName": f"Heavy-Volume Breakdown ({change_pct:.1f}%, {rvol_d:.1f}x Vol)",
         "patternName_zh": f"放量破位賣出預警 ({change_pct:.1f}%，{rvol_d:.1f} 倍量)",
         "signalTime": now_hkt.strftime("%H:%M HKT"),
@@ -1586,12 +1601,36 @@ def run_scan(force_region: Optional[str] = None) -> None:
     max_out = int(cfg.get("max_signals_output", 25))
     signals = signals[:max_out]
 
-    # Top 6 Watchlist-Wide SELL Warnings (dashboard only — never mixed into ML training or buy email spam!)
+    # SELL Warnings (dashboard only — never mixed into ML training or buy
+    # email spam!).  Detection above is unchanged; publication now goes
+    # through the episode layer: a breakdown publishes as a fresh card
+    # only when it carries new information (new episode, escalation to
+    # ACTION, a further material drop, or a new low on volume).  Repeat
+    # triggers with no material change are folded into
+    # `ongoing_sell_warnings` — still recorded and listed, but no longer
+    # re-ringing as fresh cards on every scan.  Any failure in the layer
+    # falls back to the previous top-6-by-rank behaviour.
     sell_warnings.sort(key=lambda x: x.get("_sellRank", 0), reverse=True)
-    top_sells = []
-    for sw in sell_warnings[:6]:
+    top_sells: List[Dict[str, Any]] = []
+    ongoing_sell_warnings: List[Dict[str, Any]] = []
+    ongoing_sell_candidates: List[Dict[str, Any]] = []
+    episode_state_path = DATA_DIR / "sell_warning_episodes.json"
+    try:
+        episode_state = load_json(episode_state_path, None)
+        top_sells, ongoing_sell_warnings, ongoing_sell_candidates, episode_state = (
+            decide_sell_publications(sell_warnings, episode_state, now_hkt)
+        )
+        save_json(episode_state_path, episode_state)
+    except Exception as exc:
+        # Publication layer must never take the scan down with it.
+        print(f"[sell-episodes] Update failed, falling back to top-6: {exc}")
+        top_sells = sell_warnings[:6]
+        ongoing_sell_warnings = []
+        ongoing_sell_candidates = []
+    for sw in top_sells + ongoing_sell_candidates:
         sw.pop("_sellRank", None)
-        top_sells.append(sw)
+        for _k in ("_atrPct", "_moveAtr", "_gapPct", "_excessRet1"):
+            sw.pop(_k, None)
 
     # Top 6 Watch Radar near-trigger setups (display only — never emailed or graded!)
     radar_candidates.sort(key=lambda x: x.get("_radarRank", 0), reverse=True)
@@ -1616,7 +1655,7 @@ def run_scan(force_region: Optional[str] = None) -> None:
     try:
         lifecycle_state = update_lifecycle(
             lifecycle_state,
-            signals + top_sells,
+            signals + top_sells + ongoing_sell_candidates,
             observed_prices,
             active_regions,
             now_hkt,
@@ -1704,6 +1743,16 @@ def run_scan(force_region: Optional[str] = None) -> None:
             out.append(x)
         return out
 
+    prev_ongoing_sells = (
+        existing_payload.get("ongoing_sell_warnings", [])
+        if isinstance(existing_payload, dict)
+        else []
+    )
+    kept_other_ongoing = [
+        s for s in prev_ongoing_sells if s.get("region") not in active_regions
+    ]
+    merged_ongoing_sells = _dedup_sigs(ongoing_sell_warnings + kept_other_ongoing)
+
     merged_real = _dedup_sigs(signals + kept_other_market)
     merged_real.sort(key=lambda x: x.get("conviction", 0), reverse=True)
     merged_sells = _dedup_sigs(top_sells + kept_other_sells)[:6]
@@ -1758,12 +1807,13 @@ def run_scan(force_region: Optional[str] = None) -> None:
             "oos_top_pf": ml_model.get("oos_metrics", {}).get("oos_top_pf") if ml_model else None,
         },
         "signals": merged_signals,
+        "ongoing_sell_warnings": merged_ongoing_sells,
         "recent_alerts": (personal_exit_alerts + live_buy_alerts)[:14],
         "signal_lifecycle": lifecycle_payload(lifecycle_state),
         "whale_flow_meta": whale_flow_meta,
     }
     save_json(DATA_DIR / "signals.json", payload)
-    print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10), {len(top_sells)} SELL Warnings, {len(watch_radar)} Watch Radar.")
+    print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10), {len(top_sells)} SELL Warnings ({len(ongoing_sell_warnings)} ongoing folded), {len(watch_radar)} Watch Radar.")
 
 
 def main() -> None:
