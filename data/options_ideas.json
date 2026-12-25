@@ -1,5 +1,5 @@
 {
-  "updated_at_hkt": "2026-12-25 09:31 HKT",
+  "updated_at_hkt": "2026-12-25 09:42 HKT",
   "count": 15,
   "market_context": {
     "us_regime": "DEEP BEAR",
@@ -9,8 +9,8 @@
   },
   "strategy_counts": {
     "ALL": 15,
-    "BULL": 9,
-    "BEAR": 4,
+    "BULL": 8,
+    "BEAR": 5,
     "NEUTRAL": 1,
     "VOL": 1
   },
@@ -2885,8 +2885,8 @@
       "cat": "BEAR",
       "strategy": "Bear Call Spread",
       "strategy_zh": "熊市看漲價差（壓頂收租）",
-      "signal_badge_zh": "多因子 42分 • 體質 B",
-      "signal_badge_en": "Factor 42 • Grade B",
+      "signal_badge_zh": "多因子 58分 • 體質 B",
+      "signal_badge_en": "Factor 58 • Grade B",
       "has_live_signal": false,
       "spot": 460.21,
       "chg_pct": 0.28,
@@ -3824,8 +3824,8 @@
       "cat": "BULL",
       "strategy": "Bull Put Spread",
       "strategy_zh": "牛市看跌價差（收租）",
-      "signal_badge_zh": "多因子 75分 • 體質 A • BB壓縮",
-      "signal_badge_en": "Factor 75 • Grade A • BB Squeeze",
+      "signal_badge_zh": "多因子 73分 • 體質 A • BB壓縮",
+      "signal_badge_en": "Factor 73 • Grade A • BB Squeeze",
       "has_live_signal": false,
       "spot": 673.37,
       "chg_pct": 0.52,
@@ -4803,8 +4803,8 @@
       "cat": "NEUTRAL",
       "strategy": "Iron Condor",
       "strategy_zh": "鐵鷹價差（雙向收租）",
-      "signal_badge_zh": "多因子 58分 • 體質 B",
-      "signal_badge_en": "Factor 58 • Grade B",
+      "signal_badge_zh": "多因子 60分 • 體質 B",
+      "signal_badge_en": "Factor 60 • Grade B",
       "has_live_signal": false,
       "spot": 342.43,
       "chg_pct": 0.26,
@@ -5605,910 +5605,6 @@
       }
     },
     {
-      "id": "app-bull-call-spread",
-      "ticker": "APP",
-      "name_en": "AppLovin Corp",
-      "name_zh": "AppLovin",
-      "is_etf": false,
-      "cat": "BULL",
-      "strategy": "Bull Call Spread",
-      "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 87分 • 體質 A+",
-      "signal_badge_en": "Factor 87 • Grade A+",
-      "has_live_signal": false,
-      "spot": 496.49,
-      "chg_pct": -0.22,
-      "expiry": "2027-01-29",
-      "dte": 35,
-      "pop": 42,
-      "rr": "0.94R",
-      "net_cashflow": -12.9,
-      "is_credit": false,
-      "max_profit": 12.1,
-      "max_loss": 12.9,
-      "breakevens": [
-        507.9
-      ],
-      "legs": [
-        {
-          "side": 1,
-          "type": "call",
-          "strike": 495.0,
-          "prem": 37.95,
-          "bid": 34.9,
-          "ask": 41.0,
-          "delta": 0.55,
-          "iv": 51.7,
-          "oi": 10,
-          "vol": 1
-        },
-        {
-          "side": -1,
-          "type": "call",
-          "strike": 520.0,
-          "prem": 25.05,
-          "bid": 23.8,
-          "ask": 26.3,
-          "delta": 0.43,
-          "iv": 51.4,
-          "oi": 175,
-          "vol": 11
-        }
-      ],
-      "earnings_days": 47,
-      "earnings_en": "Earnings in 47d ✓",
-      "earnings_zh": "距財報 47 天 ✓",
-      "earnings_safe": true,
-      "bb_pctile": 60.2,
-      "reason_zh": "APP 結合多因子與期權籌碼掃描、基本面體質 A+；現價 $496.49 位於「正 Gamma 穩定區」，P/C 比 1.34。以 35D 買入平價 Call 並賣出上方「看漲牆 $520」降低權利金成本、提升盈虧比至 0.94R，最大風險鎖死 $1,290/口。",
-      "reason_en": "APP: Selected via Factor Lab & options flow, Quality A+. Spot ($496.49) in Positive-Gamma pinning zone with P/C 1.34. Buying ATM Call and selling near the $520 Call Wall slashes cost and boosts R:R to 0.94R (max risk $1,290/ct).",
-      "analytics": {
-        "iv_pct": 51.53,
-        "hv_pct": 65.33,
-        "iv_hv_ratio": 0.79,
-        "iv_rank": null,
-        "iv_hist_days": 2,
-        "pc_ratio": 1.34,
-        "pc_oi": 1.34,
-        "pc_vol": 2.4,
-        "zero_gamma": 465.16,
-        "spot_net_gex": 212386.0,
-        "gex_positive": true,
-        "put_wall": 470.0,
-        "call_wall": 520.0,
-        "max_pain": 470.0,
-        "exp_low": 417.26,
-        "exp_high": 575.72,
-        "gex_profile": [
-          {
-            "k": 430.0,
-            "call_gex": 13908.0,
-            "put_gex": -66603.0,
-            "cum_gex": -255476.0
-          },
-          {
-            "k": 435.0,
-            "call_gex": 3891.0,
-            "put_gex": -2413.0,
-            "cum_gex": -222429.0
-          },
-          {
-            "k": 440.0,
-            "call_gex": 4027.0,
-            "put_gex": -4303.0,
-            "cum_gex": -187667.0
-          },
-          {
-            "k": 445.0,
-            "call_gex": 3497.0,
-            "put_gex": -1807.0,
-            "cum_gex": -151557.0
-          },
-          {
-            "k": 450.0,
-            "call_gex": 54301.0,
-            "put_gex": -1940.0,
-            "cum_gex": -114478.0
-          },
-          {
-            "k": 455.0,
-            "call_gex": 1000.0,
-            "put_gex": -0.0,
-            "cum_gex": -76809.0
-          },
-          {
-            "k": 460.0,
-            "call_gex": 9179.0,
-            "put_gex": -33672.0,
-            "cum_gex": -38929.0
-          },
-          {
-            "k": 465.0,
-            "call_gex": 0.0,
-            "put_gex": -0.0,
-            "cum_gex": -1203.0
-          },
-          {
-            "k": 470.0,
-            "call_gex": 15332.0,
-            "put_gex": -173834.0,
-            "cum_gex": 36014.0
-          },
-          {
-            "k": 475.0,
-            "call_gex": 6739.0,
-            "put_gex": -0.0,
-            "cum_gex": 72392.0
-          },
-          {
-            "k": 480.0,
-            "call_gex": 79696.0,
-            "put_gex": -0.0,
-            "cum_gex": 107621.0
-          },
-          {
-            "k": 485.0,
-            "call_gex": 14746.0,
-            "put_gex": -0.0,
-            "cum_gex": 141422.0
-          },
-          {
-            "k": 490.0,
-            "call_gex": 28405.0,
-            "put_gex": -0.0,
-            "cum_gex": 173545.0
-          },
-          {
-            "k": 495.0,
-            "call_gex": 12288.0,
-            "put_gex": -0.0,
-            "cum_gex": 203773.0
-          },
-          {
-            "k": 500.0,
-            "call_gex": 63196.0,
-            "put_gex": -0.0,
-            "cum_gex": 231921.0
-          },
-          {
-            "k": 505.0,
-            "call_gex": 12575.0,
-            "put_gex": -0.0,
-            "cum_gex": 257841.0
-          },
-          {
-            "k": 510.0,
-            "call_gex": 13275.0,
-            "put_gex": -0.0,
-            "cum_gex": 281416.0
-          },
-          {
-            "k": 520.0,
-            "call_gex": 214115.0,
-            "put_gex": -0.0,
-            "cum_gex": 321236.0
-          },
-          {
-            "k": 525.0,
-            "call_gex": 8305.0,
-            "put_gex": -0.0,
-            "cum_gex": 337413.0
-          },
-          {
-            "k": 530.0,
-            "call_gex": 11826.0,
-            "put_gex": -0.0,
-            "cum_gex": 351103.0
-          },
-          {
-            "k": 535.0,
-            "call_gex": 11473.0,
-            "put_gex": -0.0,
-            "cum_gex": 362341.0
-          },
-          {
-            "k": 540.0,
-            "call_gex": 15440.0,
-            "put_gex": -0.0,
-            "cum_gex": 371187.0
-          },
-          {
-            "k": 545.0,
-            "call_gex": 14507.0,
-            "put_gex": -0.0,
-            "cum_gex": 377720.0
-          },
-          {
-            "k": 550.0,
-            "call_gex": 22884.0,
-            "put_gex": -0.0,
-            "cum_gex": 382037.0
-          },
-          {
-            "k": 555.0,
-            "call_gex": 2115.0,
-            "put_gex": -0.0,
-            "cum_gex": 384252.0
-          },
-          {
-            "k": 560.0,
-            "call_gex": 38581.0,
-            "put_gex": -0.0,
-            "cum_gex": 384491.0
-          }
-        ],
-        "max_pain_profile": [
-          {
-            "k": 430.0,
-            "call_pay": 390000.0,
-            "put_pay": 1065500.0
-          },
-          {
-            "k": 435.0,
-            "call_pay": 429000.0,
-            "put_pay": 956500.0
-          },
-          {
-            "k": 440.0,
-            "call_pay": 470500.0,
-            "put_pay": 849000.0
-          },
-          {
-            "k": 445.0,
-            "call_pay": 514500.0,
-            "put_pay": 744000.0
-          },
-          {
-            "k": 450.0,
-            "call_pay": 560500.0,
-            "put_pay": 640000.0
-          },
-          {
-            "k": 455.0,
-            "call_pay": 636000.0,
-            "put_pay": 537000.0
-          },
-          {
-            "k": 460.0,
-            "call_pay": 712000.0,
-            "put_pay": 434000.0
-          },
-          {
-            "k": 465.0,
-            "call_pay": 792500.0,
-            "put_pay": 347000.0
-          },
-          {
-            "k": 470.0,
-            "call_pay": 873000.0,
-            "put_pay": 260000.0
-          },
-          {
-            "k": 475.0,
-            "call_pay": 960500.0,
-            "put_pay": 250000.0
-          },
-          {
-            "k": 480.0,
-            "call_pay": 1051000.0,
-            "put_pay": 240000.0
-          },
-          {
-            "k": 485.0,
-            "call_pay": 1175000.0,
-            "put_pay": 230000.0
-          },
-          {
-            "k": 490.0,
-            "call_pay": 1305000.0,
-            "put_pay": 220000.0
-          },
-          {
-            "k": 495.0,
-            "call_pay": 1447000.0,
-            "put_pay": 210000.0
-          },
-          {
-            "k": 500.0,
-            "call_pay": 1594000.0,
-            "put_pay": 200000.0
-          },
-          {
-            "k": 505.0,
-            "call_pay": 1766000.0,
-            "put_pay": 190000.0
-          },
-          {
-            "k": 510.0,
-            "call_pay": 1943000.0,
-            "put_pay": 180000.0
-          },
-          {
-            "k": 520.0,
-            "call_pay": 2308000.0,
-            "put_pay": 160000.0
-          },
-          {
-            "k": 525.0,
-            "call_pay": 2578000.0,
-            "put_pay": 150000.0
-          },
-          {
-            "k": 530.0,
-            "call_pay": 2851500.0,
-            "put_pay": 140000.0
-          },
-          {
-            "k": 535.0,
-            "call_pay": 3130000.0,
-            "put_pay": 130000.0
-          },
-          {
-            "k": 540.0,
-            "call_pay": 3413500.0,
-            "put_pay": 120000.0
-          },
-          {
-            "k": 545.0,
-            "call_pay": 3704000.0,
-            "put_pay": 110000.0
-          },
-          {
-            "k": 550.0,
-            "call_pay": 4001000.0,
-            "put_pay": 100000.0
-          },
-          {
-            "k": 555.0,
-            "call_pay": 4308500.0,
-            "put_pay": 90000.0
-          },
-          {
-            "k": 560.0,
-            "call_pay": 4617000.0,
-            "put_pay": 80000.0
-          }
-        ],
-        "oi_profile": [
-          {
-            "k": 430.0,
-            "call_oi": 19,
-            "put_oi": 89,
-            "call_vol": 18,
-            "put_vol": 205
-          },
-          {
-            "k": 435.0,
-            "call_oi": 5,
-            "put_oi": 3,
-            "call_vol": 1,
-            "put_vol": 338
-          },
-          {
-            "k": 440.0,
-            "call_oi": 5,
-            "put_oi": 5,
-            "call_vol": 2,
-            "put_vol": 30
-          },
-          {
-            "k": 445.0,
-            "call_oi": 4,
-            "put_oi": 2,
-            "call_vol": 2,
-            "put_vol": 6
-          },
-          {
-            "k": 450.0,
-            "call_oi": 59,
-            "put_oi": 2,
-            "call_vol": 1,
-            "put_vol": 48
-          },
-          {
-            "k": 455.0,
-            "call_oi": 1,
-            "put_oi": 0,
-            "call_vol": 2,
-            "put_vol": 0
-          },
-          {
-            "k": 460.0,
-            "call_oi": 9,
-            "put_oi": 32,
-            "call_vol": 1,
-            "put_vol": 31
-          },
-          {
-            "k": 465.0,
-            "call_oi": 0,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 0
-          },
-          {
-            "k": 470.0,
-            "call_oi": 14,
-            "put_oi": 154,
-            "call_vol": 5,
-            "put_vol": 1
-          },
-          {
-            "k": 475.0,
-            "call_oi": 6,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 2
-          },
-          {
-            "k": 480.0,
-            "call_oi": 67,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 1
-          },
-          {
-            "k": 485.0,
-            "call_oi": 12,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 5
-          },
-          {
-            "k": 490.0,
-            "call_oi": 24,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 0
-          },
-          {
-            "k": 495.0,
-            "call_oi": 10,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 3
-          },
-          {
-            "k": 500.0,
-            "call_oi": 50,
-            "put_oi": 0,
-            "call_vol": 3,
-            "put_vol": 0
-          },
-          {
-            "k": 505.0,
-            "call_oi": 10,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 0
-          },
-          {
-            "k": 510.0,
-            "call_oi": 11,
-            "put_oi": 0,
-            "call_vol": 8,
-            "put_vol": 0
-          },
-          {
-            "k": 520.0,
-            "call_oi": 175,
-            "put_oi": 0,
-            "call_vol": 11,
-            "put_vol": 0
-          },
-          {
-            "k": 525.0,
-            "call_oi": 7,
-            "put_oi": 0,
-            "call_vol": 3,
-            "put_vol": 0
-          },
-          {
-            "k": 530.0,
-            "call_oi": 10,
-            "put_oi": 0,
-            "call_vol": 124,
-            "put_vol": 0
-          },
-          {
-            "k": 535.0,
-            "call_oi": 10,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 0
-          },
-          {
-            "k": 540.0,
-            "call_oi": 14,
-            "put_oi": 0,
-            "call_vol": 94,
-            "put_vol": 0
-          },
-          {
-            "k": 545.0,
-            "call_oi": 13,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 0
-          },
-          {
-            "k": 550.0,
-            "call_oi": 21,
-            "put_oi": 0,
-            "call_vol": 4,
-            "put_vol": 0
-          },
-          {
-            "k": 555.0,
-            "call_oi": 2,
-            "put_oi": 0,
-            "call_vol": 4,
-            "put_vol": 0
-          },
-          {
-            "k": 560.0,
-            "call_oi": 38,
-            "put_oi": 0,
-            "call_vol": 1,
-            "put_vol": 0
-          }
-        ],
-        "oi_summary": {
-          "call_total": 670,
-          "call_itm": 294,
-          "call_otm": 376,
-          "put_total": 901,
-          "put_itm": 20,
-          "put_otm": 881
-        },
-        "vol_summary": {
-          "call_total": 329,
-          "call_itm": 60,
-          "call_otm": 269,
-          "put_total": 789,
-          "put_itm": 20,
-          "put_otm": 769
-        },
-        "hv_series": [
-          {
-            "d": "10/21",
-            "hv": 50.21
-          },
-          {
-            "d": "10/22",
-            "hv": 49.17
-          },
-          {
-            "d": "10/23",
-            "hv": 48.07
-          },
-          {
-            "d": "10/26",
-            "hv": 46.76
-          },
-          {
-            "d": "10/27",
-            "hv": 46.99
-          },
-          {
-            "d": "10/28",
-            "hv": 46.96
-          },
-          {
-            "d": "10/29",
-            "hv": 47.03
-          },
-          {
-            "d": "10/30",
-            "hv": 54.67
-          },
-          {
-            "d": "11/02",
-            "hv": 49.41
-          },
-          {
-            "d": "11/03",
-            "hv": 54.87
-          },
-          {
-            "d": "11/04",
-            "hv": 62.75
-          },
-          {
-            "d": "11/05",
-            "hv": 101.46
-          },
-          {
-            "d": "11/06",
-            "hv": 104.68
-          },
-          {
-            "d": "11/09",
-            "hv": 105.17
-          },
-          {
-            "d": "11/10",
-            "hv": 105.88
-          },
-          {
-            "d": "11/11",
-            "hv": 104.42
-          },
-          {
-            "d": "11/12",
-            "hv": 104.28
-          },
-          {
-            "d": "11/13",
-            "hv": 103.03
-          },
-          {
-            "d": "11/16",
-            "hv": 102.47
-          },
-          {
-            "d": "11/17",
-            "hv": 103.39
-          },
-          {
-            "d": "11/18",
-            "hv": 103.81
-          },
-          {
-            "d": "11/19",
-            "hv": 104.44
-          },
-          {
-            "d": "11/20",
-            "hv": 107.84
-          },
-          {
-            "d": "11/23",
-            "hv": 108.97
-          },
-          {
-            "d": "11/24",
-            "hv": 108.99
-          },
-          {
-            "d": "11/25",
-            "hv": 108.13
-          },
-          {
-            "d": "11/27",
-            "hv": 107.72
-          },
-          {
-            "d": "11/30",
-            "hv": 106.24
-          },
-          {
-            "d": "12/01",
-            "hv": 106.61
-          },
-          {
-            "d": "12/02",
-            "hv": 106.92
-          },
-          {
-            "d": "12/03",
-            "hv": 108.31
-          },
-          {
-            "d": "12/04",
-            "hv": 108.91
-          },
-          {
-            "d": "12/07",
-            "hv": 108.62
-          },
-          {
-            "d": "12/08",
-            "hv": 111.94
-          },
-          {
-            "d": "12/09",
-            "hv": 111.94
-          },
-          {
-            "d": "12/10",
-            "hv": 111.71
-          },
-          {
-            "d": "12/11",
-            "hv": 111.16
-          },
-          {
-            "d": "12/14",
-            "hv": 105.79
-          },
-          {
-            "d": "12/15",
-            "hv": 105.79
-          },
-          {
-            "d": "12/16",
-            "hv": 104.87
-          },
-          {
-            "d": "12/17",
-            "hv": 102.05
-          },
-          {
-            "d": "12/18",
-            "hv": 71.97
-          },
-          {
-            "d": "12/21",
-            "hv": 67.5
-          },
-          {
-            "d": "12/22",
-            "hv": 66.49
-          },
-          {
-            "d": "12/23",
-            "hv": 65.33
-          }
-        ],
-        "iv_series": [
-          {
-            "d": "2026-12-24",
-            "iv": 51.61,
-            "hv": 65.22
-          },
-          {
-            "d": "2026-12-25",
-            "iv": 51.53,
-            "hv": 65.33
-          }
-        ],
-        "smile": [
-          {
-            "k": 430.0,
-            "iv": 51.51
-          },
-          {
-            "k": 435.0,
-            "iv": 51.14
-          },
-          {
-            "k": 440.0,
-            "iv": 50.82
-          },
-          {
-            "k": 445.0,
-            "iv": 52.03
-          },
-          {
-            "k": 450.0,
-            "iv": 50.37
-          },
-          {
-            "k": 460.0,
-            "iv": 51.19
-          },
-          {
-            "k": 470.0,
-            "iv": 51.2
-          },
-          {
-            "k": 475.0,
-            "iv": 51.49
-          },
-          {
-            "k": 480.0,
-            "iv": 53.44
-          },
-          {
-            "k": 485.0,
-            "iv": 51.41
-          },
-          {
-            "k": 495.0,
-            "iv": 56.5
-          },
-          {
-            "k": 500.0,
-            "iv": 50.52
-          },
-          {
-            "k": 505.0,
-            "iv": 50.87
-          },
-          {
-            "k": 510.0,
-            "iv": 52.91
-          },
-          {
-            "k": 520.0,
-            "iv": 51.38
-          },
-          {
-            "k": 525.0,
-            "iv": 52.41
-          },
-          {
-            "k": 530.0,
-            "iv": 51.66
-          },
-          {
-            "k": 535.0,
-            "iv": 52.35
-          },
-          {
-            "k": 540.0,
-            "iv": 53.55
-          },
-          {
-            "k": 545.0,
-            "iv": 50.91
-          },
-          {
-            "k": 550.0,
-            "iv": 50.4
-          },
-          {
-            "k": 555.0,
-            "iv": 50.06
-          },
-          {
-            "k": 560.0,
-            "iv": 50.45
-          }
-        ],
-        "term_structure": [
-          {
-            "exp": "2026-12-31",
-            "dte": 6,
-            "iv": 47.17
-          },
-          {
-            "exp": "2027-01-29",
-            "dte": 35,
-            "iv": 51.53
-          },
-          {
-            "exp": "2027-02-19",
-            "dte": 56,
-            "iv": 66.7
-          },
-          {
-            "exp": "2027-05-21",
-            "dte": 147,
-            "iv": 66.64
-          }
-        ],
-        "prob_cone": [
-          {
-            "dte": 7,
-            "upper": 531.92,
-            "lower": 461.06
-          },
-          {
-            "dte": 14,
-            "upper": 546.6,
-            "lower": 446.38
-          },
-          {
-            "dte": 35,
-            "upper": 575.72,
-            "lower": 417.26
-          },
-          {
-            "dte": 45,
-            "upper": 586.33,
-            "lower": 406.65
-          },
-          {
-            "dte": 60,
-            "upper": 600.23,
-            "lower": 392.75
-          }
-        ]
-      }
-    },
-    {
       "id": "nvda-long-put",
       "ticker": "NVDA",
       "name_en": "Nvidia Corp",
@@ -6517,8 +5613,8 @@
       "cat": "BEAR",
       "strategy": "Long Put",
       "strategy_zh": "買入看跌期權",
-      "signal_badge_zh": "多因子 39分 • 體質 A+",
-      "signal_badge_en": "Factor 39 • Grade A+",
+      "signal_badge_zh": "多因子 65分 • 體質 A+",
+      "signal_badge_en": "Factor 65 • Grade A+",
       "has_live_signal": false,
       "spot": 140.81,
       "chg_pct": 4.36,
@@ -7062,636 +6158,6 @@
       }
     },
     {
-      "id": "anet-bull-call-spread",
-      "ticker": "ANET",
-      "name_en": "Arista Networks",
-      "name_zh": "Arista 網絡",
-      "is_etf": false,
-      "cat": "BULL",
-      "strategy": "Bull Call Spread",
-      "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 81分 • 體質 B",
-      "signal_badge_en": "Factor 81 • Grade B",
-      "has_live_signal": false,
-      "spot": 231.83,
-      "chg_pct": 2.44,
-      "expiry": "2027-01-29",
-      "dte": 35,
-      "pop": 40,
-      "rr": "1.25R",
-      "net_cashflow": -8.88,
-      "is_credit": false,
-      "max_profit": 11.12,
-      "max_loss": 8.88,
-      "breakevens": [
-        238.88
-      ],
-      "legs": [
-        {
-          "side": 1,
-          "type": "call",
-          "strike": 230.0,
-          "prem": 16.43,
-          "bid": 15.15,
-          "ask": 17.7,
-          "delta": 0.56,
-          "iv": 52.7,
-          "oi": 72,
-          "vol": 3
-        },
-        {
-          "side": -1,
-          "type": "call",
-          "strike": 250.0,
-          "prem": 7.55,
-          "bid": 7.2,
-          "ask": 7.9,
-          "delta": 0.34,
-          "iv": 47.2,
-          "oi": 47,
-          "vol": 34
-        }
-      ],
-      "earnings_days": 46,
-      "earnings_en": "Earnings in 46d ✓",
-      "earnings_zh": "距財報 46 天 ✓",
-      "earnings_safe": true,
-      "bb_pctile": 100.0,
-      "reason_zh": "ANET 結合多因子與期權籌碼掃描、基本面體質 B；現價 $231.83 位於「正 Gamma 穩定區」，P/C 比 0.97。以 35D 買入平價 Call 並賣出上方「看漲牆 $230」降低權利金成本、提升盈虧比至 1.25R，最大風險鎖死 $888/口。",
-      "reason_en": "ANET: Selected via Factor Lab & options flow, Quality B. Spot ($231.83) in Positive-Gamma pinning zone with P/C 0.97. Buying ATM Call and selling near the $230 Call Wall slashes cost and boosts R:R to 1.25R (max risk $888/ct).",
-      "analytics": {
-        "iv_pct": 49.5,
-        "hv_pct": 72.84,
-        "iv_hv_ratio": 0.68,
-        "iv_rank": null,
-        "iv_hist_days": 2,
-        "pc_ratio": 0.97,
-        "pc_oi": 0.97,
-        "pc_vol": 0.96,
-        "zero_gamma": 218.78,
-        "spot_net_gex": 73285.0,
-        "gex_positive": true,
-        "put_wall": 215.0,
-        "call_wall": 230.0,
-        "max_pain": 215.0,
-        "exp_low": 196.29,
-        "exp_high": 267.37,
-        "gex_profile": [
-          {
-            "k": 200.0,
-            "call_gex": 3046.0,
-            "put_gex": -35148.0,
-            "cum_gex": -83918.0
-          },
-          {
-            "k": 205.0,
-            "call_gex": 11286.0,
-            "put_gex": -10770.0,
-            "cum_gex": -66722.0
-          },
-          {
-            "k": 210.0,
-            "call_gex": 47096.0,
-            "put_gex": -12334.0,
-            "cum_gex": -45306.0
-          },
-          {
-            "k": 215.0,
-            "call_gex": 14375.0,
-            "put_gex": -63979.0,
-            "cum_gex": -20500.0
-          },
-          {
-            "k": 220.0,
-            "call_gex": 14866.0,
-            "put_gex": -26265.0,
-            "cum_gex": 6647.0
-          },
-          {
-            "k": 225.0,
-            "call_gex": 18537.0,
-            "put_gex": -26032.0,
-            "cum_gex": 34954.0
-          },
-          {
-            "k": 230.0,
-            "call_gex": 40311.0,
-            "put_gex": -0.0,
-            "cum_gex": 63198.0
-          },
-          {
-            "k": 235.0,
-            "call_gex": 6062.0,
-            "put_gex": -0.0,
-            "cum_gex": 90205.0
-          },
-          {
-            "k": 240.0,
-            "call_gex": 8346.0,
-            "put_gex": -0.0,
-            "cum_gex": 114926.0
-          },
-          {
-            "k": 245.0,
-            "call_gex": 17518.0,
-            "put_gex": -0.0,
-            "cum_gex": 136499.0
-          },
-          {
-            "k": 250.0,
-            "call_gex": 27261.0,
-            "put_gex": -0.0,
-            "cum_gex": 154293.0
-          },
-          {
-            "k": 255.0,
-            "call_gex": 4342.0,
-            "put_gex": -0.0,
-            "cum_gex": 167917.0
-          },
-          {
-            "k": 260.0,
-            "call_gex": 29226.0,
-            "put_gex": -0.0,
-            "cum_gex": 177224.0
-          }
-        ],
-        "max_pain_profile": [
-          {
-            "k": 200.0,
-            "call_pay": 150500.0,
-            "put_pay": 426000.0
-          },
-          {
-            "k": 205.0,
-            "call_pay": 179500.0,
-            "put_pay": 292500.0
-          },
-          {
-            "k": 210.0,
-            "call_pay": 223000.0,
-            "put_pay": 172500.0
-          },
-          {
-            "k": 215.0,
-            "call_pay": 319500.0,
-            "put_pay": 66000.0
-          },
-          {
-            "k": 220.0,
-            "call_pay": 431000.0,
-            "put_pay": 21500.0
-          },
-          {
-            "k": 225.0,
-            "call_pay": 557500.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 230.0,
-            "call_pay": 701000.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 235.0,
-            "call_pay": 880500.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 240.0,
-            "call_pay": 1065000.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 245.0,
-            "call_pay": 1256500.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 250.0,
-            "call_pay": 1463000.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 255.0,
-            "call_pay": 1693000.0,
-            "put_pay": 0.0
-          },
-          {
-            "k": 260.0,
-            "call_pay": 1927000.0,
-            "put_pay": 0.0
-          }
-        ],
-        "oi_profile": [
-          {
-            "k": 200.0,
-            "call_oi": 9,
-            "put_oi": 103,
-            "call_vol": 2,
-            "put_vol": 84
-          },
-          {
-            "k": 205.0,
-            "call_oi": 29,
-            "put_oi": 27,
-            "call_vol": 2,
-            "put_vol": 19
-          },
-          {
-            "k": 210.0,
-            "call_oi": 106,
-            "put_oi": 27,
-            "call_vol": 1,
-            "put_vol": 5
-          },
-          {
-            "k": 215.0,
-            "call_oi": 30,
-            "put_oi": 124,
-            "call_vol": 1,
-            "put_vol": 21
-          },
-          {
-            "k": 220.0,
-            "call_oi": 30,
-            "put_oi": 46,
-            "call_vol": 2,
-            "put_vol": 16
-          },
-          {
-            "k": 225.0,
-            "call_oi": 34,
-            "put_oi": 43,
-            "call_vol": 8,
-            "put_vol": 1
-          },
-          {
-            "k": 230.0,
-            "call_oi": 72,
-            "put_oi": 0,
-            "call_vol": 3,
-            "put_vol": 2
-          },
-          {
-            "k": 235.0,
-            "call_oi": 10,
-            "put_oi": 0,
-            "call_vol": 41,
-            "put_vol": 0
-          },
-          {
-            "k": 240.0,
-            "call_oi": 14,
-            "put_oi": 0,
-            "call_vol": 6,
-            "put_vol": 0
-          },
-          {
-            "k": 245.0,
-            "call_oi": 30,
-            "put_oi": 0,
-            "call_vol": 8,
-            "put_vol": 0
-          },
-          {
-            "k": 250.0,
-            "call_oi": 47,
-            "put_oi": 0,
-            "call_vol": 34,
-            "put_vol": 1
-          },
-          {
-            "k": 255.0,
-            "call_oi": 8,
-            "put_oi": 0,
-            "call_vol": 7,
-            "put_vol": 0
-          },
-          {
-            "k": 260.0,
-            "call_oi": 59,
-            "put_oi": 0,
-            "call_vol": 15,
-            "put_vol": 0
-          }
-        ],
-        "oi_summary": {
-          "call_total": 634,
-          "call_itm": 359,
-          "call_otm": 275,
-          "put_total": 614,
-          "put_itm": 0,
-          "put_otm": 614
-        },
-        "vol_summary": {
-          "call_total": 298,
-          "call_itm": 43,
-          "call_otm": 255,
-          "put_total": 287,
-          "put_itm": 1,
-          "put_otm": 286
-        },
-        "hv_series": [
-          {
-            "d": "10/21",
-            "hv": 44.64
-          },
-          {
-            "d": "10/22",
-            "hv": 49.17
-          },
-          {
-            "d": "10/23",
-            "hv": 46.15
-          },
-          {
-            "d": "10/26",
-            "hv": 43.91
-          },
-          {
-            "d": "10/27",
-            "hv": 46.09
-          },
-          {
-            "d": "10/28",
-            "hv": 45.47
-          },
-          {
-            "d": "10/29",
-            "hv": 45.45
-          },
-          {
-            "d": "10/30",
-            "hv": 51.6
-          },
-          {
-            "d": "11/02",
-            "hv": 50.89
-          },
-          {
-            "d": "11/03",
-            "hv": 52.31
-          },
-          {
-            "d": "11/04",
-            "hv": 54.71
-          },
-          {
-            "d": "11/05",
-            "hv": 63.11
-          },
-          {
-            "d": "11/06",
-            "hv": 67.08
-          },
-          {
-            "d": "11/09",
-            "hv": 72.24
-          },
-          {
-            "d": "11/10",
-            "hv": 72.21
-          },
-          {
-            "d": "11/11",
-            "hv": 74.56
-          },
-          {
-            "d": "11/12",
-            "hv": 75.97
-          },
-          {
-            "d": "11/13",
-            "hv": 77.04
-          },
-          {
-            "d": "11/16",
-            "hv": 78.49
-          },
-          {
-            "d": "11/17",
-            "hv": 77.4
-          },
-          {
-            "d": "11/18",
-            "hv": 78.44
-          },
-          {
-            "d": "11/19",
-            "hv": 78.44
-          },
-          {
-            "d": "11/20",
-            "hv": 85.14
-          },
-          {
-            "d": "11/23",
-            "hv": 87.33
-          },
-          {
-            "d": "11/24",
-            "hv": 88.28
-          },
-          {
-            "d": "11/25",
-            "hv": 87.74
-          },
-          {
-            "d": "11/27",
-            "hv": 88.85
-          },
-          {
-            "d": "11/30",
-            "hv": 88.63
-          },
-          {
-            "d": "12/01",
-            "hv": 90.55
-          },
-          {
-            "d": "12/02",
-            "hv": 90.56
-          },
-          {
-            "d": "12/03",
-            "hv": 90.5
-          },
-          {
-            "d": "12/04",
-            "hv": 87.93
-          },
-          {
-            "d": "12/07",
-            "hv": 88.34
-          },
-          {
-            "d": "12/08",
-            "hv": 88.08
-          },
-          {
-            "d": "12/09",
-            "hv": 86.78
-          },
-          {
-            "d": "12/10",
-            "hv": 87.46
-          },
-          {
-            "d": "12/11",
-            "hv": 87.39
-          },
-          {
-            "d": "12/14",
-            "hv": 83.32
-          },
-          {
-            "d": "12/15",
-            "hv": 82.77
-          },
-          {
-            "d": "12/16",
-            "hv": 84.43
-          },
-          {
-            "d": "12/17",
-            "hv": 85.79
-          },
-          {
-            "d": "12/18",
-            "hv": 77.85
-          },
-          {
-            "d": "12/21",
-            "hv": 75.87
-          },
-          {
-            "d": "12/22",
-            "hv": 72.77
-          },
-          {
-            "d": "12/23",
-            "hv": 72.84
-          }
-        ],
-        "iv_series": [
-          {
-            "d": "2026-12-24",
-            "iv": 48.72,
-            "hv": 71.1
-          },
-          {
-            "d": "2026-12-25",
-            "iv": 49.5,
-            "hv": 72.84
-          }
-        ],
-        "smile": [
-          {
-            "k": 200.0,
-            "iv": 50.79
-          },
-          {
-            "k": 205.0,
-            "iv": 50.11
-          },
-          {
-            "k": 210.0,
-            "iv": 49.36
-          },
-          {
-            "k": 215.0,
-            "iv": 48.15
-          },
-          {
-            "k": 220.0,
-            "iv": 47.06
-          },
-          {
-            "k": 225.0,
-            "iv": 47.08
-          },
-          {
-            "k": 230.0,
-            "iv": 46.61
-          },
-          {
-            "k": 235.0,
-            "iv": 49.27
-          },
-          {
-            "k": 240.0,
-            "iv": 49.73
-          },
-          {
-            "k": 245.0,
-            "iv": 49.48
-          },
-          {
-            "k": 250.0,
-            "iv": 47.24
-          },
-          {
-            "k": 255.0,
-            "iv": 47.31
-          },
-          {
-            "k": 260.0,
-            "iv": 48.37
-          }
-        ],
-        "term_structure": [
-          {
-            "exp": "2026-12-31",
-            "dte": 6,
-            "iv": 43.4
-          },
-          {
-            "exp": "2027-01-29",
-            "dte": 35,
-            "iv": 49.5
-          },
-          {
-            "exp": "2027-02-19",
-            "dte": 56,
-            "iv": 56.23
-          },
-          {
-            "exp": "2027-03-19",
-            "dte": 84,
-            "iv": 56.11
-          }
-        ],
-        "prob_cone": [
-          {
-            "dte": 7,
-            "upper": 247.72,
-            "lower": 215.94
-          },
-          {
-            "dte": 14,
-            "upper": 254.3,
-            "lower": 209.36
-          },
-          {
-            "dte": 35,
-            "upper": 267.37,
-            "lower": 196.29
-          },
-          {
-            "dte": 45,
-            "upper": 272.12,
-            "lower": 191.54
-          },
-          {
-            "dte": 60,
-            "upper": 278.36,
-            "lower": 185.3
-          }
-        ]
-      }
-    },
-    {
       "id": "avgo-bull-call-spread",
       "ticker": "AVGO",
       "name_en": "Broadcom Inc",
@@ -7700,8 +6166,8 @@
       "cat": "BULL",
       "strategy": "Bull Call Spread",
       "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 85分 • 體質 A",
-      "signal_badge_en": "Factor 85 • Grade A",
+      "signal_badge_zh": "多因子 70分 • 體質 A",
+      "signal_badge_en": "Factor 70 • Grade A",
       "has_live_signal": false,
       "spot": 399.65,
       "chg_pct": 2.75,
@@ -8577,6 +7043,632 @@
       }
     },
     {
+      "id": "cvx-bear-put-spread",
+      "ticker": "CVX",
+      "name_en": "Chevron Corp",
+      "name_zh": "雪佛龍",
+      "is_etf": false,
+      "cat": "BEAR",
+      "strategy": "Bear Put Spread",
+      "strategy_zh": "熊市看跌價差",
+      "signal_badge_zh": "多因子 70分 • 體質 C",
+      "signal_badge_en": "Factor 70 • Grade C",
+      "has_live_signal": false,
+      "spot": 208.5,
+      "chg_pct": 0.1,
+      "expiry": "2027-01-29",
+      "dte": 35,
+      "pop": 40,
+      "rr": "3.55R",
+      "net_cashflow": -5.5,
+      "is_credit": false,
+      "max_profit": 19.5,
+      "max_loss": 5.5,
+      "breakevens": [
+        204.5
+      ],
+      "legs": [
+        {
+          "side": 1,
+          "type": "put",
+          "strike": 210.0,
+          "prem": 6.05,
+          "bid": 5.6,
+          "ask": 6.5,
+          "delta": -0.5,
+          "iv": 24.2,
+          "oi": 14,
+          "vol": 90
+        },
+        {
+          "side": -1,
+          "type": "put",
+          "strike": 185.0,
+          "prem": 0.55,
+          "bid": 0.24,
+          "ask": 0.89,
+          "delta": -0.09,
+          "iv": 31.0,
+          "oi": 300,
+          "vol": 1
+        }
+      ],
+      "earnings_days": 35,
+      "earnings_en": "Earnings in 35d ✓",
+      "earnings_zh": "距財報 35 天 ✓",
+      "earnings_safe": true,
+      "bb_pctile": 78.7,
+      "reason_zh": "CVX 結合多因子與期權籌碼掃描；現價 $208.50 位於零 Gamma ($193.6) 附近的「正 Gamma 穩定區」，IV (25.5%) 低於 30D HV (28.0%)，期權相對便宜。買入平價 Put 並賣出下方「看跌牆 $185」對沖時間損耗，最大虧損鎖死 $550/口，目標鎖定看跌牆。",
+      "reason_en": "CVX: Selected via Factor Lab & options flow. Spot ($208.50) sits in Positive-Gamma pinning zone (0G $193.6) and IV (25.5%) < 30D HV (28.0%), making options relatively cheap. Buying ATM Put and selling near the $185 Put Wall trims theta drag with max risk capped at $550/ct.",
+      "analytics": {
+        "iv_pct": 25.5,
+        "hv_pct": 28.03,
+        "iv_hv_ratio": 0.91,
+        "iv_rank": null,
+        "iv_hist_days": 10,
+        "pc_ratio": 0.79,
+        "pc_oi": 0.79,
+        "pc_vol": 1.02,
+        "zero_gamma": 193.61,
+        "spot_net_gex": 488906.0,
+        "gex_positive": true,
+        "put_wall": 185.0,
+        "call_wall": 215.0,
+        "max_pain": 190.0,
+        "exp_low": 192.04,
+        "exp_high": 224.96,
+        "gex_profile": [
+          {
+            "k": 180.0,
+            "call_gex": 309.0,
+            "put_gex": -49342.0,
+            "cum_gex": -292513.0
+          },
+          {
+            "k": 185.0,
+            "call_gex": 0.0,
+            "put_gex": -106467.0,
+            "cum_gex": -232823.0
+          },
+          {
+            "k": 190.0,
+            "call_gex": 931.0,
+            "put_gex": -49026.0,
+            "cum_gex": -116113.0
+          },
+          {
+            "k": 195.0,
+            "call_gex": 10156.0,
+            "put_gex": -10063.0,
+            "cum_gex": 44896.0
+          },
+          {
+            "k": 200.0,
+            "call_gex": 19636.0,
+            "put_gex": -13003.0,
+            "cum_gex": 225047.0
+          },
+          {
+            "k": 205.0,
+            "call_gex": 34900.0,
+            "put_gex": -4159.0,
+            "cum_gex": 393406.0
+          },
+          {
+            "k": 210.0,
+            "call_gex": 268951.0,
+            "put_gex": -15531.0,
+            "cum_gex": 522013.0
+          },
+          {
+            "k": 215.0,
+            "call_gex": 311640.0,
+            "put_gex": -7506.0,
+            "cum_gex": 593311.0
+          },
+          {
+            "k": 220.0,
+            "call_gex": 56735.0,
+            "put_gex": -0.0,
+            "cum_gex": 603606.0
+          },
+          {
+            "k": 225.0,
+            "call_gex": 16548.0,
+            "put_gex": -0.0,
+            "cum_gex": 561785.0
+          },
+          {
+            "k": 230.0,
+            "call_gex": 10978.0,
+            "put_gex": -0.0,
+            "cum_gex": 484604.0
+          }
+        ],
+        "max_pain_profile": [
+          {
+            "k": 180.0,
+            "call_pay": 45000.0,
+            "put_pay": 379000.0
+          },
+          {
+            "k": 185.0,
+            "call_pay": 90500.0,
+            "put_pay": 151500.0
+          },
+          {
+            "k": 190.0,
+            "call_pay": 136000.0,
+            "put_pay": 74000.0
+          },
+          {
+            "k": 195.0,
+            "call_pay": 182500.0,
+            "put_pay": 46500.0
+          },
+          {
+            "k": 200.0,
+            "call_pay": 237500.0,
+            "put_pay": 26500.0
+          },
+          {
+            "k": 205.0,
+            "call_pay": 306000.0,
+            "put_pay": 14000.0
+          },
+          {
+            "k": 210.0,
+            "call_pay": 394000.0,
+            "put_pay": 3500.0
+          },
+          {
+            "k": 215.0,
+            "call_pay": 625500.0,
+            "put_pay": 0.0
+          },
+          {
+            "k": 220.0,
+            "call_pay": 1016500.0,
+            "put_pay": 0.0
+          },
+          {
+            "k": 225.0,
+            "call_pay": 1440000.0,
+            "put_pay": 0.0
+          },
+          {
+            "k": 230.0,
+            "call_pay": 1875000.0,
+            "put_pay": 0.0
+          }
+        ],
+        "oi_profile": [
+          {
+            "k": 180.0,
+            "call_oi": 1,
+            "put_oi": 186,
+            "call_vol": 1,
+            "put_vol": 1
+          },
+          {
+            "k": 185.0,
+            "call_oi": 0,
+            "put_oi": 300,
+            "call_vol": 0,
+            "put_vol": 1
+          },
+          {
+            "k": 190.0,
+            "call_oi": 2,
+            "put_oi": 100,
+            "call_vol": 0,
+            "put_vol": 1
+          },
+          {
+            "k": 195.0,
+            "call_oi": 17,
+            "put_oi": 15,
+            "call_vol": 4,
+            "put_vol": 2
+          },
+          {
+            "k": 200.0,
+            "call_oi": 27,
+            "put_oi": 15,
+            "call_vol": 25,
+            "put_vol": 12
+          },
+          {
+            "k": 205.0,
+            "call_oi": 39,
+            "put_oi": 4,
+            "call_vol": 1,
+            "put_vol": 3
+          },
+          {
+            "k": 210.0,
+            "call_oi": 287,
+            "put_oi": 14,
+            "call_vol": 38,
+            "put_vol": 90
+          },
+          {
+            "k": 215.0,
+            "call_oi": 319,
+            "put_oi": 7,
+            "call_vol": 4,
+            "put_vol": 2
+          },
+          {
+            "k": 220.0,
+            "call_oi": 65,
+            "put_oi": 0,
+            "call_vol": 19,
+            "put_vol": 0
+          },
+          {
+            "k": 225.0,
+            "call_oi": 23,
+            "put_oi": 0,
+            "call_vol": 7,
+            "put_vol": 0
+          },
+          {
+            "k": 230.0,
+            "call_oi": 20,
+            "put_oi": 0,
+            "call_vol": 12,
+            "put_vol": 0
+          }
+        ],
+        "oi_summary": {
+          "call_total": 890,
+          "call_itm": 176,
+          "call_otm": 714,
+          "put_total": 700,
+          "put_itm": 21,
+          "put_otm": 679
+        },
+        "vol_summary": {
+          "call_total": 111,
+          "call_itm": 31,
+          "call_otm": 80,
+          "put_total": 113,
+          "put_itm": 92,
+          "put_otm": 21
+        },
+        "hv_series": [
+          {
+            "d": "10/21",
+            "hv": 22.56
+          },
+          {
+            "d": "10/22",
+            "hv": 22.48
+          },
+          {
+            "d": "10/23",
+            "hv": 23.72
+          },
+          {
+            "d": "10/26",
+            "hv": 23.58
+          },
+          {
+            "d": "10/27",
+            "hv": 23.18
+          },
+          {
+            "d": "10/28",
+            "hv": 21.29
+          },
+          {
+            "d": "10/29",
+            "hv": 21.38
+          },
+          {
+            "d": "10/30",
+            "hv": 21.42
+          },
+          {
+            "d": "11/02",
+            "hv": 22.14
+          },
+          {
+            "d": "11/03",
+            "hv": 22.37
+          },
+          {
+            "d": "11/04",
+            "hv": 25.05
+          },
+          {
+            "d": "11/05",
+            "hv": 25.75
+          },
+          {
+            "d": "11/06",
+            "hv": 25.68
+          },
+          {
+            "d": "11/09",
+            "hv": 25.72
+          },
+          {
+            "d": "11/10",
+            "hv": 25.53
+          },
+          {
+            "d": "11/11",
+            "hv": 25.64
+          },
+          {
+            "d": "11/12",
+            "hv": 25.66
+          },
+          {
+            "d": "11/13",
+            "hv": 25.98
+          },
+          {
+            "d": "11/16",
+            "hv": 26.32
+          },
+          {
+            "d": "11/17",
+            "hv": 26.36
+          },
+          {
+            "d": "11/18",
+            "hv": 28.78
+          },
+          {
+            "d": "11/19",
+            "hv": 27.32
+          },
+          {
+            "d": "11/20",
+            "hv": 27.45
+          },
+          {
+            "d": "11/23",
+            "hv": 27.26
+          },
+          {
+            "d": "11/24",
+            "hv": 27.25
+          },
+          {
+            "d": "11/25",
+            "hv": 26.77
+          },
+          {
+            "d": "11/27",
+            "hv": 26.68
+          },
+          {
+            "d": "11/30",
+            "hv": 25.48
+          },
+          {
+            "d": "12/01",
+            "hv": 25.62
+          },
+          {
+            "d": "12/02",
+            "hv": 25.74
+          },
+          {
+            "d": "12/03",
+            "hv": 26.0
+          },
+          {
+            "d": "12/04",
+            "hv": 26.0
+          },
+          {
+            "d": "12/07",
+            "hv": 24.37
+          },
+          {
+            "d": "12/08",
+            "hv": 24.4
+          },
+          {
+            "d": "12/09",
+            "hv": 24.05
+          },
+          {
+            "d": "12/10",
+            "hv": 24.1
+          },
+          {
+            "d": "12/11",
+            "hv": 28.46
+          },
+          {
+            "d": "12/14",
+            "hv": 27.68
+          },
+          {
+            "d": "12/15",
+            "hv": 27.25
+          },
+          {
+            "d": "12/16",
+            "hv": 27.45
+          },
+          {
+            "d": "12/17",
+            "hv": 26.56
+          },
+          {
+            "d": "12/18",
+            "hv": 26.89
+          },
+          {
+            "d": "12/21",
+            "hv": 27.51
+          },
+          {
+            "d": "12/22",
+            "hv": 28.03
+          },
+          {
+            "d": "12/23",
+            "hv": 28.03
+          }
+        ],
+        "iv_series": [
+          {
+            "d": "2026-12-15",
+            "iv": 25.94,
+            "hv": 26.51
+          },
+          {
+            "d": "2026-12-16",
+            "iv": 26.39,
+            "hv": 27.22
+          },
+          {
+            "d": "2026-12-17",
+            "iv": 26.11,
+            "hv": 26.57
+          },
+          {
+            "d": "2026-12-18",
+            "iv": 25.6,
+            "hv": 26.56
+          },
+          {
+            "d": "2026-12-19",
+            "iv": 25.06,
+            "hv": 26.89
+          },
+          {
+            "d": "2026-12-20",
+            "iv": 25.42,
+            "hv": 26.89
+          },
+          {
+            "d": "2026-12-21",
+            "iv": 26.96,
+            "hv": 27.1
+          },
+          {
+            "d": "2026-12-22",
+            "iv": 25.11,
+            "hv": 27.26
+          },
+          {
+            "d": "2026-12-24",
+            "iv": 25.21,
+            "hv": 27.88
+          },
+          {
+            "d": "2026-12-25",
+            "iv": 25.5,
+            "hv": 28.03
+          }
+        ],
+        "smile": [
+          {
+            "k": 180.0,
+            "iv": 34.47
+          },
+          {
+            "k": 185.0,
+            "iv": 30.97
+          },
+          {
+            "k": 190.0,
+            "iv": 28.38
+          },
+          {
+            "k": 195.0,
+            "iv": 26.75
+          },
+          {
+            "k": 200.0,
+            "iv": 25.66
+          },
+          {
+            "k": 205.0,
+            "iv": 24.6
+          },
+          {
+            "k": 210.0,
+            "iv": 28.66
+          },
+          {
+            "k": 215.0,
+            "iv": 26.4
+          },
+          {
+            "k": 220.0,
+            "iv": 26.1
+          },
+          {
+            "k": 225.0,
+            "iv": 25.39
+          },
+          {
+            "k": 230.0,
+            "iv": 26.34
+          }
+        ],
+        "term_structure": [
+          {
+            "exp": "2026-12-31",
+            "dte": 6,
+            "iv": 23.79
+          },
+          {
+            "exp": "2027-01-29",
+            "dte": 35,
+            "iv": 25.5
+          },
+          {
+            "exp": "2027-02-19",
+            "dte": 56,
+            "iv": 26.56
+          },
+          {
+            "exp": "2027-03-19",
+            "dte": 84,
+            "iv": 26.09
+          }
+        ],
+        "prob_cone": [
+          {
+            "dte": 7,
+            "upper": 215.86,
+            "lower": 201.14
+          },
+          {
+            "dte": 14,
+            "upper": 218.91,
+            "lower": 198.09
+          },
+          {
+            "dte": 35,
+            "upper": 224.96,
+            "lower": 192.04
+          },
+          {
+            "dte": 45,
+            "upper": 227.17,
+            "lower": 189.83
+          },
+          {
+            "dte": 60,
+            "upper": 230.05,
+            "lower": 186.95
+          }
+        ]
+      }
+    },
+    {
       "id": "nvda-long-strangle",
       "ticker": "NVDA",
       "name_en": "Nvidia Corp",
@@ -9145,14 +8237,14 @@
     {
       "id": "pltr-bull-call-spread",
       "ticker": "PLTR",
-      "name_en": "Palantir Technologies",
-      "name_zh": "Palantir 科技",
+      "name_en": "Palantir Tech",
+      "name_zh": "Palantir",
       "is_etf": false,
       "cat": "BULL",
       "strategy": "Bull Call Spread",
       "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 79分 • 體質 A",
-      "signal_badge_en": "Factor 79 • Grade A",
+      "signal_badge_zh": "多因子 59分 • 體質 A",
+      "signal_badge_en": "Factor 59 • Grade A",
       "has_live_signal": false,
       "spot": 207.83,
       "chg_pct": 1.01,
@@ -9764,8 +8856,8 @@
       "cat": "BULL",
       "strategy": "Bull Call Spread",
       "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 46分 • 體質 D",
-      "signal_badge_en": "Factor 46 • Grade D",
+      "signal_badge_zh": "多因子 29分 • 體質 D",
+      "signal_badge_en": "Factor 29 • Grade D",
       "has_live_signal": false,
       "spot": 394.02,
       "chg_pct": 0.47,
@@ -10622,8 +9714,8 @@
       "cat": "BULL",
       "strategy": "Bull Call Spread",
       "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 63分 • 體質 C",
-      "signal_badge_en": "Factor 63 • Grade C",
+      "signal_badge_zh": "多因子 56分 • 體質 C",
+      "signal_badge_en": "Factor 56 • Grade C",
       "has_live_signal": false,
       "spot": 273.24,
       "chg_pct": 0.15,
@@ -11343,8 +10435,8 @@
       "cat": "BULL",
       "strategy": "Bull Call Spread",
       "strategy_zh": "牛市看漲價差",
-      "signal_badge_zh": "多因子 75分 • 體質 B",
-      "signal_badge_en": "Factor 75 • Grade B",
+      "signal_badge_zh": "多因子 63分 • 體質 B",
+      "signal_badge_en": "Factor 63 • Grade B",
       "has_live_signal": false,
       "spot": 730.22,
       "chg_pct": -0.25,
@@ -12313,6 +11405,871 @@
             "dte": 60,
             "upper": 854.45,
             "lower": 605.99
+          }
+        ]
+      }
+    },
+    {
+      "id": "v-bull-call-spread",
+      "ticker": "V",
+      "name_en": "Visa Inc",
+      "name_zh": "Visa 維薩",
+      "is_etf": false,
+      "cat": "BULL",
+      "strategy": "Bull Call Spread",
+      "strategy_zh": "牛市看漲價差",
+      "signal_badge_zh": "多因子 72分 • 體質 B • BB壓縮",
+      "signal_badge_en": "Factor 72 • Grade B • BB Squeeze",
+      "has_live_signal": false,
+      "spot": 440.76,
+      "chg_pct": 0.46,
+      "expiry": "2027-01-29",
+      "dte": 35,
+      "pop": 34,
+      "rr": "1.60R",
+      "net_cashflow": -15.41,
+      "is_credit": false,
+      "max_profit": 24.59,
+      "max_loss": 15.41,
+      "breakevens": [
+        455.41
+      ],
+      "legs": [
+        {
+          "side": 1,
+          "type": "call",
+          "strike": 440.0,
+          "prem": 17.5,
+          "bid": 16.5,
+          "ask": 18.5,
+          "delta": 0.54,
+          "iv": 26.1,
+          "oi": 18,
+          "vol": 6
+        },
+        {
+          "side": -1,
+          "type": "call",
+          "strike": 480.0,
+          "prem": 2.09,
+          "bid": 1.68,
+          "ask": 2.5,
+          "delta": 0.12,
+          "iv": 21.8,
+          "oi": 6,
+          "vol": 30
+        }
+      ],
+      "earnings_days": 32,
+      "earnings_en": "Earnings in 32d ✓",
+      "earnings_zh": "距財報 32 天 ✓",
+      "earnings_safe": true,
+      "bb_pctile": 13.9,
+      "reason_zh": "V 結合多因子與期權籌碼掃描、基本面體質 B；現價 $440.76 位於「正 Gamma 穩定區」，P/C 比 0.14。以 35D 買入平價 Call 並賣出上方「看漲牆 $440」降低權利金成本、提升盈虧比至 1.60R，最大風險鎖死 $1,541/口。",
+      "reason_en": "V: Selected via Factor Lab & options flow, Quality B. Spot ($440.76) in Positive-Gamma pinning zone with P/C 0.14. Buying ATM Call and selling near the $440 Call Wall slashes cost and boosts R:R to 1.60R (max risk $1,541/ct).",
+      "analytics": {
+        "iv_pct": 25.24,
+        "hv_pct": 21.69,
+        "iv_hv_ratio": 1.16,
+        "iv_rank": null,
+        "iv_hist_days": 11,
+        "pc_ratio": 0.14,
+        "pc_oi": 0.14,
+        "pc_vol": 0.67,
+        "zero_gamma": 423.13,
+        "spot_net_gex": 868326.0,
+        "gex_positive": true,
+        "put_wall": 400.0,
+        "call_wall": 440.0,
+        "max_pain": 405.0,
+        "exp_low": 406.3,
+        "exp_high": 475.22,
+        "gex_profile": [
+          {
+            "k": 380.0,
+            "call_gex": 0.0,
+            "put_gex": -0.0,
+            "cum_gex": 204192.0
+          },
+          {
+            "k": 385.0,
+            "call_gex": 0.0,
+            "put_gex": -607.0,
+            "cum_gex": 263905.0
+          },
+          {
+            "k": 390.0,
+            "call_gex": 0.0,
+            "put_gex": -4809.0,
+            "cum_gex": 331217.0
+          },
+          {
+            "k": 395.0,
+            "call_gex": 884.0,
+            "put_gex": -856.0,
+            "cum_gex": 404415.0
+          },
+          {
+            "k": 400.0,
+            "call_gex": 4988.0,
+            "put_gex": -9841.0,
+            "cum_gex": 481118.0
+          },
+          {
+            "k": 405.0,
+            "call_gex": 56319.0,
+            "put_gex": -9168.0,
+            "cum_gex": 558420.0
+          },
+          {
+            "k": 410.0,
+            "call_gex": 0.0,
+            "put_gex": -9339.0,
+            "cum_gex": 633095.0
+          },
+          {
+            "k": 415.0,
+            "call_gex": 9937.0,
+            "put_gex": -9109.0,
+            "cum_gex": 701861.0
+          },
+          {
+            "k": 420.0,
+            "call_gex": 4714.0,
+            "put_gex": -6964.0,
+            "cum_gex": 761637.0
+          },
+          {
+            "k": 425.0,
+            "call_gex": 26381.0,
+            "put_gex": -0.0,
+            "cum_gex": 809803.0
+          },
+          {
+            "k": 430.0,
+            "call_gex": 11367.0,
+            "put_gex": -2174.0,
+            "cum_gex": 844391.0
+          },
+          {
+            "k": 435.0,
+            "call_gex": 671890.0,
+            "put_gex": -2277.0,
+            "cum_gex": 864214.0
+          },
+          {
+            "k": 440.0,
+            "call_gex": 38955.0,
+            "put_gex": -0.0,
+            "cum_gex": 868917.0
+          },
+          {
+            "k": 445.0,
+            "call_gex": 15737.0,
+            "put_gex": -4743.0,
+            "cum_gex": 858942.0
+          },
+          {
+            "k": 450.0,
+            "call_gex": 13188.0,
+            "put_gex": -0.0,
+            "cum_gex": 835429.0
+          },
+          {
+            "k": 455.0,
+            "call_gex": 30911.0,
+            "put_gex": -0.0,
+            "cum_gex": 800075.0
+          },
+          {
+            "k": 460.0,
+            "call_gex": 4237.0,
+            "put_gex": -4447.0,
+            "cum_gex": 754958.0
+          },
+          {
+            "k": 465.0,
+            "call_gex": 1984.0,
+            "put_gex": -0.0,
+            "cum_gex": 702364.0
+          },
+          {
+            "k": 470.0,
+            "call_gex": 21552.0,
+            "put_gex": -3599.0,
+            "cum_gex": 644623.0
+          },
+          {
+            "k": 480.0,
+            "call_gex": 7878.0,
+            "put_gex": -0.0,
+            "cum_gex": 522425.0
+          },
+          {
+            "k": 485.0,
+            "call_gex": 13156.0,
+            "put_gex": -0.0,
+            "cum_gex": 461751.0
+          },
+          {
+            "k": 490.0,
+            "call_gex": 8947.0,
+            "put_gex": -0.0,
+            "cum_gex": 403383.0
+          }
+        ],
+        "max_pain_profile": [
+          {
+            "k": 380.0,
+            "call_pay": 17500.0,
+            "put_pay": 164500.0
+          },
+          {
+            "k": 385.0,
+            "call_pay": 19500.0,
+            "put_pay": 138500.0
+          },
+          {
+            "k": 390.0,
+            "call_pay": 21500.0,
+            "put_pay": 113000.0
+          },
+          {
+            "k": 395.0,
+            "call_pay": 23500.0,
+            "put_pay": 91000.0
+          },
+          {
+            "k": 400.0,
+            "call_pay": 26000.0,
+            "put_pay": 69500.0
+          },
+          {
+            "k": 405.0,
+            "call_pay": 31000.0,
+            "put_pay": 53000.0
+          },
+          {
+            "k": 410.0,
+            "call_pay": 61000.0,
+            "put_pay": 40500.0
+          },
+          {
+            "k": 415.0,
+            "call_pay": 91000.0,
+            "put_pay": 31500.0
+          },
+          {
+            "k": 420.0,
+            "call_pay": 124500.0,
+            "put_pay": 25500.0
+          },
+          {
+            "k": 425.0,
+            "call_pay": 159500.0,
+            "put_pay": 21500.0
+          },
+          {
+            "k": 430.0,
+            "call_pay": 202000.0,
+            "put_pay": 17500.0
+          },
+          {
+            "k": 435.0,
+            "call_pay": 247500.0,
+            "put_pay": 14000.0
+          },
+          {
+            "k": 440.0,
+            "call_pay": 455000.0,
+            "put_pay": 11000.0
+          },
+          {
+            "k": 445.0,
+            "call_pay": 671500.0,
+            "put_pay": 8000.0
+          },
+          {
+            "k": 450.0,
+            "call_pay": 891500.0,
+            "put_pay": 6000.0
+          },
+          {
+            "k": 455.0,
+            "call_pay": 1114500.0,
+            "put_pay": 4000.0
+          },
+          {
+            "k": 460.0,
+            "call_pay": 1344500.0,
+            "put_pay": 2000.0
+          },
+          {
+            "k": 465.0,
+            "call_pay": 1575500.0,
+            "put_pay": 1000.0
+          },
+          {
+            "k": 470.0,
+            "call_pay": 1807000.0,
+            "put_pay": 0.0
+          },
+          {
+            "k": 480.0,
+            "call_pay": 2282000.0,
+            "put_pay": 0.0
+          },
+          {
+            "k": 485.0,
+            "call_pay": 2522500.0,
+            "put_pay": 0.0
+          },
+          {
+            "k": 490.0,
+            "call_pay": 2768500.0,
+            "put_pay": 0.0
+          }
+        ],
+        "oi_profile": [
+          {
+            "k": 380.0,
+            "call_oi": 0,
+            "put_oi": 0,
+            "call_vol": 3,
+            "put_vol": 0
+          },
+          {
+            "k": 385.0,
+            "call_oi": 0,
+            "put_oi": 1,
+            "call_vol": 0,
+            "put_vol": 10
+          },
+          {
+            "k": 390.0,
+            "call_oi": 0,
+            "put_oi": 7,
+            "call_vol": 0,
+            "put_vol": 8
+          },
+          {
+            "k": 395.0,
+            "call_oi": 1,
+            "put_oi": 1,
+            "call_vol": 1,
+            "put_vol": 2
+          },
+          {
+            "k": 400.0,
+            "call_oi": 5,
+            "put_oi": 10,
+            "call_vol": 10,
+            "put_vol": 37
+          },
+          {
+            "k": 405.0,
+            "call_oi": 50,
+            "put_oi": 8,
+            "call_vol": 1,
+            "put_vol": 1
+          },
+          {
+            "k": 410.0,
+            "call_oi": 0,
+            "put_oi": 7,
+            "call_vol": 0,
+            "put_vol": 9
+          },
+          {
+            "k": 415.0,
+            "call_oi": 7,
+            "put_oi": 6,
+            "call_vol": 4,
+            "put_vol": 15
+          },
+          {
+            "k": 420.0,
+            "call_oi": 3,
+            "put_oi": 4,
+            "call_vol": 1,
+            "put_vol": 4
+          },
+          {
+            "k": 425.0,
+            "call_oi": 15,
+            "put_oi": 0,
+            "call_vol": 12,
+            "put_vol": 7
+          },
+          {
+            "k": 430.0,
+            "call_oi": 6,
+            "put_oi": 1,
+            "call_vol": 2,
+            "put_vol": 28
+          },
+          {
+            "k": 435.0,
+            "call_oi": 324,
+            "put_oi": 1,
+            "call_vol": 6,
+            "put_vol": 13
+          },
+          {
+            "k": 440.0,
+            "call_oi": 18,
+            "put_oi": 0,
+            "call_vol": 6,
+            "put_vol": 0
+          },
+          {
+            "k": 445.0,
+            "call_oi": 7,
+            "put_oi": 2,
+            "call_vol": 5,
+            "put_vol": 5
+          },
+          {
+            "k": 450.0,
+            "call_oi": 6,
+            "put_oi": 0,
+            "call_vol": 9,
+            "put_vol": 0
+          },
+          {
+            "k": 455.0,
+            "call_oi": 14,
+            "put_oi": 0,
+            "call_vol": 77,
+            "put_vol": 0
+          },
+          {
+            "k": 460.0,
+            "call_oi": 2,
+            "put_oi": 2,
+            "call_vol": 23,
+            "put_vol": 0
+          },
+          {
+            "k": 465.0,
+            "call_oi": 1,
+            "put_oi": 0,
+            "call_vol": 19,
+            "put_vol": 2
+          },
+          {
+            "k": 470.0,
+            "call_oi": 12,
+            "put_oi": 2,
+            "call_vol": 8,
+            "put_vol": 0
+          },
+          {
+            "k": 480.0,
+            "call_oi": 6,
+            "put_oi": 0,
+            "call_vol": 30,
+            "put_vol": 0
+          },
+          {
+            "k": 485.0,
+            "call_oi": 11,
+            "put_oi": 0,
+            "call_vol": 2,
+            "put_vol": 0
+          },
+          {
+            "k": 490.0,
+            "call_oi": 10,
+            "put_oi": 0,
+            "call_vol": 11,
+            "put_vol": 0
+          }
+        ],
+        "oi_summary": {
+          "call_total": 503,
+          "call_itm": 433,
+          "call_otm": 70,
+          "put_total": 72,
+          "put_itm": 6,
+          "put_otm": 66
+        },
+        "vol_summary": {
+          "call_total": 230,
+          "call_itm": 46,
+          "call_otm": 184,
+          "put_total": 153,
+          "put_itm": 7,
+          "put_otm": 146
+        },
+        "hv_series": [
+          {
+            "d": "10/21",
+            "hv": 18.16
+          },
+          {
+            "d": "10/22",
+            "hv": 18.46
+          },
+          {
+            "d": "10/23",
+            "hv": 19.25
+          },
+          {
+            "d": "10/26",
+            "hv": 19.35
+          },
+          {
+            "d": "10/27",
+            "hv": 19.49
+          },
+          {
+            "d": "10/28",
+            "hv": 19.05
+          },
+          {
+            "d": "10/29",
+            "hv": 20.01
+          },
+          {
+            "d": "10/30",
+            "hv": 19.9
+          },
+          {
+            "d": "11/02",
+            "hv": 21.13
+          },
+          {
+            "d": "11/03",
+            "hv": 20.26
+          },
+          {
+            "d": "11/04",
+            "hv": 22.26
+          },
+          {
+            "d": "11/05",
+            "hv": 24.65
+          },
+          {
+            "d": "11/06",
+            "hv": 24.62
+          },
+          {
+            "d": "11/09",
+            "hv": 24.66
+          },
+          {
+            "d": "11/10",
+            "hv": 24.49
+          },
+          {
+            "d": "11/11",
+            "hv": 23.5
+          },
+          {
+            "d": "11/12",
+            "hv": 24.05
+          },
+          {
+            "d": "11/13",
+            "hv": 24.13
+          },
+          {
+            "d": "11/16",
+            "hv": 23.46
+          },
+          {
+            "d": "11/17",
+            "hv": 24.8
+          },
+          {
+            "d": "11/18",
+            "hv": 24.9
+          },
+          {
+            "d": "11/19",
+            "hv": 26.89
+          },
+          {
+            "d": "11/20",
+            "hv": 25.85
+          },
+          {
+            "d": "11/23",
+            "hv": 26.22
+          },
+          {
+            "d": "11/24",
+            "hv": 26.25
+          },
+          {
+            "d": "11/25",
+            "hv": 26.34
+          },
+          {
+            "d": "11/27",
+            "hv": 25.92
+          },
+          {
+            "d": "11/30",
+            "hv": 25.91
+          },
+          {
+            "d": "12/01",
+            "hv": 26.11
+          },
+          {
+            "d": "12/02",
+            "hv": 26.5
+          },
+          {
+            "d": "12/03",
+            "hv": 26.62
+          },
+          {
+            "d": "12/04",
+            "hv": 26.29
+          },
+          {
+            "d": "12/07",
+            "hv": 25.81
+          },
+          {
+            "d": "12/08",
+            "hv": 25.66
+          },
+          {
+            "d": "12/09",
+            "hv": 25.54
+          },
+          {
+            "d": "12/10",
+            "hv": 26.44
+          },
+          {
+            "d": "12/11",
+            "hv": 25.63
+          },
+          {
+            "d": "12/14",
+            "hv": 25.59
+          },
+          {
+            "d": "12/15",
+            "hv": 25.56
+          },
+          {
+            "d": "12/16",
+            "hv": 25.37
+          },
+          {
+            "d": "12/17",
+            "hv": 22.99
+          },
+          {
+            "d": "12/18",
+            "hv": 21.17
+          },
+          {
+            "d": "12/21",
+            "hv": 21.36
+          },
+          {
+            "d": "12/22",
+            "hv": 21.68
+          },
+          {
+            "d": "12/23",
+            "hv": 21.69
+          }
+        ],
+        "iv_series": [
+          {
+            "d": "2026-12-15",
+            "iv": 23.74,
+            "hv": 24.54
+          },
+          {
+            "d": "2026-12-16",
+            "iv": 23.33,
+            "hv": 25.36
+          },
+          {
+            "d": "2026-12-17",
+            "iv": 24.33,
+            "hv": 22.8
+          },
+          {
+            "d": "2026-12-18",
+            "iv": 23.81,
+            "hv": 21.22
+          },
+          {
+            "d": "2026-12-19",
+            "iv": 22.39,
+            "hv": 21.17
+          },
+          {
+            "d": "2026-12-20",
+            "iv": 22.71,
+            "hv": 21.17
+          },
+          {
+            "d": "2026-12-21",
+            "iv": 22.4,
+            "hv": 21.3
+          },
+          {
+            "d": "2026-12-22",
+            "iv": 17.81,
+            "hv": 21.6
+          },
+          {
+            "d": "2026-12-23",
+            "iv": 24.2,
+            "hv": 21.97
+          },
+          {
+            "d": "2026-12-24",
+            "iv": 24.78,
+            "hv": 21.97
+          },
+          {
+            "d": "2026-12-25",
+            "iv": 25.24,
+            "hv": 21.69
+          }
+        ],
+        "smile": [
+          {
+            "k": 385.0,
+            "iv": 31.54
+          },
+          {
+            "k": 390.0,
+            "iv": 29.21
+          },
+          {
+            "k": 395.0,
+            "iv": 30.86
+          },
+          {
+            "k": 400.0,
+            "iv": 28.68
+          },
+          {
+            "k": 405.0,
+            "iv": 30.35
+          },
+          {
+            "k": 410.0,
+            "iv": 26.82
+          },
+          {
+            "k": 415.0,
+            "iv": 26.84
+          },
+          {
+            "k": 420.0,
+            "iv": 25.5
+          },
+          {
+            "k": 425.0,
+            "iv": 23.44
+          },
+          {
+            "k": 430.0,
+            "iv": 23.86
+          },
+          {
+            "k": 435.0,
+            "iv": 24.06
+          },
+          {
+            "k": 445.0,
+            "iv": 25.24
+          },
+          {
+            "k": 450.0,
+            "iv": 25.45
+          },
+          {
+            "k": 455.0,
+            "iv": 24.35
+          },
+          {
+            "k": 460.0,
+            "iv": 23.79
+          },
+          {
+            "k": 465.0,
+            "iv": 23.04
+          },
+          {
+            "k": 470.0,
+            "iv": 22.16
+          },
+          {
+            "k": 480.0,
+            "iv": 21.77
+          },
+          {
+            "k": 485.0,
+            "iv": 26.03
+          },
+          {
+            "k": 490.0,
+            "iv": 22.15
+          }
+        ],
+        "term_structure": [
+          {
+            "exp": "2026-12-31",
+            "dte": 6,
+            "iv": 17.63
+          },
+          {
+            "exp": "2027-01-29",
+            "dte": 35,
+            "iv": 25.24
+          },
+          {
+            "exp": "2027-02-19",
+            "dte": 56,
+            "iv": 25.38
+          },
+          {
+            "exp": "2027-03-19",
+            "dte": 84,
+            "iv": 26.02
+          }
+        ],
+        "prob_cone": [
+          {
+            "dte": 7,
+            "upper": 456.17,
+            "lower": 425.35
+          },
+          {
+            "dte": 14,
+            "upper": 462.55,
+            "lower": 418.97
+          },
+          {
+            "dte": 35,
+            "upper": 475.22,
+            "lower": 406.3
+          },
+          {
+            "dte": 45,
+            "upper": 479.83,
+            "lower": 401.69
+          },
+          {
+            "dte": 60,
+            "upper": 485.87,
+            "lower": 395.65
           }
         ]
       }
