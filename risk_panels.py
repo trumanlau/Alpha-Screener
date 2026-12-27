@@ -1,1 +1,502 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJSaXNrIFBhbmVscyBidWlsZGVyIOKAlCBkYWlseSBtYWNybyAvIHNlY3RvciByaXNrIHBhbmVscyBmb3IgdGhlIGRhc2hib2FyZC4KCkRpc3BsYXktb25seSBsYXllcjogY29tcHV0ZXMgZml2ZSBzdGFuZGFsb25lIHJpc2sgcGFuZWxzICh5aWVsZCBjdXJ2ZSwKY3JlZGl0IHNwcmVhZHMsIGJyZWFkdGgsIHNlY3RvciByb3RhdGlvbiwgaW5kZXggbW9tZW50dW0pIGFuZCB3cml0ZXMKZGF0YS9yaXNrX3BhbmVscy5qc29uIGZvciBpbmRleC5odG1sIHRvIHJlbmRlci4gSXQgTkVWRVIgZmVlZHMgdGhlIE1MCnNjb3JlLCBzaWduYWwgc2VsZWN0aW9uLCB0aGUgY29tcG9zaXRlIENvcnJlY3Rpb24gUmlzayBzY29yZSwgb3IgZW1haWxzLgoKRGF0YSBzb3VyY2VzIChhbGwgZnJlZSwgbm8gQVBJIGtleSk6CiAgLSBGUkVEIGZyZWRncmFwaCBDU1Y6IERHUzEwLCBER1MyLCBCQU1MQzBBMENNIChJRyBPQVMpLCBCQU1MSDBBMEhZTTIKICAgIChIWSBPQVMpLCBCQU1MSDBBM0hZQyAoQ0NDIE9BUykuIEZSRUQgbGFncyB+MiBidXNpbmVzcyBkYXlzOyBldmVyeQogICAgcGFuZWwgY2FycmllcyBpdHMgb3duIGFzLW9mIGRhdGUgYW5kIHRoZSBVSSBsYWJlbHMgaXQuCiAgLSB5ZmluYW5jZSBkYWlseSBjbG9zZXMgKHNhbWUgc291cmNlIGFzIHNjYW5uZXIucHkpOiB0aGUgMTEgWEwgc2VjdG9yCiAgICBFVEZzICsgU1BZIC8gUVFRIC8gVlRJIC8gSVdNIC8gUlNQLgoKRnJlc2huZXNzIGd1YXJkOiB0aGUgc2NhbiB3b3JrZmxvdyBydW5zIGV2ZXJ5IH4zMCBtaW51dGVzLCBidXQgdGhlc2UgYXJlCmRhaWx5IHNlcmllcy4gSWYgZGF0YS9yaXNrX3BhbmVscy5qc29uIHdhcyBhbHJlYWR5IGdlbmVyYXRlZCBmb3IgdGhlCmN1cnJlbnQgTmV3IFlvcmsgZGF0ZSwgdGhlIHNjcmlwdCBleGl0cyB3aXRob3V0IHJlY29tcHV0aW5nICh1c2UgLS1mb3JjZQp0byBvdmVycmlkZSkuIEV2ZXJ5IHBhbmVsIGlzIGJ1aWx0IGluc2lkZSBpdHMgb3duIHRyeS9leGNlcHQ6IGEgZmFpbGVkCnNvdXJjZSBkZWdyYWRlcyB0aGF0IHBhbmVsIHRvIHsic3RhdHVzIjogInBlbmRpbmcifSBpbnN0ZWFkIG9mIGJyZWFraW5nCnRoZSBmaWxlIG9yIHRoZSBwYWdlLgoiIiIKCmltcG9ydCBhcmdwYXJzZQppbXBvcnQgY3N2CmltcG9ydCBpbwppbXBvcnQganNvbgppbXBvcnQgc3lzCmltcG9ydCB1cmxsaWIucmVxdWVzdApmcm9tIGRhdGV0aW1lIGltcG9ydCBkYXRldGltZSwgdGltZWRlbHRhLCB0aW1lem9uZQpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCmltcG9ydCBweXR6CgpST09UID0gUGF0aChfX2ZpbGVfXykucmVzb2x2ZSgpLnBhcmVudApPVVRfUEFUSCA9IFJPT1QgLyAiZGF0YSIgLyAicmlza19wYW5lbHMuanNvbiIKClNFQ1RPUlMgPSBbCiAgICAoIlhMSyIsICLnp5HmioAiKSwgKCJYTEYiLCAi6YeR6J6NIiksICgiWExFIiwgIuiDvea6kCIpLCAoIlhMViIsICLphqvnmYIiKSwKICAgICgiWExJIiwgIuW3pealrSIpLCAoIlhMWSIsICLpnZ7lv4XpnIDmtojosrsiKSwgKCJYTFAiLCAi5b+F6ZyA5raI6LK7IiksCiAgICAoIlhMQiIsICLnianmlpkiKSwgKCJYTFUiLCAi5YWs55SoIiksICgiWExSRSIsICLmiL/lnLDnlKIiKSwgKCJYTEMiLCAi6YCa6KiKIiksCl0KSU5ESUNFUyA9IFsKICAgICgiU1BZIiwgIuaomeaZriA1MDAiKSwgKCJRUVEiLCAi57SN5oyHIDEwMCIpLAogICAgKCJWVEkiLCAi5YWo576O5biC5aC0IiksICgiSVdNIiwgIue+hee0oCAyMDAwIiksCl0KRlJFRF9JRFMgPSBbIkRHUzEwIiwgIkRHUzIiLCAiQkFNTEMwQTBDTSIsICJCQU1MSDBBMEhZTTIiLCAiQkFNTEgwQTNIWUMiXQoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSBmZXRjaGVycwoKZGVmIHBhcnNlX2ZyZWRfY3N2KHRleHQsIHNlcmllc19pZCk6CiAgICAiIiJQYXJzZSBhIGZyZWRncmFwaCBDU1YgYm9keSBpbnRvIFsoZGF0ZV9zdHIsIGZsb2F0KV0gYXNjZW5kaW5nLgoKICAgIFRoZSBkYXRlIGNvbHVtbiBoZWFkZXIgaXMgIm9ic2VydmF0aW9uX2RhdGUiIG9uIGN1cnJlbnQgRlJFRCAob2xkZXIKICAgIGV4cG9ydHMgdXNlZCAiREFURSIpOyB0YWtlIHRoZSBmaXJzdCBjb2x1bW4gcG9zaXRpb25hbGx5IGluc3RlYWQgb2YKICAgIHRydXN0aW5nIGVpdGhlciBuYW1lLgogICAgIiIiCiAgICByb3dzID0gW10KICAgIGZvciByb3cgaW4gY3N2LkRpY3RSZWFkZXIoaW8uU3RyaW5nSU8odGV4dCkpOgogICAgICAgIGlmIHNlcmllc19pZCBub3QgaW4gcm93OgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHJhdyA9IChyb3cuZ2V0KHNlcmllc19pZCkgb3IgIiIpLnN0cmlwKCkKICAgICAgICBpZiByYXcgaW4gKCIiLCAiLiIpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAgZGF0ZV9zdHIgPSBuZXh0KGl0ZXIocm93LnZhbHVlcygpKSkuc3RyaXAoKQogICAgICAgICAgICByb3dzLmFwcGVuZCgoZGF0ZV9zdHIsIGZsb2F0KHJhdykpKQogICAgICAgIGV4Y2VwdCAoU3RvcEl0ZXJhdGlvbiwgVmFsdWVFcnJvcik6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICByb3dzLnNvcnQoa2V5PWxhbWJkYSByOiByWzBdKQogICAgcmV0dXJuIHJvd3MKCgpkZWYgZmV0Y2hfZnJlZChzZXJpZXNfaWQsIGRheXM9OTAwKToKICAgICIiIlJldHVybiBbKGRhdGVfc3RyLCBmbG9hdCldIGFzY2VuZGluZyBmcm9tIEZSRUQgZnJlZGdyYXBoIENTVi4iIiIKICAgIGNvc2QgPSAoZGF0ZXRpbWUubm93KHRpbWV6b25lLnV0YykgLSB0aW1lZGVsdGEoZGF5cz1kYXlzKSkuc3RyZnRpbWUoIiVZLSVtLSVkIikKICAgIHVybCA9ICJodHRwczovL2ZyZWQuc3Rsb3Vpc2ZlZC5vcmcvZ3JhcGgvZnJlZGdyYXBoLmNzdj9pZD0iICsgc2VyaWVzX2lkICsgIiZjb3NkPSIgKyBjb3NkCiAgICByZXEgPSB1cmxsaWIucmVxdWVzdC5SZXF1ZXN0KHVybCwgaGVhZGVycz17IlVzZXItQWdlbnQiOiAiTW96aWxsYS81LjAifSkKICAgIHRleHQgPSBOb25lCiAgICBsYXN0X2V4YyA9IE5vbmUKICAgIGZvciBfYXR0ZW1wdCBpbiByYW5nZSgzKToKICAgICAgICB0cnk6CiAgICAgICAgICAgIHdpdGggdXJsbGliLnJlcXVlc3QudXJsb3BlbihyZXEsIHRpbWVvdXQ9NjApIGFzIHJlc3A6CiAgICAgICAgICAgICAgICB0ZXh0ID0gcmVzcC5yZWFkKCkuZGVjb2RlKCJ1dGYtOCIpCiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleGM6ICAjIHRyYW5zaWVudCBuZXR3b3JrL3Byb3h5IHN0YWxsczogcmV0cnkKICAgICAgICAgICAgbGFzdF9leGMgPSBleGMKICAgIGlmIHRleHQgaXMgTm9uZToKICAgICAgICByYWlzZSBsYXN0X2V4YwogICAgcmV0dXJuIHBhcnNlX2ZyZWRfY3N2KHRleHQsIHNlcmllc19pZCkKCgpkZWYgZmV0Y2hfY2xvc2VzKHRpY2tlcnMsIHBlcmlvZD0iMnkiKToKICAgICIiIlJldHVybiB7dGlja2VyOiBbKGRhdGVfc3RyLCBjbG9zZSldfSB1c2luZyB5ZmluYW5jZSBkYWlseSBjbG9zZXMuIiIiCiAgICBpbXBvcnQgeWZpbmFuY2UgYXMgeWYKCiAgICBkZiA9IHlmLmRvd25sb2FkKAogICAgICAgIHRpY2tlcnMsIHBlcmlvZD1wZXJpb2QsIGludGVydmFsPSIxZCIsCiAgICAgICAgYXV0b19hZGp1c3Q9RmFsc2UsIHByb2dyZXNzPUZhbHNlLCB0aHJlYWRzPVRydWUsCiAgICApCiAgICBjbG9zZXMgPSB7fQogICAgY2xvc2VfZnJhbWUgPSBkZlsiQ2xvc2UiXSBpZiAiQ2xvc2UiIGluIGRmIGVsc2UgZGYKICAgIGZvciB0IGluIHRpY2tlcnM6CiAgICAgICAgdHJ5OgogICAgICAgICAgICBzZXJpZXMgPSBjbG9zZV9mcmFtZVt0XS5kcm9wbmEoKQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb246CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgcHRzID0gWwogICAgICAgICAgICAoaWR4LnN0cmZ0aW1lKCIlWS0lbS0lZCIpLCBmbG9hdCh2YWwpKQogICAgICAgICAgICBmb3IgaWR4LCB2YWwgaW4gc2VyaWVzLml0ZW1zKCkKICAgICAgICAgICAgaWYgdmFsIGFuZCBmbG9hdCh2YWwpID4gMAogICAgICAgIF0KICAgICAgICBpZiBwdHM6CiAgICAgICAgICAgIGNsb3Nlc1t0XSA9IHB0cwogICAgcmV0dXJuIGNsb3NlcwoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIHB1cmUgaGVscGVycwoKZGVmIHNtYSh2YWx1ZXMsIG4pOgogICAgaWYgbGVuKHZhbHVlcykgPCBuIG9yIG4gPD0gMDoKICAgICAgICByZXR1cm4gTm9uZQogICAgcmV0dXJuIHN1bSh2YWx1ZXNbLW46XSkgLyBuCgoKZGVmIGNoYW5nZSh2YWx1ZXMsIG4pOgogICAgIiIidmFsdWVbLTFdIC0gdmFsdWVbLTEtbl07IE5vbmUgd2hlbiB0aGUgc2VyaWVzIGlzIHRvbyBzaG9ydC4iIiIKICAgIGlmIGxlbih2YWx1ZXMpIDw9IG46CiAgICAgICAgcmV0dXJuIE5vbmUKICAgIHJldHVybiB2YWx1ZXNbLTFdIC0gdmFsdWVzWy0xIC0gbl0KCgpkZWYgcGN0X2NoYW5nZSh2YWx1ZXMsIG4pOgogICAgaWYgbGVuKHZhbHVlcykgPD0gbiBvciB2YWx1ZXNbLTEgLSBuXSA9PSAwOgogICAgICAgIHJldHVybiBOb25lCiAgICByZXR1cm4gKHZhbHVlc1stMV0gLyB2YWx1ZXNbLTEgLSBuXSAtIDEuMCkgKiAxMDAuMAoKCmRlZiByc2koY2xvc2VzLCBwZXJpb2Q9MTQpOgogICAgIiIiV2lsZGVyIFJTSSBvbiBhIGNsb3NlIHNlcmllczsgTm9uZSB3aGVuIHRvbyBzaG9ydC4iIiIKICAgIGlmIGxlbihjbG9zZXMpIDw9IHBlcmlvZDoKICAgICAgICByZXR1cm4gTm9uZQogICAgZ2FpbnMsIGxvc3NlcyA9IFtdLCBbXQogICAgZm9yIGkgaW4gcmFuZ2UoMSwgbGVuKGNsb3NlcykpOgogICAgICAgIGQgPSBjbG9zZXNbaV0gLSBjbG9zZXNbaSAtIDFdCiAgICAgICAgZ2FpbnMuYXBwZW5kKG1heChkLCAwLjApKQogICAgICAgIGxvc3Nlcy5hcHBlbmQobWF4KC1kLCAwLjApKQogICAgYXZnX2dhaW4gPSBzdW0oZ2FpbnNbOnBlcmlvZF0pIC8gcGVyaW9kCiAgICBhdmdfbG9zcyA9IHN1bShsb3NzZXNbOnBlcmlvZF0pIC8gcGVyaW9kCiAgICBmb3IgaSBpbiByYW5nZShwZXJpb2QsIGxlbihnYWlucykpOgogICAgICAgIGF2Z19nYWluID0gKGF2Z19nYWluICogKHBlcmlvZCAtIDEpICsgZ2FpbnNbaV0pIC8gcGVyaW9kCiAgICAgICAgYXZnX2xvc3MgPSAoYXZnX2xvc3MgKiAocGVyaW9kIC0gMSkgKyBsb3NzZXNbaV0pIC8gcGVyaW9kCiAgICBpZiBhdmdfbG9zcyA9PSAwOgogICAgICAgIHJldHVybiAxMDAuMAogICAgcnMgPSBhdmdfZ2FpbiAvIGF2Z19sb3NzCiAgICByZXR1cm4gMTAwLjAgLSAxMDAuMCAvICgxLjAgKyBycykKCgpkZWYgc3ByZWFkX3NlcmllcyhkZ3MxMCwgZGdzMik6CiAgICAiIiIyczEwcyA9IERHUzEwIC0gREdTMiBvbiBjb21tb24gZGF0ZXMgb25seS4gWyhkYXRlLCBwY3QpXSBhc2NlbmRpbmcuIiIiCiAgICBtMTAgPSBkaWN0KGRnczEwKQogICAgbTIgPSBkaWN0KGRnczIpCiAgICBjb21tb24gPSBzb3J0ZWQoc2V0KG0xMCkgJiBzZXQobTIpKQogICAgcmV0dXJuIFsoZCwgbTEwW2RdIC0gbTJbZF0pIGZvciBkIGluIGNvbW1vbl0KCgpkZWYgcXVhZHJhbnQocmF0aW8sIG1vbSk6CiAgICAiIiJSUkcgcXVhZHJhbnQga2V5IGZyb20gUlMtUmF0aW8gLyBSUy1Nb21lbnR1bSAoMTAwID0gYmVuY2htYXJrIGxpbmUpLiIiIgogICAgaWYgcmF0aW8gPj0gMTAwIGFuZCBtb20gPj0gMTAwOgogICAgICAgIHJldHVybiAibGVhZGluZyIKICAgIGlmIHJhdGlvID49IDEwMCBhbmQgbW9tIDwgMTAwOgogICAgICAgIHJldHVybiAid2Vha2VuaW5nIgogICAgaWYgcmF0aW8gPCAxMDAgYW5kIG1vbSA8IDEwMDoKICAgICAgICByZXR1cm4gImxhZ2dpbmciCiAgICByZXR1cm4gImltcHJvdmluZyIKCgpRVUFEUkFOVF9aSCA9IHsKICAgICJsZWFkaW5nIjogIumgmOWFiCIsICJpbXByb3ZpbmciOiAi5pS55ZaE5LitIiwKICAgICJ3ZWFrZW5pbmciOiAi6L2J5byxIiwgImxhZ2dpbmciOiAi6JC95b6MIiwKfQoKCmRlZiBycmdfcG9pbnRzKHdlZWtseV9ycyk6CiAgICAiIiJKZEstc3R5bGUgUlMtUmF0aW8gLyBSUy1Nb21lbnR1bSBmcm9tIGEgd2Vla2x5IHJlbGF0aXZlLXN0cmVuZ3RoIHNlcmllcy4KCiAgICBSUy1SYXRpbyAgPSAxMDAgKiBSUyAvIFNNQShSUywgMTB3KSAgICAgICAgICAobGV2ZWwgdnMgaXRzIG93biB0cmVuZCkKICAgIFJTLU1vbSAgICA9IDEwMCArIChSUy1SYXRpbyAtIFJTLVJhdGlvWy00d10pIChpcyByZWxhdGl2ZSBzdHJlbmd0aAogICAgICAgICAgICAgICAgYWNjZWxlcmF0aW5nPyBBIHJhdGlvLW9mLVNNQSBtb21lbnR1bSBob3ZlcnMgYXQgMTAwIGFuZAogICAgICAgICAgICAgICAgZmxpcHMgcXVhZHJhbnRzIG9uIG5vaXNlLCBzbyB0aGUgNC13ZWVrIHBvaW50IGNoYW5nZSBvZgogICAgICAgICAgICAgICAgdGhlIHJhdGlvIGlzIHVzZWQgaW5zdGVhZC4pCiAgICBSZXR1cm5zIFsoZGF0ZSwgcmF0aW8sIG1vbWVudHVtKV0gZm9yIHdlZWtzIHdoZXJlIGJvdGggYXJlIGRlZmluZWQuCiAgICAiIiIKICAgIHZhbHMgPSBbdiBmb3IgXywgdiBpbiB3ZWVrbHlfcnNdCiAgICBkYXRlcyA9IFtkIGZvciBkLCBfIGluIHdlZWtseV9yc10KICAgIHJhdGlvcyA9IFtdCiAgICBmb3IgaSBpbiByYW5nZShsZW4odmFscykpOgogICAgICAgIGJhc2UgPSBzbWEodmFsc1s6IGkgKyAxXSwgMTApIGlmIGkgPj0gOSBlbHNlIE5vbmUKICAgICAgICByYXRpb3MuYXBwZW5kKDEwMC4wICogdmFsc1tpXSAvIGJhc2UgaWYgYmFzZSBlbHNlIE5vbmUpCiAgICBvdXQgPSBbXQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKHZhbHMpKToKICAgICAgICBpZiByYXRpb3NbaV0gaXMgTm9uZSBvciBpIDwgMTMgb3IgcmF0aW9zW2kgLSA0XSBpcyBOb25lOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIG1vbSA9IDEwMC4wICsgKHJhdGlvc1tpXSAtIHJhdGlvc1tpIC0gNF0pCiAgICAgICAgb3V0LmFwcGVuZCgoZGF0ZXNbaV0sIHJvdW5kKHJhdGlvc1tpXSwgMiksIHJvdW5kKG1vbSwgMikpKQogICAgcmV0dXJuIG91dAoKCmRlZiBibG9ja19jbG9zZXMocG9pbnRzLCBibG9jaz01KToKICAgICIiIlNhbXBsZSBldmVyeSBgYmxvY2tgIHRyYWRpbmcgZGF5cywgYW5jaG9yZWQgb24gdGhlIGxhdGVzdCBjbG9zZS4KCiAgICBBbmNob3JpbmcgZnJvbSB0aGUgZW5kIGtlZXBzIHNwYWNpbmcgdW5pZm9ybSAoSVNPLXdlZWsgcmVzYW1wbGluZwogICAgbGVhdmVzIGEgMS1kYXkgc3R1YiB3ZWVrIGF0IHRoZSB0YWlsLCB3aGljaCB3aGlwc2F3cyB0aGUgUlJHIHBvaW50KS4KICAgICIiIgogICAgaWYgbGVuKHBvaW50cykgPD0gYmxvY2s6CiAgICAgICAgcmV0dXJuIGxpc3QocG9pbnRzKQogICAgcmV0dXJuIHBvaW50c1s6Oi0xXVs6OmJsb2NrXVs6Oi0xXQoKCmRlZiBmbG93X3NlbnRlbmNlKHNlY3Rvcl9yb3dzKToKICAgICIiInNlY3Rvcl9yb3dzOiBbe3QsIHJhdGlvLCBtb219XSAtPiAoZmxvd19pbiwgZmxvd19vdXQsIHNlbnRlbmNlKS4iIiIKICAgIHNjb3JlZCA9IFtdCiAgICBmb3IgciBpbiBzZWN0b3Jfcm93czoKICAgICAgICBzY29yZSA9IChyWyJyYXRpbyJdIC0gMTAwLjApICsgKHJbIm1vbSJdIC0gMTAwLjApCiAgICAgICAgc2NvcmVkLmFwcGVuZCgoc2NvcmUsIHIpKQogICAgaW5zID0gW3JbInQiXSBmb3IgcywgciBpbiBzb3J0ZWQoc2NvcmVkLCBrZXk9bGFtYmRhIHg6IC14WzBdKQogICAgICAgICAgIGlmIHJbIm1vbSJdID49IDEwMCBhbmQgcyA+IDBdWzozXQogICAgb3V0cyA9IFtyWyJ0Il0gZm9yIHMsIHIgaW4gc29ydGVkKHNjb3JlZCwga2V5PWxhbWJkYSB4OiB4WzBdKQogICAgICAgICAgICBpZiByWyJtb20iXSA8IDEwMCBhbmQgcyA8IDBdWzozXQogICAgaWYgaW5zIGFuZCBvdXRzOgogICAgICAgIHNlbnRlbmNlID0gIumMouato+eUsSAiICsgIuOAgSIuam9pbihvdXRzKSArICIg5rWB5Ye677yM5rWB5YWlICIgKyAi44CBIi5qb2luKGlucykKICAgIGVsaWYgaW5zOgogICAgICAgIHNlbnRlbmNlID0gIuizh+mHkea1geWFpSAiICsgIuOAgSIuam9pbihpbnMpICsgIu+8jOacquimi+aYjumhr+a1geWHuuS+hua6kCIKICAgIGVsaWYgb3V0czoKICAgICAgICBzZW50ZW5jZSA9ICLos4fph5HmtYHlh7ogIiArICLjgIEiLmpvaW4ob3V0cykgKyAi77yM5pyq6KaL5piO6aGv5om/5o6l5p2/5aGKIgogICAgZWxzZToKICAgICAgICBzZW50ZW5jZSA9ICLmnb/loYrovKrli5XmnKropovmmI7poa/mlrnlkJHvvIzos4fph5HmnKrmnInlpKfopo/mqKHmj5vppqwiCiAgICByZXR1cm4gaW5zLCBvdXRzLCBzZW50ZW5jZQoKCmRlZiBfcm91bmQoeCwgbmQ9Mik6CiAgICByZXR1cm4gTm9uZSBpZiB4IGlzIE5vbmUgZWxzZSByb3VuZChmbG9hdCh4KSwgbmQpCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0gcGFuZWxzCgpkZWYgYnVpbGRfeWllbGRfY3VydmUoZnJlZCk6CiAgICBzZXJpZXMgPSBzcHJlYWRfc2VyaWVzKGZyZWRbIkRHUzEwIl0sIGZyZWRbIkRHUzIiXSkKICAgIGlmIGxlbihzZXJpZXMpIDwgNjE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiMnMxMHMgc2VyaWVzIHRvbyBzaG9ydCIpCiAgICB2YWxzID0gW3YgZm9yIF8sIHYgaW4gc2VyaWVzXQogICAgY3VyID0gdmFsc1stMV0KICAgIGQxMCA9IGRpY3QoZnJlZFsiREdTMTAiXSkKICAgIGQyID0gZGljdChmcmVkWyJER1MyIl0pCiAgICBhc19vZiA9IHNlcmllc1stMV1bMF0KICAgIGlmIGN1ciA8IDA6CiAgICAgICAgc3RhdGUsIGxhbXAgPSAiaW52ZXJ0ZWQiLCAiYmFkIgogICAgICAgIGNvbmNsdXNpb24gPSAiMnMxMHMg5YCS5o6bICIgKyBmb3JtYXQoY3VyLCAiKy4yZiIpICsgIiXvvIzmm7Lnt5rlnKjpm7bou7jkuYvkuIvvvIzoobDpgIDorabomZ/mnKrpmaQiCiAgICBlbGlmIGN1ciA8IDAuMjU6CiAgICAgICAgc3RhdGUsIGxhbXAgPSAiZmxhdCIsICJ3YXJuIgogICAgICAgIGNvbmNsdXNpb24gPSAoIjJzMTBzIOWPquWJqSAiICsgZm9ybWF0KGN1ciwgIisuMmYiKSArCiAgICAgICAgICAgICAgICAgICAgICAiJe+8jOabsue3muWBj+W5s+iyvOi/kembtui7uO+8jOacquWAkuaOm+S9hue3qeihneWlveiWhCIpCiAgICBlbHNlOgogICAgICAgIHN0YXRlLCBsYW1wID0gIm5vcm1hbCIsICJnb29kIgogICAgICAgIGNvbmNsdXNpb24gPSAiMnMxMHMgIiArIGZvcm1hdChjdXIsICIrLjJmIikgKyAiJe+8jOabsue3muato+W4uOWQkeS4iu+8jOaWnOeOh+e3qeihneWFhei2syIKICAgIHJldHVybiB7CiAgICAgICAgInN0YXR1cyI6ICJvayIsICJhc19vZiI6IGFzX29mLCAic3RhdGUiOiBzdGF0ZSwgImxhbXAiOiBsYW1wLAogICAgICAgICJjdXJyZW50X3BjdCI6IF9yb3VuZChjdXIpLAogICAgICAgICJkZ3MxMCI6IF9yb3VuZChkMTBbYXNfb2ZdKSwgImRnczIiOiBfcm91bmQoZDJbYXNfb2ZdKSwKICAgICAgICAiY2hhbmdlcyI6IHsKICAgICAgICAgICAgImQ1IjogX3JvdW5kKGNoYW5nZSh2YWxzLCA1KSksICJkMjAiOiBfcm91bmQoY2hhbmdlKHZhbHMsIDIwKSksCiAgICAgICAgICAgICJkNjAiOiBfcm91bmQoY2hhbmdlKHZhbHMsIDYwKSksCiAgICAgICAgfSwKICAgICAgICAic2VyaWVzIjogW3siZCI6IGQsICJ2IjogX3JvdW5kKHYpfSBmb3IgZCwgdiBpbiBzZXJpZXNbLTI2MDpdXSwKICAgICAgICAiY29uY2x1c2lvbiI6IGNvbmNsdXNpb24sCiAgICAgICAgInNvdXJjZSI6ICJGUkVEIERHUzEwIOKIkiBER1My77yI5ZCM5pel55u45rib77yJIiwKICAgIH0KCgpkZWYgYnVpbGRfY3JlZGl0X3NwcmVhZHMoZnJlZCk6CiAgICB0aWVyc19zcGVjID0gWygiSUciLCAiQkFNTEMwQTBDTSIpLCAoIkhZIiwgIkJBTUxIMEEwSFlNMiIpLCAoIkNDQyIsICJCQU1MSDBBM0hZQyIpXQogICAgdGllcnMgPSB7fQogICAgYXNfb2YgPSBOb25lCiAgICBmb3IgbmFtZSwgc2lkIGluIHRpZXJzX3NwZWM6CiAgICAgICAgcm93cyA9IGZyZWRbc2lkXQogICAgICAgIGlmIGxlbihyb3dzKSA8IDYxOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJzcHJlYWQgc2VyaWVzIHRvbyBzaG9ydDogIiArIHNpZCkKICAgICAgICB2YWxzID0gW3YgKiAxMDAuMCBmb3IgXywgdiBpbiByb3dzXSAgIyBPQVMgJSAtPiBicAogICAgICAgIHRpZXJzW25hbWVdID0gewogICAgICAgICAgICAiYnAiOiBfcm91bmQodmFsc1stMV0sIDApLAogICAgICAgICAgICAiY2hnNSI6IF9yb3VuZChjaGFuZ2UodmFscywgNSksIDApLCAiY2hnMjAiOiBfcm91bmQoY2hhbmdlKHZhbHMsIDIwKSwgMCksCiAgICAgICAgICAgICJjaGc2MCI6IF9yb3VuZChjaGFuZ2UodmFscywgNjApLCAwKSwKICAgICAgICAgICAgInNlcmllcyI6IFt7ImQiOiBkLCAidiI6IF9yb3VuZCh2ICogMTAwLjAsIDApfSBmb3IgZCwgdiBpbiByb3dzWy0yNjA6XV0sCiAgICAgICAgfQogICAgICAgIGFzX29mID0gcm93c1stMV1bMF0KICAgIGh5ID0gdGllcnNbIkhZIl0KICAgIHdpZGVuaW5nID0gKGh5WyJjaGcyMCJdIG9yIDApID4gMAogICAgZGlyZWN0aW9uID0gIuaTtOmXiiIgaWYgd2lkZW5pbmcgZWxzZSAi5pS256qEIgogICAgaWYgaHlbImJwIl0gPj0gNjAwOgogICAgICAgIGxldmVsLCBsYW1wID0gIumrmOWjk+WNgCIsICJiYWQiCiAgICBlbGlmIGh5WyJicCJdID49IDQ1MDoKICAgICAgICBsZXZlbCwgbGFtcCA9ICLlgY/pq5jmsLTlubMiLCAid2FybiIKICAgIGVsc2U6CiAgICAgICAgbGV2ZWwsIGxhbXAgPSAi5Y+v5o6n5rC05bmzIiwgImdvb2QiCiAgICBpZiB3aWRlbmluZyBhbmQgKGh5WyJjaGcyMCJdIG9yIDApID49IDI1OgogICAgICAgIGxhbXAgPSAid2FybiIgaWYgbGFtcCA9PSAiZ29vZCIgZWxzZSBsYW1wCiAgICBjb25jbHVzaW9uID0gKCLpq5jmlLbnm4rliKnlt64gIiArIGZvcm1hdChpbnQoaHlbImJwIl0pKSArICJicCDomZXmlrwiICsgbGV2ZWwgKwogICAgICAgICAgICAgICAgICAi77yM6L+RIDIwIOaXpSIgKyBkaXJlY3Rpb24gKyAiICIgKyBmb3JtYXQoYWJzKGludChoeVsiY2hnMjAiXSBvciAwKSkpICsgImJwIikKICAgIHJldHVybiB7CiAgICAgICAgInN0YXR1cyI6ICJvayIsICJhc19vZiI6IGFzX29mLCAidGllcnMiOiB0aWVycywgImxhbXAiOiBsYW1wLAogICAgICAgICJjb25jbHVzaW9uIjogY29uY2x1c2lvbiwKICAgICAgICAic291cmNlIjogIkZSRUQgT0FT77yIQkFNTCDns7vliJfvvInvvIzmlbjmk5rmu6/lvozntIQgMiDlgIvlt6XkvZzml6UiLAogICAgfQoKCmRlZiBidWlsZF9icmVhZHRoKGNsb3Nlcyk6CiAgICByb3dzID0gW10KICAgIGZvciB0LCBuYW1lIGluIFNFQ1RPUlM6CiAgICAgICAgcHRzID0gY2xvc2VzLmdldCh0KQogICAgICAgIGlmIG5vdCBwdHMgb3IgbGVuKHB0cykgPCAyMDA6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgdmFscyA9IFt2IGZvciBfLCB2IGluIHB0c10KICAgICAgICBjdXIgPSB2YWxzWy0xXQogICAgICAgIHM1MCA9IHNtYSh2YWxzLCA1MCkKICAgICAgICBzMjAwID0gc21hKHZhbHMsIDIwMCkKICAgICAgICByb3dzLmFwcGVuZCh7CiAgICAgICAgICAgICJ0IjogdCwgIm5hbWUiOiBuYW1lLAogICAgICAgICAgICAiZGlzdDUwIjogX3JvdW5kKChjdXIgLyBzNTAgLSAxKSAqIDEwMCwgMSkgaWYgczUwIGVsc2UgTm9uZSwKICAgICAgICAgICAgImRpc3QyMDAiOiBfcm91bmQoKGN1ciAvIHMyMDAgLSAxKSAqIDEwMCwgMSkgaWYgczIwMCBlbHNlIE5vbmUsCiAgICAgICAgICAgICJyZXQxbSI6IF9yb3VuZChwY3RfY2hhbmdlKHZhbHMsIDIxKSwgMSksCiAgICAgICAgfSkKICAgIGlmIGxlbihyb3dzKSA8IDg6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiYnJlYWR0aDogdG9vIGZldyBzZWN0b3JzIikKICAgIG41MCA9IHN1bSgxIGZvciByIGluIHJvd3MgaWYgKHJbImRpc3Q1MCJdIG9yIC0xKSA+PSAwKQogICAgbjIwMCA9IHN1bSgxIGZvciByIGluIHJvd3MgaWYgKHJbImRpc3QyMDAiXSBvciAtMSkgPj0gMCkKICAgIHA1MCA9IHJvdW5kKG41MCAvIGxlbihyb3dzKSAqIDEwMCkKICAgIHAyMDAgPSByb3VuZChuMjAwIC8gbGVuKHJvd3MpICogMTAwKQogICAgcnNwID0gY2xvc2VzLmdldCgiUlNQIikKICAgIHNweSA9IGNsb3Nlcy5nZXQoIlNQWSIpCiAgICByZWwgPSBOb25lCiAgICBpZiByc3AgYW5kIHNweToKICAgICAgICByZWwgPSBfcm91bmQoKHBjdF9jaGFuZ2UoW3YgZm9yIF8sIHYgaW4gcnNwXSwgMjEpIG9yIDApIC0KICAgICAgICAgICAgICAgICAgICAgKHBjdF9jaGFuZ2UoW3YgZm9yIF8sIHYgaW4gc3B5XSwgMjEpIG9yIDApLCAyKQogICAgbGFtcCA9ICJnb29kIiBpZiBwNTAgPj0gNjAgZWxzZSAoIndhcm4iIGlmIHA1MCA+PSA0NSBlbHNlICJiYWQiKQogICAgaGVhbHRoID0gIuWBpeW6tyIgaWYgbGFtcCA9PSAiZ29vZCIgZWxzZSAoIuWPg+W3riIgaWYgbGFtcCA9PSAid2FybiIgZWxzZSAi5YGP5byxIikKICAgIGNvbmNsdXNpb24gPSAoIjExIOWAi+adv+WhiuaciSAiICsgc3RyKG41MCkgKyAiIOWAi+S8geepqSA1MCDml6Xnt5rvvIgiICsgc3RyKHA1MCkgKwogICAgICAgICAgICAgICAgICAiJe+8ie+8jOW4guWvrCIgKyBoZWFsdGgpCiAgICByZXR1cm4gewogICAgICAgICJzdGF0dXMiOiAib2siLAogICAgICAgICJhc19vZiI6IGNsb3Nlc1siU1BZIl1bLTFdWzBdIGlmIGNsb3Nlcy5nZXQoIlNQWSIpIGVsc2Ugcm93c1swXVsidCJdLAogICAgICAgICJhYm92ZTUwX3BjdCI6IHA1MCwgImFib3ZlMjAwX3BjdCI6IHAyMDAsCiAgICAgICAgImFib3ZlNTBfbiI6IG41MCwgImFib3ZlMjAwX24iOiBuMjAwLCAiY291bnQiOiBsZW4ocm93cyksCiAgICAgICAgInJzcF9yZWxfMW0iOiByZWwsICJzZWN0b3JzIjogcm93cywgImxhbXAiOiBsYW1wLAogICAgICAgICJjb25jbHVzaW9uIjogY29uY2x1c2lvbiwKICAgICAgICAic291cmNlIjogIlhMIOadv+WhiiBFVEYg5pel57eaICsgUlNQL1NQWSDlu6PluqYiLAogICAgfQoKCmRlZiBidWlsZF9yb3RhdGlvbihjbG9zZXMpOgogICAgc3B5X3cgPSBibG9ja19jbG9zZXMoY2xvc2VzWyJTUFkiXSkKICAgIHNweV9tYXAgPSBkaWN0KHNweV93KQogICAgcm93cyA9IFtdCiAgICBmb3IgdCwgbmFtZSBpbiBTRUNUT1JTOgogICAgICAgIHB0cyA9IGNsb3Nlcy5nZXQodCkKICAgICAgICBpZiBub3QgcHRzOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHNlY193ID0gYmxvY2tfY2xvc2VzKHB0cykKICAgICAgICBycyA9IFsoZCwgdiAvIHNweV9tYXBbZF0pIGZvciBkLCB2IGluIHNlY193IGlmIGQgaW4gc3B5X21hcF0KICAgICAgICBpZiBsZW4ocnMpIDwgNDA6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgcHRzX3JyZyA9IHJyZ19wb2ludHMocnMpCiAgICAgICAgaWYgbm90IHB0c19ycmc6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgXywgcmF0aW8sIG1vbSA9IHB0c19ycmdbLTFdCiAgICAgICAgcm93cy5hcHBlbmQoewogICAgICAgICAgICAidCI6IHQsICJuYW1lIjogbmFtZSwgInJhdGlvIjogcmF0aW8sICJtb20iOiBtb20sCiAgICAgICAgICAgICJxdWFkcmFudCI6IHF1YWRyYW50KHJhdGlvLCBtb20pLAogICAgICAgICAgICAicXVhZHJhbnRfemgiOiBRVUFEUkFOVF9aSFtxdWFkcmFudChyYXRpbywgbW9tKV0sCiAgICAgICAgICAgICJ0cmFpbCI6IFt7IngiOiByLCAieSI6IG19IGZvciBfLCByLCBtIGluIHB0c19ycmdbLTI2Ol1dLAogICAgICAgIH0pCiAgICBpZiBsZW4ocm93cykgPCA4OgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoInJvdGF0aW9uOiB0b28gZmV3IHNlY3RvcnMiKQogICAgaW5zLCBvdXRzLCBzZW50ZW5jZSA9IGZsb3dfc2VudGVuY2Uocm93cykKICAgIGxlYWQgPSBzdW0oMSBmb3IgciBpbiByb3dzIGlmIHJbInF1YWRyYW50Il0gaW4gKCJsZWFkaW5nIiwgImltcHJvdmluZyIpKQogICAgbGFtcCA9ICJnb29kIiBpZiBsZWFkID49IDYgZWxzZSAoIndhcm4iIGlmIGxlYWQgPj0gNCBlbHNlICJiYWQiKQogICAgcmV0dXJuIHsKICAgICAgICAic3RhdHVzIjogIm9rIiwgImFzX29mIjogY2xvc2VzWyJTUFkiXVstMV1bMF0sCiAgICAgICAgInNlY3RvcnMiOiByb3dzLCAiZmxvd19pbiI6IGlucywgImZsb3dfb3V0Ijogb3V0cywgImxhbXAiOiBsYW1wLAogICAgICAgICJjb25jbHVzaW9uIjogc2VudGVuY2UsCiAgICAgICAgInNvdXJjZSI6ICJYTCDlsI0gU1BZIOmAsee3muebuOWwjeW8t+W8se+8iFJSR++8jDI2IOmAsei7jOi3oe+8iSIsCiAgICB9CgoKZGVmIGJ1aWxkX21vbWVudHVtKGNsb3Nlcyk6CiAgICByb3dzID0gW10KICAgIGZvciB0LCBuYW1lIGluIElORElDRVM6CiAgICAgICAgcHRzID0gY2xvc2VzLmdldCh0KQogICAgICAgIGlmIG5vdCBwdHMgb3IgbGVuKHB0cykgPCAyMDA6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgdmFscyA9IFt2IGZvciBfLCB2IGluIHB0c10KICAgICAgICBjdXIgPSB2YWxzWy0xXQoKICAgICAgICBkZWYgZGlzdChuKToKICAgICAgICAgICAgcyA9IHNtYSh2YWxzLCBuKQogICAgICAgICAgICByZXR1cm4gX3JvdW5kKChjdXIgLyBzIC0gMSkgKiAxMDAsIDEpIGlmIHMgZWxzZSBOb25lCgogICAgICAgIHJvd3MuYXBwZW5kKHsKICAgICAgICAgICAgInQiOiB0LCAibmFtZSI6IG5hbWUsICJwcmljZSI6IF9yb3VuZChjdXIpLAogICAgICAgICAgICAiZGlzdDIwIjogZGlzdCgyMCksICJkaXN0NTAiOiBkaXN0KDUwKSwgImRpc3QyMDAiOiBkaXN0KDIwMCksCiAgICAgICAgICAgICJyZXQxbSI6IF9yb3VuZChwY3RfY2hhbmdlKHZhbHMsIDIxKSwgMSksCiAgICAgICAgICAgICJyZXQzbSI6IF9yb3VuZChwY3RfY2hhbmdlKHZhbHMsIDYzKSwgMSksCiAgICAgICAgICAgICJyZXQ2bSI6IF9yb3VuZChwY3RfY2hhbmdlKHZhbHMsIDEyNiksIDEpLAogICAgICAgICAgICAicnNpIjogX3JvdW5kKHJzaSh2YWxzKSwgMCksCiAgICAgICAgfSkKICAgIGlmIGxlbihyb3dzKSA8IGxlbihJTkRJQ0VTKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJtb21lbnR1bTogaW5kaWNlcyBtaXNzaW5nIikKICAgIGFib3ZlID0gc3VtKDEgZm9yIHIgaW4gcm93cyBpZiAoclsiZGlzdDIwMCJdIG9yIC0xKSA+PSAwKQogICAgbGFtcCA9ICJnb29kIiBpZiBhYm92ZSA9PSBsZW4ocm93cykgZWxzZSAoIndhcm4iIGlmIGFib3ZlID49IDIgZWxzZSAiYmFkIikKICAgIGlmIGFib3ZlID09IGxlbihyb3dzKToKICAgICAgICBjb25jbHVzaW9uID0gIuWbm+Wkp+aMh+aVuOWFqOS8gSAyMDAg5pel57ea5LmL5LiK77yM5Lit5pyf5YuV6YeP5L+d5oyB5ZCR5LiKIgogICAgZWxpZiBhYm92ZSA9PSAwOgogICAgICAgIGNvbmNsdXNpb24gPSAi5Zub5aSn5oyH5pW45YWo6LeM56m/IDIwMCDml6Xnt5rvvIzkuK3mnJ/li5Xph4/ovYnlvLEiCiAgICBlbHNlOgogICAgICAgIGNvbmNsdXNpb24gPSAoc3RyKGxlbihyb3dzKSkgKyAiIOWkp+aMh+aVuOaciSAiICsgc3RyKGFib3ZlKSArCiAgICAgICAgICAgICAgICAgICAgICAiIOWAi+S8geepqSAyMDAg5pel57ea77yM5YuV6YeP5YiG5YyWIikKICAgIHJldHVybiB7CiAgICAgICAgInN0YXR1cyI6ICJvayIsICJhc19vZiI6IGNsb3Nlc1tyb3dzWzBdWyJ0Il1dWy0xXVswXSwKICAgICAgICAiaW5kaWNlcyI6IHJvd3MsICJsYW1wIjogbGFtcCwgImNvbmNsdXNpb24iOiBjb25jbHVzaW9uLAogICAgICAgICJzb3VyY2UiOiAi5oyH5pW4IEVURiDml6Xnt5rvvIhTTUEgKyBSU0kgMTTvvIkiLAogICAgfQoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIG1haW4KCmRlZiBidWlsZF9hbGwoZnJlZD1Ob25lLCBjbG9zZXM9Tm9uZSk6CiAgICBpZiBmcmVkIGlzIE5vbmU6CiAgICAgICAgZnJlZCA9IHt9CiAgICAgICAgZm9yIHNpZCBpbiBGUkVEX0lEUzoKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgZnJlZFtzaWRdID0gZmV0Y2hfZnJlZChzaWQpCiAgICAgICAgICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZXhjOiAgIyBvbmUgZGVhZCBzZXJpZXMgbXVzdCBub3Qga2lsbCB0aGUgcmVzdAogICAgICAgICAgICAgICAgcHJpbnQoIltyaXNrX3BhbmVsc10gRlJFRCAiICsgc2lkICsgIiBmYWlsZWQ6ICIgKyByZXByKGV4YyksCiAgICAgICAgICAgICAgICAgICAgICBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgICAgICAgICBmcmVkW3NpZF0gPSBbXQogICAgaWYgY2xvc2VzIGlzIE5vbmU6CiAgICAgICAgdGlja2VycyA9IFt0IGZvciB0LCBfIGluIFNFQ1RPUlNdICsgW3QgZm9yIHQsIF8gaW4gSU5ESUNFU10gKyBbIlJTUCJdCiAgICAgICAgdHJ5OgogICAgICAgICAgICBjbG9zZXMgPSBmZXRjaF9jbG9zZXMoc29ydGVkKHNldCh0aWNrZXJzKSkpCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleGM6CiAgICAgICAgICAgIHByaW50KCJbcmlza19wYW5lbHNdIHByaWNlIGZldGNoIGZhaWxlZDogIiArIHJlcHIoZXhjKSwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgICAgICBjbG9zZXMgPSB7fQogICAgYnVpbGRlcnMgPSBbCiAgICAgICAgKCJ5aWVsZF9jdXJ2ZSIsIGxhbWJkYTogYnVpbGRfeWllbGRfY3VydmUoZnJlZCkpLAogICAgICAgICgiY3JlZGl0X3NwcmVhZHMiLCBsYW1iZGE6IGJ1aWxkX2NyZWRpdF9zcHJlYWRzKGZyZWQpKSwKICAgICAgICAoImJyZWFkdGgiLCBsYW1iZGE6IGJ1aWxkX2JyZWFkdGgoY2xvc2VzKSksCiAgICAgICAgKCJyb3RhdGlvbiIsIGxhbWJkYTogYnVpbGRfcm90YXRpb24oY2xvc2VzKSksCiAgICAgICAgKCJtb21lbnR1bSIsIGxhbWJkYTogYnVpbGRfbW9tZW50dW0oY2xvc2VzKSksCiAgICBdCiAgICBwYW5lbHMgPSB7fQogICAgZm9yIGtleSwgZm4gaW4gYnVpbGRlcnM6CiAgICAgICAgdHJ5OgogICAgICAgICAgICBwYW5lbHNba2V5XSA9IGZuKCkKICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGV4YzogICMgZGVncmFkZSwgbmV2ZXIgYnJlYWsgdGhlIHBhZ2UKICAgICAgICAgICAgcHJpbnQoIltyaXNrX3BhbmVsc10gcGFuZWwgIiArIGtleSArICIgZmFpbGVkOiAiICsgcmVwcihleGMpLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgICAgIHBhbmVsc1trZXldID0geyJzdGF0dXMiOiAicGVuZGluZyJ9CiAgICBub3dfdXRjID0gZGF0ZXRpbWUubm93KHRpbWV6b25lLnV0YykKICAgIGhrdCA9IG5vd191dGMuYXN0aW1lem9uZShweXR6LnRpbWV6b25lKCJBc2lhL0hvbmdfS29uZyIpKQogICAgcmV0dXJuIHsKICAgICAgICAiZ2VuZXJhdGVkX2F0Ijogbm93X3V0Yy5pc29mb3JtYXQoKSwKICAgICAgICAiZ2VuZXJhdGVkX2F0X2hrdCI6IGhrdC5zdHJmdGltZSgiJVktJW0tJWQgJUg6JU0gSEtUIiksCiAgICAgICAgImdlbmVyYXRlZF9mb3JfbnkiOiBub3dfdXRjLmFzdGltZXpvbmUoCiAgICAgICAgICAgIHB5dHoudGltZXpvbmUoIkFtZXJpY2EvTmV3X1lvcmsiKSkuc3RyZnRpbWUoIiVZLSVtLSVkIiksCiAgICAgICAgInBhbmVscyI6IHBhbmVscywKICAgIH0KCgpkZWYgbWFpbigpOgogICAgcGFyc2VyID0gYXJncGFyc2UuQXJndW1lbnRQYXJzZXIoKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1mb3JjZSIsIGFjdGlvbj0ic3RvcmVfdHJ1ZSIsCiAgICAgICAgICAgICAgICAgICAgICAgIGhlbHA9InJlY29tcHV0ZSBldmVuIGlmIHRvZGF5J3MgZmlsZSBleGlzdHMiKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKICAgIG55X3RvZGF5ID0gZGF0ZXRpbWUubm93KHB5dHoudGltZXpvbmUoIkFtZXJpY2EvTmV3X1lvcmsiKSkuc3RyZnRpbWUoIiVZLSVtLSVkIikKICAgIGlmIG5vdCBhcmdzLmZvcmNlIGFuZCBPVVRfUEFUSC5leGlzdHMoKToKICAgICAgICB0cnk6CiAgICAgICAgICAgIGV4aXN0aW5nID0ganNvbi5sb2FkcyhPVVRfUEFUSC5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikpCiAgICAgICAgICAgIGlmIGV4aXN0aW5nLmdldCgiZ2VuZXJhdGVkX2Zvcl9ueSIpID09IG55X3RvZGF5OgogICAgICAgICAgICAgICAgcHJpbnQoIltyaXNrX3BhbmVsc10gYWxyZWFkeSBnZW5lcmF0ZWQgZm9yIE5ZICIgKyBueV90b2RheSArICI7IHNraXBwaW5nIikKICAgICAgICAgICAgICAgIHJldHVybiAwCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICAgICAgcGFzcwogICAgcGF5bG9hZCA9IGJ1aWxkX2FsbCgpCiAgICBPVVRfUEFUSC5wYXJlbnQubWtkaXIocGFyZW50cz1UcnVlLCBleGlzdF9vaz1UcnVlKQogICAgT1VUX1BBVEgud3JpdGVfdGV4dChqc29uLmR1bXBzKHBheWxvYWQsIGVuc3VyZV9hc2NpaT1GYWxzZSwgaW5kZW50PTEpLAogICAgICAgICAgICAgICAgICAgICAgICBlbmNvZGluZz0idXRmLTgiKQogICAgb2sgPSBbayBmb3IgaywgdiBpbiBwYXlsb2FkWyJwYW5lbHMiXS5pdGVtcygpIGlmIHYuZ2V0KCJzdGF0dXMiKSA9PSAib2siXQogICAgcHJpbnQoIltyaXNrX3BhbmVsc10gd3JvdGUgIiArIHN0cihPVVRfUEFUSCkgKyAiIHBhbmVscyBvazogIiArICIsICIuam9pbihvaykpCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBzeXMuZXhpdChtYWluKCkpCg==
+#!/usr/bin/env python3
+"""Risk Panels builder — daily macro / sector risk panels for the dashboard.
+
+Display-only layer: computes five standalone risk panels (yield curve,
+credit spreads, breadth, sector rotation, index momentum) and writes
+data/risk_panels.json for index.html to render. It NEVER feeds the ML
+score, signal selection, the composite Correction Risk score, or emails.
+
+Data sources (all free, no API key):
+  - FRED fredgraph CSV: DGS10, DGS2, BAMLC0A0CM (IG OAS), BAMLH0A0HYM2
+    (HY OAS), BAMLH0A3HYC (CCC OAS). FRED lags ~2 business days; every
+    panel carries its own as-of date and the UI labels it.
+  - yfinance daily closes (same source as scanner.py): the 11 XL sector
+    ETFs + SPY / QQQ / VTI / IWM / RSP.
+
+Freshness guard: the scan workflow runs every ~30 minutes, but these are
+daily series. If data/risk_panels.json was already generated for the
+current New York date, the script exits without recomputing (use --force
+to override). Every panel is built inside its own try/except: a failed
+source degrades that panel to {"status": "pending"} instead of breaking
+the file or the page.
+"""
+
+import argparse
+import csv
+import io
+import json
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytz
+
+ROOT = Path(__file__).resolve().parent
+OUT_PATH = ROOT / "data" / "risk_panels.json"
+
+SECTORS = [
+    ("XLK", "科技"), ("XLF", "金融"), ("XLE", "能源"), ("XLV", "醫療"),
+    ("XLI", "工業"), ("XLY", "非必需消費"), ("XLP", "必需消費"),
+    ("XLB", "物料"), ("XLU", "公用"), ("XLRE", "房地產"), ("XLC", "通訊"),
+]
+INDICES = [
+    ("SPY", "標普 500"), ("QQQ", "納指 100"),
+    ("VTI", "全美市場"), ("IWM", "羅素 2000"),
+]
+FRED_IDS = ["DGS10", "DGS2", "BAMLC0A0CM", "BAMLH0A0HYM2", "BAMLH0A3HYC"]
+
+
+# ---------------------------------------------------------------- fetchers
+
+def parse_fred_csv(text, series_id):
+    """Parse a fredgraph CSV body into [(date_str, float)] ascending.
+
+    The date column header is "observation_date" on current FRED (older
+    exports used "DATE"); take the first column positionally instead of
+    trusting either name.
+    """
+    rows = []
+    for row in csv.DictReader(io.StringIO(text)):
+        if series_id not in row:
+            continue
+        raw = (row.get(series_id) or "").strip()
+        if raw in ("", "."):
+            continue
+        try:
+            date_str = next(iter(row.values())).strip()
+            rows.append((date_str, float(raw)))
+        except (StopIteration, ValueError):
+            continue
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
+def fetch_fred(series_id, days=900):
+    """Return [(date_str, float)] ascending from FRED fredgraph CSV."""
+    cosd = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series_id + "&cosd=" + cosd
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    text = None
+    last_exc = None
+    for _attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                text = resp.read().decode("utf-8")
+            break
+        except Exception as exc:  # transient network/proxy stalls: retry
+            last_exc = exc
+    if text is None:
+        raise last_exc
+    return parse_fred_csv(text, series_id)
+
+
+def fetch_closes(tickers, period="2y"):
+    """Return {ticker: [(date_str, close)]} using yfinance daily closes."""
+    import yfinance as yf
+
+    df = yf.download(
+        tickers, period=period, interval="1d",
+        auto_adjust=False, progress=False, threads=True,
+    )
+    closes = {}
+    close_frame = df["Close"] if "Close" in df else df
+    for t in tickers:
+        try:
+            series = close_frame[t].dropna()
+        except Exception:
+            continue
+        pts = [
+            (idx.strftime("%Y-%m-%d"), float(val))
+            for idx, val in series.items()
+            if val and float(val) > 0
+        ]
+        if pts:
+            closes[t] = pts
+    return closes
+
+
+# ------------------------------------------------------------ pure helpers
+
+def sma(values, n):
+    if len(values) < n or n <= 0:
+        return None
+    return sum(values[-n:]) / n
+
+
+def change(values, n):
+    """value[-1] - value[-1-n]; None when the series is too short."""
+    if len(values) <= n:
+        return None
+    return values[-1] - values[-1 - n]
+
+
+def pct_change(values, n):
+    if len(values) <= n or values[-1 - n] == 0:
+        return None
+    return (values[-1] / values[-1 - n] - 1.0) * 100.0
+
+
+def rsi(closes, period=14):
+    """Wilder RSI on a close series; None when too short."""
+    if len(closes) <= period:
+        return None
+    gains, losses = [], []
+    for i in range(1, len(closes)):
+        d = closes[i] - closes[i - 1]
+        gains.append(max(d, 0.0))
+        losses.append(max(-d, 0.0))
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
+    for i in range(period, len(gains)):
+        avg_gain = (avg_gain * (period - 1) + gains[i]) / period
+        avg_loss = (avg_loss * (period - 1) + losses[i]) / period
+    if avg_loss == 0:
+        return 100.0
+    rs = avg_gain / avg_loss
+    return 100.0 - 100.0 / (1.0 + rs)
+
+
+def spread_series(dgs10, dgs2):
+    """2s10s = DGS10 - DGS2 on common dates only. [(date, pct)] ascending."""
+    m10 = dict(dgs10)
+    m2 = dict(dgs2)
+    common = sorted(set(m10) & set(m2))
+    return [(d, m10[d] - m2[d]) for d in common]
+
+
+def quadrant(ratio, mom):
+    """RRG quadrant key from RS-Ratio / RS-Momentum (100 = benchmark line)."""
+    if ratio >= 100 and mom >= 100:
+        return "leading"
+    if ratio >= 100 and mom < 100:
+        return "weakening"
+    if ratio < 100 and mom < 100:
+        return "lagging"
+    return "improving"
+
+
+QUADRANT_ZH = {
+    "leading": "領先", "improving": "改善中",
+    "weakening": "轉弱", "lagging": "落後",
+}
+
+
+def rrg_points(weekly_rs):
+    """JdK-style RS-Ratio / RS-Momentum from a weekly relative-strength series.
+
+    RS-Ratio  = 100 * RS / SMA(RS, 10w)          (level vs its own trend)
+    RS-Mom    = 100 + (RS-Ratio - RS-Ratio[-4w]) (is relative strength
+                accelerating? A ratio-of-SMA momentum hovers at 100 and
+                flips quadrants on noise, so the 4-week point change of
+                the ratio is used instead.)
+    Returns [(date, ratio, momentum)] for weeks where both are defined.
+    """
+    vals = [v for _, v in weekly_rs]
+    dates = [d for d, _ in weekly_rs]
+    ratios = []
+    for i in range(len(vals)):
+        base = sma(vals[: i + 1], 10) if i >= 9 else None
+        ratios.append(100.0 * vals[i] / base if base else None)
+    out = []
+    for i in range(len(vals)):
+        if ratios[i] is None or i < 13 or ratios[i - 4] is None:
+            continue
+        mom = 100.0 + (ratios[i] - ratios[i - 4])
+        out.append((dates[i], round(ratios[i], 2), round(mom, 2)))
+    return out
+
+
+def block_closes(points, block=5):
+    """Sample every `block` trading days, anchored on the latest close.
+
+    Anchoring from the end keeps spacing uniform (ISO-week resampling
+    leaves a 1-day stub week at the tail, which whipsaws the RRG point).
+    """
+    if len(points) <= block:
+        return list(points)
+    return points[::-1][::block][::-1]
+
+
+def flow_sentence(sector_rows):
+    """sector_rows: [{t, ratio, mom}] -> (flow_in, flow_out, sentence)."""
+    scored = []
+    for r in sector_rows:
+        score = (r["ratio"] - 100.0) + (r["mom"] - 100.0)
+        scored.append((score, r))
+    ins = [r["t"] for s, r in sorted(scored, key=lambda x: -x[0])
+           if r["mom"] >= 100 and s > 0][:3]
+    outs = [r["t"] for s, r in sorted(scored, key=lambda x: x[0])
+            if r["mom"] < 100 and s < 0][:3]
+    if ins and outs:
+        sentence = "錢正由 " + "、".join(outs) + " 流出，流入 " + "、".join(ins)
+    elif ins:
+        sentence = "資金流入 " + "、".join(ins) + "，未見明顯流出來源"
+    elif outs:
+        sentence = "資金流出 " + "、".join(outs) + "，未見明顯承接板塊"
+    else:
+        sentence = "板塊輪動未見明顯方向，資金未有大規模換馬"
+    return ins, outs, sentence
+
+
+def _round(x, nd=2):
+    return None if x is None else round(float(x), nd)
+
+
+# ------------------------------------------------------------------ panels
+
+def build_yield_curve(fred):
+    series = spread_series(fred["DGS10"], fred["DGS2"])
+    if len(series) < 61:
+        raise ValueError("2s10s series too short")
+    vals = [v for _, v in series]
+    cur = vals[-1]
+    d10 = dict(fred["DGS10"])
+    d2 = dict(fred["DGS2"])
+    as_of = series[-1][0]
+    if cur < 0:
+        state, lamp = "inverted", "bad"
+        conclusion = "2s10s 倒掛 " + format(cur, "+.2f") + "%，曲線在零軸之下，衰退警號未除"
+    elif cur < 0.25:
+        state, lamp = "flat", "warn"
+        conclusion = ("2s10s 只剩 " + format(cur, "+.2f") +
+                      "%，曲線偏平貼近零軸，未倒掛但緩衝好薄")
+    else:
+        state, lamp = "normal", "good"
+        conclusion = "2s10s " + format(cur, "+.2f") + "%，曲線正常向上，斜率緩衝充足"
+    return {
+        "status": "ok", "as_of": as_of, "state": state, "lamp": lamp,
+        "current_pct": _round(cur),
+        "dgs10": _round(d10[as_of]), "dgs2": _round(d2[as_of]),
+        "changes": {
+            "d5": _round(change(vals, 5)), "d20": _round(change(vals, 20)),
+            "d60": _round(change(vals, 60)),
+        },
+        "series": [{"d": d, "v": _round(v)} for d, v in series[-260:]],
+        "conclusion": conclusion,
+        "source": "FRED DGS10 − DGS2（同日相減）",
+    }
+
+
+def build_credit_spreads(fred):
+    tiers_spec = [("IG", "BAMLC0A0CM"), ("HY", "BAMLH0A0HYM2"), ("CCC", "BAMLH0A3HYC")]
+    tiers = {}
+    as_of = None
+    for name, sid in tiers_spec:
+        rows = fred[sid]
+        if len(rows) < 61:
+            raise ValueError("spread series too short: " + sid)
+        vals = [v * 100.0 for _, v in rows]  # OAS % -> bp
+        tiers[name] = {
+            "bp": _round(vals[-1], 0),
+            "chg5": _round(change(vals, 5), 0), "chg20": _round(change(vals, 20), 0),
+            "chg60": _round(change(vals, 60), 0),
+            "series": [{"d": d, "v": _round(v * 100.0, 0)} for d, v in rows[-260:]],
+        }
+        as_of = rows[-1][0]
+    hy = tiers["HY"]
+    widening = (hy["chg20"] or 0) > 0
+    direction = "擴闊" if widening else "收窄"
+    if hy["bp"] >= 600:
+        level, lamp = "高壓區", "bad"
+    elif hy["bp"] >= 450:
+        level, lamp = "偏高水平", "warn"
+    else:
+        level, lamp = "可控水平", "good"
+    if widening and (hy["chg20"] or 0) >= 25:
+        lamp = "warn" if lamp == "good" else lamp
+    conclusion = ("高收益利差 " + format(int(hy["bp"])) + "bp 處於" + level +
+                  "，近 20 日" + direction + " " + format(abs(int(hy["chg20"] or 0))) + "bp")
+    return {
+        "status": "ok", "as_of": as_of, "tiers": tiers, "lamp": lamp,
+        "conclusion": conclusion,
+        "source": "FRED OAS（BAML 系列），數據滯後約 2 個工作日",
+    }
+
+
+def build_breadth(closes):
+    rows = []
+    for t, name in SECTORS:
+        pts = closes.get(t)
+        if not pts or len(pts) < 200:
+            continue
+        vals = [v for _, v in pts]
+        cur = vals[-1]
+        s50 = sma(vals, 50)
+        s200 = sma(vals, 200)
+        rows.append({
+            "t": t, "name": name,
+            "dist50": _round((cur / s50 - 1) * 100, 1) if s50 else None,
+            "dist200": _round((cur / s200 - 1) * 100, 1) if s200 else None,
+            "ret1m": _round(pct_change(vals, 21), 1),
+        })
+    if len(rows) < 8:
+        raise ValueError("breadth: too few sectors")
+    n50 = sum(1 for r in rows if (r["dist50"] or -1) >= 0)
+    n200 = sum(1 for r in rows if (r["dist200"] or -1) >= 0)
+    p50 = round(n50 / len(rows) * 100)
+    p200 = round(n200 / len(rows) * 100)
+    rsp = closes.get("RSP")
+    spy = closes.get("SPY")
+    rel = None
+    if rsp and spy:
+        rel = _round((pct_change([v for _, v in rsp], 21) or 0) -
+                     (pct_change([v for _, v in spy], 21) or 0), 2)
+    lamp = "good" if p50 >= 60 else ("warn" if p50 >= 45 else "bad")
+    health = "健康" if lamp == "good" else ("參差" if lamp == "warn" else "偏弱")
+    conclusion = ("11 個板塊有 " + str(n50) + " 個企穩 50 日線（" + str(p50) +
+                  "%），市寬" + health)
+    return {
+        "status": "ok",
+        "as_of": closes["SPY"][-1][0] if closes.get("SPY") else rows[0]["t"],
+        "above50_pct": p50, "above200_pct": p200,
+        "above50_n": n50, "above200_n": n200, "count": len(rows),
+        "rsp_rel_1m": rel, "sectors": rows, "lamp": lamp,
+        "conclusion": conclusion,
+        "source": "XL 板塊 ETF 日線 + RSP/SPY 廣度",
+    }
+
+
+def build_rotation(closes):
+    spy_w = block_closes(closes["SPY"])
+    spy_map = dict(spy_w)
+    rows = []
+    for t, name in SECTORS:
+        pts = closes.get(t)
+        if not pts:
+            continue
+        sec_w = block_closes(pts)
+        rs = [(d, v / spy_map[d]) for d, v in sec_w if d in spy_map]
+        if len(rs) < 40:
+            continue
+        pts_rrg = rrg_points(rs)
+        if not pts_rrg:
+            continue
+        _, ratio, mom = pts_rrg[-1]
+        rows.append({
+            "t": t, "name": name, "ratio": ratio, "mom": mom,
+            "quadrant": quadrant(ratio, mom),
+            "quadrant_zh": QUADRANT_ZH[quadrant(ratio, mom)],
+            "trail": [{"x": r, "y": m} for _, r, m in pts_rrg[-26:]],
+        })
+    if len(rows) < 8:
+        raise ValueError("rotation: too few sectors")
+    ins, outs, sentence = flow_sentence(rows)
+    lead = sum(1 for r in rows if r["quadrant"] in ("leading", "improving"))
+    lamp = "good" if lead >= 6 else ("warn" if lead >= 4 else "bad")
+    return {
+        "status": "ok", "as_of": closes["SPY"][-1][0],
+        "sectors": rows, "flow_in": ins, "flow_out": outs, "lamp": lamp,
+        "conclusion": sentence,
+        "source": "XL 對 SPY 週線相對強弱（RRG，26 週軌跡）",
+    }
+
+
+def build_momentum(closes):
+    rows = []
+    for t, name in INDICES:
+        pts = closes.get(t)
+        if not pts or len(pts) < 200:
+            continue
+        vals = [v for _, v in pts]
+        cur = vals[-1]
+
+        def dist(n):
+            s = sma(vals, n)
+            return _round((cur / s - 1) * 100, 1) if s else None
+
+        rows.append({
+            "t": t, "name": name, "price": _round(cur),
+            "dist20": dist(20), "dist50": dist(50), "dist200": dist(200),
+            "ret1m": _round(pct_change(vals, 21), 1),
+            "ret3m": _round(pct_change(vals, 63), 1),
+            "ret6m": _round(pct_change(vals, 126), 1),
+            "rsi": _round(rsi(vals), 0),
+        })
+    if len(rows) < len(INDICES):
+        raise ValueError("momentum: indices missing")
+    above = sum(1 for r in rows if (r["dist200"] or -1) >= 0)
+    lamp = "good" if above == len(rows) else ("warn" if above >= 2 else "bad")
+    if above == len(rows):
+        conclusion = "四大指數全企 200 日線之上，中期動量保持向上"
+    elif above == 0:
+        conclusion = "四大指數全跌穿 200 日線，中期動量轉弱"
+    else:
+        conclusion = (str(len(rows)) + " 大指數有 " + str(above) +
+                      " 個企穩 200 日線，動量分化")
+    return {
+        "status": "ok", "as_of": closes[rows[0]["t"]][-1][0],
+        "indices": rows, "lamp": lamp, "conclusion": conclusion,
+        "source": "指數 ETF 日線（SMA + RSI 14）",
+    }
+
+
+# --------------------------------------------------------------------- main
+
+def build_all(fred=None, closes=None):
+    if fred is None:
+        fred = {}
+        for sid in FRED_IDS:
+            try:
+                fred[sid] = fetch_fred(sid)
+            except Exception as exc:  # one dead series must not kill the rest
+                print("[risk_panels] FRED " + sid + " failed: " + repr(exc),
+                      file=sys.stderr)
+                fred[sid] = []
+    if closes is None:
+        tickers = [t for t, _ in SECTORS] + [t for t, _ in INDICES] + ["RSP"]
+        try:
+            closes = fetch_closes(sorted(set(tickers)))
+        except Exception as exc:
+            print("[risk_panels] price fetch failed: " + repr(exc), file=sys.stderr)
+            closes = {}
+    builders = [
+        ("yield_curve", lambda: build_yield_curve(fred)),
+        ("credit_spreads", lambda: build_credit_spreads(fred)),
+        ("breadth", lambda: build_breadth(closes)),
+        ("rotation", lambda: build_rotation(closes)),
+        ("momentum", lambda: build_momentum(closes)),
+    ]
+    panels = {}
+    for key, fn in builders:
+        try:
+            panels[key] = fn()
+        except Exception as exc:  # degrade, never break the page
+            print("[risk_panels] panel " + key + " failed: " + repr(exc), file=sys.stderr)
+            panels[key] = {"status": "pending"}
+    now_utc = datetime.now(timezone.utc)
+    hkt = now_utc.astimezone(pytz.timezone("Asia/Hong_Kong"))
+    return {
+        "generated_at": now_utc.isoformat(),
+        "generated_at_hkt": hkt.strftime("%Y-%m-%d %H:%M HKT"),
+        "generated_for_ny": now_utc.astimezone(
+            pytz.timezone("America/New_York")).strftime("%Y-%m-%d"),
+        "panels": panels,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--force", action="store_true",
+                        help="recompute even if today's file exists")
+    args = parser.parse_args()
+    ny_today = datetime.now(pytz.timezone("America/New_York")).strftime("%Y-%m-%d")
+    if not args.force and OUT_PATH.exists():
+        try:
+            existing = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            if existing.get("generated_for_ny") == ny_today:
+                print("[risk_panels] already generated for NY " + ny_today + "; skipping")
+                return 0
+        except Exception:
+            pass
+    payload = build_all()
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=1),
+                        encoding="utf-8")
+    ok = [k for k, v in payload["panels"].items() if v.get("status") == "ok"]
+    print("[risk_panels] wrote " + str(OUT_PATH) + " panels ok: " + ", ".join(ok))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

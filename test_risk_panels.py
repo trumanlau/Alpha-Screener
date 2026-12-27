@@ -1,1 +1,206 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJVbml0IHRlc3RzIGZvciByaXNrX3BhbmVscy5weSDigJQgcHVyZSBjb21wdXRhdGlvbiArIGRlZ3JhZGF0aW9uIHBhdGhzLiIiIgoKaW1wb3J0IG1hdGgKZnJvbSBkYXRldGltZSBpbXBvcnQgZGF0ZXRpbWUsIHRpbWVkZWx0YQoKaW1wb3J0IHJpc2tfcGFuZWxzIGFzIHJwCgoKZGVmIF9kYXRlcyhuLCBzdGFydD0iMjAyNC0wMS0wMiIpOgogICAgZDAgPSBkYXRldGltZS5zdHJwdGltZShzdGFydCwgIiVZLSVtLSVkIikKICAgIG91dCwgZCA9IFtdLCBkMAogICAgd2hpbGUgbGVuKG91dCkgPCBuOgogICAgICAgIGlmIGQud2Vla2RheSgpIDwgNToKICAgICAgICAgICAgb3V0LmFwcGVuZChkLnN0cmZ0aW1lKCIlWS0lbS0lZCIpKQogICAgICAgIGQgKz0gdGltZWRlbHRhKGRheXM9MSkKICAgIHJldHVybiBvdXQKCgpkZWYgX3NlcmllcyhuLCBmbiwgc3RhcnQ9IjIwMjQtMDEtMDIiKToKICAgIHJldHVybiBbKGQsIGZuKGkpKSBmb3IgaSwgZCBpbiBlbnVtZXJhdGUoX2RhdGVzKG4sIHN0YXJ0KSldCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIHNwcmVhZCAoMnMxMHMpCgpkZWYgdGVzdF9zcHJlYWRfc2VyaWVzX3VzZXNfY29tbW9uX2RhdGVzX29ubHkoKToKICAgIGQxMCA9IF9zZXJpZXMoMTAsIGxhbWJkYSBpOiA1LjApCiAgICBkMiA9IF9zZXJpZXMoOCwgbGFtYmRhIGk6IDQuNSwgc3RhcnQ9IjIwMjQtMDEtMDQiKSAgIyBzaGlmdGVkIGNhbGVuZGFyCiAgICBvdXQgPSBycC5zcHJlYWRfc2VyaWVzKGQxMCwgZDIpCiAgICBhc3NlcnQgb3V0LCAiZXhwZWN0ZWQgb3ZlcmxhcHBpbmcgZGF0ZXMiCiAgICBhc3NlcnQgYWxsKGFicyh2IC0gMC41KSA8IDFlLTkgZm9yIF8sIHYgaW4gb3V0KQogICAgYXNzZXJ0IFtkIGZvciBkLCBfIGluIG91dF0gPT0gc29ydGVkKGQgZm9yIGQsIF8gaW4gb3V0KQoKCmRlZiB0ZXN0X3lpZWxkX2N1cnZlX2ZsYXRfY29uY2x1c2lvbigpOgogICAgZnJlZCA9IHsKICAgICAgICAiREdTMTAiOiBfc2VyaWVzKDMwMCwgbGFtYmRhIGk6IDUuMDIpLAogICAgICAgICJER1MyIjogX3NlcmllcygzMDAsIGxhbWJkYSBpOiA0Ljg1KSwKICAgICAgICAiQkFNTEMwQTBDTSI6IFtdLCAiQkFNTEgwQTBIWU0yIjogW10sICJCQU1MSDBBM0hZQyI6IFtdLAogICAgfQogICAgcCA9IHJwLmJ1aWxkX3lpZWxkX2N1cnZlKGZyZWQpCiAgICBhc3NlcnQgcFsic3RhdHVzIl0gPT0gIm9rIgogICAgYXNzZXJ0IGFicyhwWyJjdXJyZW50X3BjdCJdIC0gMC4xNykgPCAwLjAxMQogICAgYXNzZXJ0IHBbInN0YXRlIl0gPT0gImZsYXQiIGFuZCBwWyJsYW1wIl0gPT0gIndhcm4iCiAgICBhc3NlcnQgIuWBj+W5syIgaW4gcFsiY29uY2x1c2lvbiJdCgoKZGVmIHRlc3RfeWllbGRfY3VydmVfaW52ZXJ0ZWRfY29uY2x1c2lvbigpOgogICAgZnJlZCA9IHsKICAgICAgICAiREdTMTAiOiBfc2VyaWVzKDMwMCwgbGFtYmRhIGk6IDQuMDApLAogICAgICAgICJER1MyIjogX3NlcmllcygzMDAsIGxhbWJkYSBpOiA0LjYwKSwKICAgICAgICAiQkFNTEMwQTBDTSI6IFtdLCAiQkFNTEgwQTBIWU0yIjogW10sICJCQU1MSDBBM0hZQyI6IFtdLAogICAgfQogICAgcCA9IHJwLmJ1aWxkX3lpZWxkX2N1cnZlKGZyZWQpCiAgICBhc3NlcnQgcFsic3RhdGUiXSA9PSAiaW52ZXJ0ZWQiIGFuZCBwWyJsYW1wIl0gPT0gImJhZCIKICAgIGFzc2VydCAi5YCS5o6bIiBpbiBwWyJjb25jbHVzaW9uIl0KCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0gc3ByZWFkcwoKZGVmIHRlc3RfY3JlZGl0X3NwcmVhZHNfYnBfY29udmVyc2lvbigpOgogICAgZnJlZCA9IHsKICAgICAgICAiREdTMTAiOiBbXSwgIkRHUzIiOiBbXSwKICAgICAgICAiQkFNTEMwQTBDTSI6IF9zZXJpZXMoMzAwLCBsYW1iZGEgaTogMC45NiksCiAgICAgICAgIkJBTUxIMEEwSFlNMiI6IF9zZXJpZXMoMzAwLCBsYW1iZGEgaTogMy41NSksCiAgICAgICAgIkJBTUxIMEEzSFlDIjogX3NlcmllcygzMDAsIGxhbWJkYSBpOiAxMy4zMiksCiAgICB9CiAgICBwID0gcnAuYnVpbGRfY3JlZGl0X3NwcmVhZHMoZnJlZCkKICAgIGFzc2VydCBwWyJ0aWVycyJdWyJJRyJdWyJicCJdID09IDk2CiAgICBhc3NlcnQgcFsidGllcnMiXVsiSFkiXVsiYnAiXSA9PSAzNTUKICAgIGFzc2VydCBwWyJ0aWVycyJdWyJDQ0MiXVsiYnAiXSA9PSAxMzMyCiAgICBhc3NlcnQgcFsibGFtcCJdID09ICJnb29kIgoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIHF1YWRyYW50CgpkZWYgdGVzdF9xdWFkcmFudF9jbGFzc2lmaWNhdGlvbigpOgogICAgYXNzZXJ0IHJwLnF1YWRyYW50KDEwMSwgMTAxKSA9PSAibGVhZGluZyIKICAgIGFzc2VydCBycC5xdWFkcmFudCgxMDEsIDk5KSA9PSAid2Vha2VuaW5nIgogICAgYXNzZXJ0IHJwLnF1YWRyYW50KDk5LCA5OSkgPT0gImxhZ2dpbmciCiAgICBhc3NlcnQgcnAucXVhZHJhbnQoOTksIDEwMSkgPT0gImltcHJvdmluZyIKICAgIGFzc2VydCBycC5xdWFkcmFudCgxMDAsIDEwMCkgPT0gImxlYWRpbmciICAjIGJvdW5kYXJ5IHNpdHMgaW4gbGVhZGluZwoKCmRlZiB0ZXN0X3JyZ19wb2ludHNfb3V0cGVyZm9ybWVyX2lzX2xlYWRpbmdfb3JfaW1wcm92aW5nKCk6CiAgICBkYXRlcyA9IF9kYXRlcyg0MDApCiAgICAjIHNlY3RvciBvdXRwZXJmb3JtYW5jZSBhY2NlbGVyYXRlczogUlMgZ3Jvd3MgY29udmV4bHkKICAgIHJzID0gWyhkLCAxMDAuMCArIGkgKiAwLjAyICsgaSAqIGkgKiAwLjAwMDQpIGZvciBpLCBkIGluIGVudW1lcmF0ZShkYXRlcyldCiAgICB3ZWVrbHkgPSBycC5ibG9ja19jbG9zZXMocnMpCiAgICBwdHMgPSBycC5ycmdfcG9pbnRzKHdlZWtseSkKICAgIGFzc2VydCBsZW4ocHRzKSA+PSAyNgogICAgXywgcmF0aW8sIG1vbSA9IHB0c1stMV0KICAgIGFzc2VydCByYXRpbyA+IDEwMCBhbmQgbW9tID4gMTAwCiAgICBhc3NlcnQgcnAucXVhZHJhbnQocmF0aW8sIG1vbSkgPT0gImxlYWRpbmciCgoKZGVmIHRlc3RfcnJnX3BvaW50c19sYWdnYXJkX2lzX2xhZ2dpbmdfb3Jfd2Vha2VuaW5nKCk6CiAgICBkYXRlcyA9IF9kYXRlcyg0MDApCiAgICBycyA9IFsoZCwgMjAwLjAgLSBpICogMC4wMiAtIGkgKiBpICogMC4wMDA0KSBmb3IgaSwgZCBpbiBlbnVtZXJhdGUoZGF0ZXMpXQogICAgd2Vla2x5ID0gcnAuYmxvY2tfY2xvc2VzKHJzKQogICAgcHRzID0gcnAucnJnX3BvaW50cyh3ZWVrbHkpCiAgICBfLCByYXRpbywgbW9tID0gcHRzWy0xXQogICAgYXNzZXJ0IHJhdGlvIDwgMTAwIGFuZCBtb20gPCAxMDAKICAgIGFzc2VydCBycC5xdWFkcmFudChyYXRpbywgbW9tKSA9PSAibGFnZ2luZyIKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIGZsb3cgc2VudGVuY2UKCmRlZiB0ZXN0X2Zsb3dfc2VudGVuY2VfbmFtZXNfaW5fYW5kX291dCgpOgogICAgcm93cyA9IFsKICAgICAgICB7InQiOiAiWExLIiwgInJhdGlvIjogMTAyLjAsICJtb20iOiAxMDEuNX0sCiAgICAgICAgeyJ0IjogIlhMQyIsICJyYXRpbyI6IDEwMS4wLCAibW9tIjogMTAwLjh9LAogICAgICAgIHsidCI6ICJYTFAiLCAicmF0aW8iOiA5OC4wLCAibW9tIjogOTguOX0sCiAgICAgICAgeyJ0IjogIlhMViIsICJyYXRpbyI6IDk3LjUsICJtb20iOiA5OS4wfSwKICAgICAgICB7InQiOiAiWExFIiwgInJhdGlvIjogMTAwLjIsICJtb20iOiA5OS45fSwKICAgIF0KICAgIGlucywgb3V0cywgcyA9IHJwLmZsb3dfc2VudGVuY2Uocm93cykKICAgIGFzc2VydCAiWExLIiBpbiBpbnMgYW5kICJYTEMiIGluIGlucwogICAgYXNzZXJ0ICJYTFAiIGluIG91dHMgYW5kICJYTFYiIGluIG91dHMKICAgIGFzc2VydCAi5rWB5Ye6IiBpbiBzIGFuZCAi5rWB5YWlIiBpbiBzCiAgICBhc3NlcnQgcy5pbmRleCgiWExQIikgPCBzLmluZGV4KCJYTEsiKSAgIyBvdXRmbG93IG5hbWVkIGJlZm9yZSBpbmZsb3cKCgpkZWYgdGVzdF9mbG93X3NlbnRlbmNlX25vX2RpcmVjdGlvbigpOgogICAgcm93cyA9IFt7InQiOiAiWExLIiwgInJhdGlvIjogMTAwLjAsICJtb20iOiAxMDAuMH1dCiAgICBpbnMsIG91dHMsIHMgPSBycC5mbG93X3NlbnRlbmNlKHJvd3MpCiAgICBhc3NlcnQgaW5zID09IFtdIGFuZCBvdXRzID09IFtdCiAgICBhc3NlcnQgIuacquimi+aYjumhr+aWueWQkSIgaW4gcwoKCmRlZiB0ZXN0X3BhcnNlX2ZyZWRfY3N2X29ic2VydmF0aW9uX2RhdGVfaGVhZGVyKCk6CiAgICB0ZXh0ID0gIm9ic2VydmF0aW9uX2RhdGUsREdTMlxuMjAyNi0xMi0wMSw0Ljg0XG4yMDI2LTEyLTAyLC5cbjIwMjYtMTItMDMsNC44NlxuIgogICAgcm93cyA9IHJwLnBhcnNlX2ZyZWRfY3N2KHRleHQsICJER1MyIikKICAgIGFzc2VydCByb3dzID09IFsoIjIwMjYtMTItMDEiLCA0Ljg0KSwgKCIyMDI2LTEyLTAzIiwgNC44NildCgoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tIGJyZWFkdGggLyBtb21lbnR1bQoKZGVmIF9jbG9zZXNfbWFwKCk6CiAgICBkYXRlcyA9IF9kYXRlcyg2MDApCiAgICBjbG9zZXMgPSB7fQogICAgIyBTUFk6IHN0ZWFkeSB1cHRyZW5kCiAgICBjbG9zZXNbIlNQWSJdID0gWyhkLCAxMDAuMCAqICgxLjAwMDggKiogaSkpIGZvciBpLCBkIGluIGVudW1lcmF0ZShkYXRlcyldCiAgICBjbG9zZXNbIlJTUCJdID0gWyhkLCAxMDAuMCAqICgxLjAwMDYgKiogaSkpIGZvciBpLCBkIGluIGVudW1lcmF0ZShkYXRlcyldCiAgICBmb3IgdCwgXyBpbiBycC5TRUNUT1JTOgogICAgICAgIGNsb3Nlc1t0XSA9IFsoZCwgNTAuMCAqICgxLjAwMDkgKiogaSkpIGZvciBpLCBkIGluIGVudW1lcmF0ZShkYXRlcyldCiAgICBmb3IgdCwgXyBpbiBycC5JTkRJQ0VTOgogICAgICAgIGlmIHQgbm90IGluIGNsb3NlczoKICAgICAgICAgICAgY2xvc2VzW3RdID0gWyhkLCA4MC4wICogKDEuMDAwNyAqKiBpKSkgZm9yIGksIGQgaW4gZW51bWVyYXRlKGRhdGVzKV0KICAgIHJldHVybiBjbG9zZXMKCgpkZWYgdGVzdF9icmVhZHRoX2FsbF9hYm92ZV9pbl91cHRyZW5kKCk6CiAgICBwID0gcnAuYnVpbGRfYnJlYWR0aChfY2xvc2VzX21hcCgpKQogICAgYXNzZXJ0IHBbImFib3ZlNTBfcGN0Il0gPT0gMTAwIGFuZCBwWyJhYm92ZTIwMF9wY3QiXSA9PSAxMDAKICAgIGFzc2VydCBwWyJsYW1wIl0gPT0gImdvb2QiCiAgICBhc3NlcnQgbGVuKHBbInNlY3RvcnMiXSkgPT0gMTEKCgpkZWYgdGVzdF9tb21lbnR1bV91cHRyZW5kX3ZhbHVlcygpOgogICAgcCA9IHJwLmJ1aWxkX21vbWVudHVtKF9jbG9zZXNfbWFwKCkpCiAgICBhc3NlcnQgbGVuKHBbImluZGljZXMiXSkgPT0gNAogICAgc3B5ID0gW3IgZm9yIHIgaW4gcFsiaW5kaWNlcyJdIGlmIHJbInQiXSA9PSAiU1BZIl1bMF0KICAgIGFzc2VydCBzcHlbImRpc3QyMDAiXSA+IDAgYW5kIHNweVsicmV0Nm0iXSA+IDAKICAgIGFzc2VydCA1MCA8PSBzcHlbInJzaSJdIDw9IDEwMAoKCmRlZiB0ZXN0X3JvdGF0aW9uX2J1aWxkc193aXRoX3N5bnRoZXRpY19kYXRhKCk6CiAgICBwID0gcnAuYnVpbGRfcm90YXRpb24oX2Nsb3Nlc19tYXAoKSkKICAgIGFzc2VydCBwWyJzdGF0dXMiXSA9PSAib2siCiAgICBhc3NlcnQgbGVuKHBbInNlY3RvcnMiXSkgPT0gMTEKICAgIGZvciByIGluIHBbInNlY3RvcnMiXToKICAgICAgICBhc3NlcnQgbGVuKHJbInRyYWlsIl0pID09IDI2CiAgICAgICAgYXNzZXJ0IHJbInF1YWRyYW50Il0gaW4gcnAuUVVBRFJBTlRfWkgKCgojIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSBkZWdyYWRhdGlvbgoKZGVmIHRlc3RfYnVpbGRfYWxsX2RlZ3JhZGVzX3doZW5fc291cmNlc19mYWlsKCk6CiAgICBlbXB0eV9mcmVkID0ge3NpZDogW10gZm9yIHNpZCBpbiBycC5GUkVEX0lEU30KICAgIHBheWxvYWQgPSBycC5idWlsZF9hbGwoZnJlZD1lbXB0eV9mcmVkLCBjbG9zZXM9e30pCiAgICBmb3Iga2V5IGluICgieWllbGRfY3VydmUiLCAiY3JlZGl0X3NwcmVhZHMiLCAiYnJlYWR0aCIsICJyb3RhdGlvbiIsICJtb21lbnR1bSIpOgogICAgICAgIGFzc2VydCBwYXlsb2FkWyJwYW5lbHMiXVtrZXldWyJzdGF0dXMiXSA9PSAicGVuZGluZyIsIGtleQogICAgYXNzZXJ0ICJnZW5lcmF0ZWRfZm9yX255IiBpbiBwYXlsb2FkCgoKZGVmIHRlc3RfcGFuZWxfZmFpbHVyZV9pc29sYXRlZCgpOgogICAgZnJlZCA9IHsKICAgICAgICAiREdTMTAiOiBfc2VyaWVzKDMwMCwgbGFtYmRhIGk6IDUuMDIpLAogICAgICAgICJER1MyIjogX3NlcmllcygzMDAsIGxhbWJkYSBpOiA0Ljg1KSwKICAgICAgICAiQkFNTEMwQTBDTSI6IF9zZXJpZXMoMTAsIGxhbWJkYSBpOiAwLjk2KSwgICMgdG9vIHNob3J0IC0+IHBhbmVsIGZhaWxzCiAgICAgICAgIkJBTUxIMEEwSFlNMiI6IF9zZXJpZXMoMTAsIGxhbWJkYSBpOiAzLjU1KSwKICAgICAgICAiQkFNTEgwQTNIWUMiOiBfc2VyaWVzKDEwLCBsYW1iZGEgaTogMTMuMzIpLAogICAgfQogICAgcGF5bG9hZCA9IHJwLmJ1aWxkX2FsbChmcmVkPWZyZWQsIGNsb3Nlcz1fY2xvc2VzX21hcCgpKQogICAgYXNzZXJ0IHBheWxvYWRbInBhbmVscyJdWyJ5aWVsZF9jdXJ2ZSJdWyJzdGF0dXMiXSA9PSAib2siCiAgICBhc3NlcnQgcGF5bG9hZFsicGFuZWxzIl1bImNyZWRpdF9zcHJlYWRzIl1bInN0YXR1cyJdID09ICJwZW5kaW5nIgogICAgYXNzZXJ0IHBheWxvYWRbInBhbmVscyJdWyJyb3RhdGlvbiJdWyJzdGF0dXMiXSA9PSAib2siCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIGZucyA9IFt2IGZvciBrLCB2IGluIHNvcnRlZChnbG9iYWxzKCkuaXRlbXMoKSkgaWYgay5zdGFydHN3aXRoKCJ0ZXN0XyIpXQogICAgZm9yIGZuIGluIGZuczoKICAgICAgICBmbigpCiAgICAgICAgcHJpbnQoIltPS10iLCBmbi5fX25hbWVfXykKICAgIHByaW50KHN0cihsZW4oZm5zKSkgKyAiIHRlc3RzIHBhc3NlZCIpCg==
+#!/usr/bin/env python3
+"""Unit tests for risk_panels.py — pure computation + degradation paths."""
+
+import math
+from datetime import datetime, timedelta
+
+import risk_panels as rp
+
+
+def _dates(n, start="2024-01-02"):
+    d0 = datetime.strptime(start, "%Y-%m-%d")
+    out, d = [], d0
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d.strftime("%Y-%m-%d"))
+        d += timedelta(days=1)
+    return out
+
+
+def _series(n, fn, start="2024-01-02"):
+    return [(d, fn(i)) for i, d in enumerate(_dates(n, start))]
+
+
+# ------------------------------------------------------------- spread (2s10s)
+
+def test_spread_series_uses_common_dates_only():
+    d10 = _series(10, lambda i: 5.0)
+    d2 = _series(8, lambda i: 4.5, start="2024-01-04")  # shifted calendar
+    out = rp.spread_series(d10, d2)
+    assert out, "expected overlapping dates"
+    assert all(abs(v - 0.5) < 1e-9 for _, v in out)
+    assert [d for d, _ in out] == sorted(d for d, _ in out)
+
+
+def test_yield_curve_flat_conclusion():
+    fred = {
+        "DGS10": _series(300, lambda i: 5.02),
+        "DGS2": _series(300, lambda i: 4.85),
+        "BAMLC0A0CM": [], "BAMLH0A0HYM2": [], "BAMLH0A3HYC": [],
+    }
+    p = rp.build_yield_curve(fred)
+    assert p["status"] == "ok"
+    assert abs(p["current_pct"] - 0.17) < 0.011
+    assert p["state"] == "flat" and p["lamp"] == "warn"
+    assert "偏平" in p["conclusion"]
+
+
+def test_yield_curve_inverted_conclusion():
+    fred = {
+        "DGS10": _series(300, lambda i: 4.00),
+        "DGS2": _series(300, lambda i: 4.60),
+        "BAMLC0A0CM": [], "BAMLH0A0HYM2": [], "BAMLH0A3HYC": [],
+    }
+    p = rp.build_yield_curve(fred)
+    assert p["state"] == "inverted" and p["lamp"] == "bad"
+    assert "倒掛" in p["conclusion"]
+
+
+# ------------------------------------------------------------------- spreads
+
+def test_credit_spreads_bp_conversion():
+    fred = {
+        "DGS10": [], "DGS2": [],
+        "BAMLC0A0CM": _series(300, lambda i: 0.96),
+        "BAMLH0A0HYM2": _series(300, lambda i: 3.55),
+        "BAMLH0A3HYC": _series(300, lambda i: 13.32),
+    }
+    p = rp.build_credit_spreads(fred)
+    assert p["tiers"]["IG"]["bp"] == 96
+    assert p["tiers"]["HY"]["bp"] == 355
+    assert p["tiers"]["CCC"]["bp"] == 1332
+    assert p["lamp"] == "good"
+
+
+# ------------------------------------------------------------------ quadrant
+
+def test_quadrant_classification():
+    assert rp.quadrant(101, 101) == "leading"
+    assert rp.quadrant(101, 99) == "weakening"
+    assert rp.quadrant(99, 99) == "lagging"
+    assert rp.quadrant(99, 101) == "improving"
+    assert rp.quadrant(100, 100) == "leading"  # boundary sits in leading
+
+
+def test_rrg_points_outperformer_is_leading_or_improving():
+    dates = _dates(400)
+    # sector outperformance accelerates: RS grows convexly
+    rs = [(d, 100.0 + i * 0.02 + i * i * 0.0004) for i, d in enumerate(dates)]
+    weekly = rp.block_closes(rs)
+    pts = rp.rrg_points(weekly)
+    assert len(pts) >= 26
+    _, ratio, mom = pts[-1]
+    assert ratio > 100 and mom > 100
+    assert rp.quadrant(ratio, mom) == "leading"
+
+
+def test_rrg_points_laggard_is_lagging_or_weakening():
+    dates = _dates(400)
+    rs = [(d, 200.0 - i * 0.02 - i * i * 0.0004) for i, d in enumerate(dates)]
+    weekly = rp.block_closes(rs)
+    pts = rp.rrg_points(weekly)
+    _, ratio, mom = pts[-1]
+    assert ratio < 100 and mom < 100
+    assert rp.quadrant(ratio, mom) == "lagging"
+
+
+# -------------------------------------------------------------- flow sentence
+
+def test_flow_sentence_names_in_and_out():
+    rows = [
+        {"t": "XLK", "ratio": 102.0, "mom": 101.5},
+        {"t": "XLC", "ratio": 101.0, "mom": 100.8},
+        {"t": "XLP", "ratio": 98.0, "mom": 98.9},
+        {"t": "XLV", "ratio": 97.5, "mom": 99.0},
+        {"t": "XLE", "ratio": 100.2, "mom": 99.9},
+    ]
+    ins, outs, s = rp.flow_sentence(rows)
+    assert "XLK" in ins and "XLC" in ins
+    assert "XLP" in outs and "XLV" in outs
+    assert "流出" in s and "流入" in s
+    assert s.index("XLP") < s.index("XLK")  # outflow named before inflow
+
+
+def test_flow_sentence_no_direction():
+    rows = [{"t": "XLK", "ratio": 100.0, "mom": 100.0}]
+    ins, outs, s = rp.flow_sentence(rows)
+    assert ins == [] and outs == []
+    assert "未見明顯方向" in s
+
+
+def test_parse_fred_csv_observation_date_header():
+    text = "observation_date,DGS2\n2026-12-01,4.84\n2026-12-02,.\n2026-12-03,4.86\n"
+    rows = rp.parse_fred_csv(text, "DGS2")
+    assert rows == [("2026-12-01", 4.84), ("2026-12-03", 4.86)]
+
+
+# ------------------------------------------------------- breadth / momentum
+
+def _closes_map():
+    dates = _dates(600)
+    closes = {}
+    # SPY: steady uptrend
+    closes["SPY"] = [(d, 100.0 * (1.0008 ** i)) for i, d in enumerate(dates)]
+    closes["RSP"] = [(d, 100.0 * (1.0006 ** i)) for i, d in enumerate(dates)]
+    for t, _ in rp.SECTORS:
+        closes[t] = [(d, 50.0 * (1.0009 ** i)) for i, d in enumerate(dates)]
+    for t, _ in rp.INDICES:
+        if t not in closes:
+            closes[t] = [(d, 80.0 * (1.0007 ** i)) for i, d in enumerate(dates)]
+    return closes
+
+
+def test_breadth_all_above_in_uptrend():
+    p = rp.build_breadth(_closes_map())
+    assert p["above50_pct"] == 100 and p["above200_pct"] == 100
+    assert p["lamp"] == "good"
+    assert len(p["sectors"]) == 11
+
+
+def test_momentum_uptrend_values():
+    p = rp.build_momentum(_closes_map())
+    assert len(p["indices"]) == 4
+    spy = [r for r in p["indices"] if r["t"] == "SPY"][0]
+    assert spy["dist200"] > 0 and spy["ret6m"] > 0
+    assert 50 <= spy["rsi"] <= 100
+
+
+def test_rotation_builds_with_synthetic_data():
+    p = rp.build_rotation(_closes_map())
+    assert p["status"] == "ok"
+    assert len(p["sectors"]) == 11
+    for r in p["sectors"]:
+        assert len(r["trail"]) == 26
+        assert r["quadrant"] in rp.QUADRANT_ZH
+
+
+# --------------------------------------------------------------- degradation
+
+def test_build_all_degrades_when_sources_fail():
+    empty_fred = {sid: [] for sid in rp.FRED_IDS}
+    payload = rp.build_all(fred=empty_fred, closes={})
+    for key in ("yield_curve", "credit_spreads", "breadth", "rotation", "momentum"):
+        assert payload["panels"][key]["status"] == "pending", key
+    assert "generated_for_ny" in payload
+
+
+def test_panel_failure_isolated():
+    fred = {
+        "DGS10": _series(300, lambda i: 5.02),
+        "DGS2": _series(300, lambda i: 4.85),
+        "BAMLC0A0CM": _series(10, lambda i: 0.96),  # too short -> panel fails
+        "BAMLH0A0HYM2": _series(10, lambda i: 3.55),
+        "BAMLH0A3HYC": _series(10, lambda i: 13.32),
+    }
+    payload = rp.build_all(fred=fred, closes=_closes_map())
+    assert payload["panels"]["yield_curve"]["status"] == "ok"
+    assert payload["panels"]["credit_spreads"]["status"] == "pending"
+    assert payload["panels"]["rotation"]["status"] == "ok"
+
+
+if __name__ == "__main__":
+    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for fn in fns:
+        fn()
+        print("[OK]", fn.__name__)
+    print(str(len(fns)) + " tests passed")
