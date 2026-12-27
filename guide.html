@@ -5,29 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>使用手冊 — HK &amp; US Alpha Screener</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {50:'#f4f4f4',100:'#e7e7e7',200:'#d1d1d1',300:'#b0b0b0',400:'#8f8f8f',500:'#6f6f6f',600:'#4d4d4d',700:'#333333',800:'#1f1f1f',900:'#121212',950:'#0a0a0a'},
+            emerald: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            amber: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            orange: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            cyan: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            sky: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            blue: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            rose: {50:'#fff1f0',100:'#ffdcd8',200:'#ffb3ab',300:'#ffa79e',400:'#ff7a6e',500:'#ff4d42',600:'#e53224',700:'#c22418',800:'#9c1d13',900:'#7a170f',950:'#420b06'},
+            red: {50:'#fff1f0',100:'#ffdcd8',200:'#ffb3ab',300:'#ffa79e',400:'#ff7a6e',500:'#ff4d42',600:'#e53224',700:'#c22418',800:'#9c1d13',900:'#7a170f',950:'#420b06'},
+            yellow: {50:'#fffbe6',100:'#fff3bf',200:'#ffec8a',300:'#ffe27a',400:'#ffcf3f',500:'#f5b921',600:'#d99a06',700:'#b47c05',800:'#8a5f04',900:'#664503',950:'#3a2702'},
+            indigo: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            violet: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            purple: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            green: {50:'#ecfdf3',100:'#d1fadf',200:'#a6f4c5',300:'#6ce9a6',400:'#32d583',500:'#2fbf71',600:'#25a75f',700:'#1d8a4e',800:'#186e3f',900:'#14532d',950:'#052e16'},
+            pos: '#2fbf71',
+            neg: '#ff4d42'
+          },
+          fontFamily: {
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
-      background: radial-gradient(circle at 18% 8%, rgba(16, 185, 129, 0.12), transparent 36%),
-                  radial-gradient(circle at 84% 12%, rgba(6, 182, 212, 0.11), transparent 38%),
-                  #070c17;
-      color: #e2e8f0;
+      background: radial-gradient(circle at 18% 8%, rgba(247, 166, 0, 0.12), transparent 36%),
+                  radial-gradient(circle at 84% 12%, rgba(0, 183, 235, 0.11), transparent 38%),
+                  #000000;
+      color: #ededed;
       font-family: Inter, "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
     }
     .glass-card {
-      background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(11, 17, 32, 0.96));
-      border: 1px solid rgba(51, 65, 85, 0.72);
+      background: linear-gradient(180deg, rgba(27, 27, 27, 0.92), rgba(16, 16, 16, 0.96));
+      border: 1px solid rgba(58, 58, 58, 0.72);
     }
     .sub-pill {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(51, 65, 85, 0.8);
+      background: rgba(27, 27, 27, 0.9);
+      border: 1px solid rgba(58, 58, 58, 0.8);
     }
+    .tabular-nums, .tabular { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Sticky Top Nav -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080d18]/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#000000]/90 backdrop-blur-md">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <a href="./index.html" class="flex items-center gap-2.5 group">
         <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">

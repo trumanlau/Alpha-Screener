@@ -5,66 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alpha Quant OS v2 — HK &amp; US Precision Terminal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {50:'#f4f4f4',100:'#e7e7e7',200:'#d1d1d1',300:'#b0b0b0',400:'#8f8f8f',500:'#6f6f6f',600:'#4d4d4d',700:'#333333',800:'#1f1f1f',900:'#121212',950:'#0a0a0a'},
+            emerald: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            amber: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            orange: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            cyan: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            sky: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            blue: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            rose: {50:'#fff1f0',100:'#ffdcd8',200:'#ffb3ab',300:'#ffa79e',400:'#ff7a6e',500:'#ff4d42',600:'#e53224',700:'#c22418',800:'#9c1d13',900:'#7a170f',950:'#420b06'},
+            red: {50:'#fff1f0',100:'#ffdcd8',200:'#ffb3ab',300:'#ffa79e',400:'#ff7a6e',500:'#ff4d42',600:'#e53224',700:'#c22418',800:'#9c1d13',900:'#7a170f',950:'#420b06'},
+            yellow: {50:'#fffbe6',100:'#fff3bf',200:'#ffec8a',300:'#ffe27a',400:'#ffcf3f',500:'#f5b921',600:'#d99a06',700:'#b47c05',800:'#8a5f04',900:'#664503',950:'#3a2702'},
+            indigo: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            violet: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            purple: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            green: {50:'#ecfdf3',100:'#d1fadf',200:'#a6f4c5',300:'#6ce9a6',400:'#32d583',500:'#2fbf71',600:'#25a75f',700:'#1d8a4e',800:'#186e3f',900:'#14532d',950:'#052e16'},
+            pos: '#2fbf71',
+            neg: '#ff4d42'
+          },
+          fontFamily: {
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@5.0.7/dist/lightweight-charts.standalone.production.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <style>
     :root {
-      --bg-base: #060a13;
-      --bg-panel: #0b1120;
-      --bg-elevated: #0f172a;
-      --hairline: rgba(148, 163, 184, 0.14);
-      --hairline-strong: rgba(148, 163, 184, 0.24);
-      --accent-emerald: #10b981;
-      --accent-rose: #f43f5e;
-      --accent-amber: #f59e0b;
-      --accent-cyan: #06b6d4;
-      --accent-indigo: #6366f1;
+      --bg-base: #000000;
+      --bg-panel: #101010;
+      --bg-elevated: #1b1b1b;
+      --hairline: rgba(154, 154, 154, 0.14);
+      --hairline-strong: rgba(154, 154, 154, 0.24);
+      --accent-emerald: #2fbf71;
+      --accent-rose: #ff4d42;
+      --accent-amber: #f7a600;
+      --accent-cyan: #00b7eb;
+      --accent-indigo: #d873c9;
     }
     * { box-sizing: border-box; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 80% 45% at 20% -10%, rgba(16, 185, 129, 0.06), transparent 60%),
-        radial-gradient(ellipse 65% 40% at 85% -15%, rgba(6, 182, 212, 0.05), transparent 60%);
-      color: #e2e8f0;
+        radial-gradient(ellipse 80% 45% at 20% -10%, rgba(247, 166, 0, 0.06), transparent 60%),
+        radial-gradient(ellipse 65% 40% at 85% -15%, rgba(0, 183, 235, 0.05), transparent 60%);
+      color: #ededed;
       overflow-x: hidden;
     }
     .panel {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(11, 17, 32, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(27, 27, 27, 0.88) 0%, rgba(16, 16, 16, 0.96) 100%);
       border: 1px solid var(--hairline);
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.8);
     }
     .subcard {
-      background: rgba(9, 14, 26, 0.86);
+      background: rgba(10, 10, 10, 0.86);
       border: 1px solid var(--hairline);
       transition: border-color 180ms ease, background-color 180ms ease;
     }
     .subcard:hover {
-      border-color: rgba(148, 163, 184, 0.24);
+      border-color: rgba(154, 154, 154, 0.24);
     }
     .hairline-b { border-bottom: 1px solid var(--hairline); }
     .hairline-t { border-top: 1px solid var(--hairline); }
     .hairline-all { border: 1px solid var(--hairline); }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tabular-nums { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
     .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: #070b14; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #000000; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
     .row-selected {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.03) 100%) !important;
-      box-shadow: inset 2px 0 0 #10b981;
+      background: linear-gradient(90deg, rgba(247, 166, 0, 0.16) 0%, rgba(247, 166, 0, 0.03) 100%) !important;
+      box-shadow: inset 2px 0 0 #f7a600;
     }
     .lens-btn-active {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.42);
+      background: rgba(247, 166, 0, 0.15);
+      color: #ffcf3f;
+      border-color: rgba(247, 166, 0, 0.42);
     }
     .tab-btn-active {
-      background: rgba(6, 182, 212, 0.14);
-      color: #67e8f9;
-      border-color: rgba(6, 182, 212, 0.45);
+      background: rgba(0, 183, 235, 0.14);
+      color: #6fd3f7;
+      border-color: rgba(0, 183, 235, 0.45);
     }
     @keyframes slideInRight {
       from { transform: translateX(110%); opacity: 0; }
@@ -77,15 +107,15 @@
     }
     .live-dot { animation: pulseDot 1.8s ease-in-out infinite; }
     .cmdk-item-active {
-      background: rgba(6, 182, 212, 0.14);
-      border-color: rgba(6, 182, 212, 0.4);
+      background: rgba(0, 183, 235, 0.14);
+      border-color: rgba(0, 183, 235, 0.4);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
 
   <!-- Sticky Command-K Quant OS Header -->
-  <header class="sticky top-0 z-30 hairline-b bg-[#060a13]/95 backdrop-blur-md">
+  <header class="sticky top-0 z-30 hairline-b bg-[#000000]/95 backdrop-blur-md">
     <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand + Live HKT Feed Clock -->
       <div class="flex items-center gap-2.5 min-w-0">
@@ -112,14 +142,14 @@
       <!-- Right Action Controls -->
       <div class="flex flex-wrap items-center gap-1.5">
         <!-- Command-K Spotlight Trigger -->
-        <button id="btnCmdK" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#0f172a] text-slate-300 border border-slate-700/80 hover:border-cyan-500/50 hover:text-white transition duration-150 cursor-pointer" title="Universal Command Search (Ctrl+K / Cmd+K)">
+        <button id="btnCmdK" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#1b1b1b] text-slate-300 border border-slate-700/80 hover:border-cyan-500/50 hover:text-white transition duration-150 cursor-pointer" title="Universal Command Search (Ctrl+K / Cmd+K)">
           <i data-lucide="search" class="w-3.5 h-3.5 text-cyan-400"></i>
           <span id="lblCmdK" class="hidden sm:inline">Search 149+</span>
           <kbd class="text-[10px] font-mono px-1 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">&#8984;K</kbd>
         </button>
 
         <!-- Language Toggle EN / 繁中 -->
-        <div class="inline-flex rounded-md bg-[#0b1120] border border-slate-700/80 p-0.5 text-[11px] font-semibold">
+        <div class="inline-flex rounded-md bg-[#101010] border border-slate-700/80 p-0.5 text-[11px] font-semibold">
           <button id="btnLangEn" type="button" class="px-2 py-1 rounded bg-slate-700 text-white cursor-pointer transition">EN</button>
           <button id="btnLangZh" type="button" class="px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer transition">繁中</button>
         </div>
@@ -139,13 +169,13 @@
           <span id="lblTestAlert" class="hidden xl:inline">Test Alert</span>
         </button>
 
-        <button id="btnAlertsDrawer" type="button" class="relative inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium bg-[#0f172a] text-slate-200 border border-slate-700/80 hover:border-amber-500/40 transition duration-150 cursor-pointer">
+        <button id="btnAlertsDrawer" type="button" class="relative inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium bg-[#1b1b1b] text-slate-200 border border-slate-700/80 hover:border-amber-500/40 transition duration-150 cursor-pointer">
           <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-400"></i>
           <span id="lblAlertsBtn" class="hidden lg:inline">Alerts</span>
           <span id="alertBadgeCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono bg-amber-500 text-slate-950">0</span>
         </button>
 
-        <button id="btnPortfolioModal" type="button" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium bg-[#0f172a] text-slate-200 border border-slate-700/80 hover:border-cyan-500/40 transition duration-150 cursor-pointer">
+        <button id="btnPortfolioModal" type="button" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium bg-[#1b1b1b] text-slate-200 border border-slate-700/80 hover:border-cyan-500/40 transition duration-150 cursor-pointer">
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-cyan-400"></i>
           <span id="lblPortfolioBtn" class="hidden lg:inline">Portfolio / Rules</span>
         </button>
@@ -168,7 +198,7 @@
     </div>
 
     <!-- Session Telemetry & Market Pulse Strip -->
-    <div class="hairline-t bg-[#050811]">
+    <div class="hairline-t bg-[#000000]">
       <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="inline-flex items-center gap-1.5">
@@ -224,7 +254,7 @@
     <!-- LEFT PANEL (6 Cols): 4 Visual Intelligence Lenses + Priority Queue -->
     <section class="xl:col-span-6 panel rounded-lg flex flex-col overflow-hidden min-h-[760px]">
       <!-- Top Lens Switcher + Market Filter Controls -->
-      <div class="p-3 hairline-b space-y-2.5 bg-[#090f1d]/80">
+      <div class="p-3 hairline-b space-y-2.5 bg-[#000000]/80">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -234,12 +264,12 @@
             <p id="lblScannerSub" class="text-[11px] text-slate-400 mt-0.5">Switch lenses to scan live signals, 149-stock sector heat, spatial sonar &amp; factor gravity</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <select id="filterRegion" class="bg-[#070b14] border border-slate-700/80 text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-cyan-500 cursor-pointer">
+            <select id="filterRegion" class="bg-[#000000] border border-slate-700/80 text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-cyan-500 cursor-pointer">
               <option value="ALL">All Markets (HK &amp; US)</option>
               <option value="HK">HKEX Only</option>
               <option value="US">US Only</option>
             </select>
-            <select id="sortBy" class="bg-[#070b14] border border-slate-700/80 text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-cyan-500 cursor-pointer">
+            <select id="sortBy" class="bg-[#000000] border border-slate-700/80 text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-cyan-500 cursor-pointer">
               <option value="conviction">Sort: Conviction</option>
               <option value="rvol">Sort: Rel Vol</option>
               <option value="rr">Sort: R:R Ratio</option>
@@ -250,19 +280,19 @@
 
         <!-- 4-Lens Segmented Bar -->
         <div id="lensTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <button type="button" data-lens="table" class="lens-btn lens-btn-active inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#070b14] text-[11px] font-semibold transition duration-150 cursor-pointer">
+          <button type="button" data-lens="table" class="lens-btn lens-btn-active inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#000000] text-[11px] font-semibold transition duration-150 cursor-pointer">
             <i data-lucide="list-filter" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblLensTable" class="truncate">Signal List</span>
           </button>
-          <button type="button" data-lens="treemap" class="lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#070b14] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer">
+          <button type="button" data-lens="treemap" class="lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#000000] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer">
             <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblLensTreemap" class="truncate">Sector Treemap</span>
           </button>
-          <button type="button" data-lens="radar" class="lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#070b14] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer">
+          <button type="button" data-lens="radar" class="lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#000000] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer">
             <i data-lucide="crosshair" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblLensRadar" class="truncate">Spatial Radar</span>
           </button>
-          <button type="button" data-lens="gravity" class="lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#070b14] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer">
+          <button type="button" data-lens="gravity" class="lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#000000] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer">
             <i data-lucide="scatter-chart" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblLensGravity" class="truncate">Gravity Map</span>
           </button>
@@ -272,22 +302,22 @@
         <div id="tableFilterControls" class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div id="strategyPills" class="flex flex-wrap items-center gap-1">
             <button type="button" data-strategy="ALL" class="strat-pill px-2 py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">All</button>
-            <button type="button" data-strategy="Oversold Reversal" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">Oversold Reversal</button>
-            <button type="button" data-strategy="RS Pullback" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">RS Pullback</button>
-            <button type="button" data-strategy="BB Squeeze" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">BB Squeeze</button>
-            <button type="button" data-strategy="20D Trend" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">20D Trend</button>
-            <button type="button" data-strategy="HK Bear CBBC" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">HK Bear CBBC</button>
-            <button type="button" data-strategy="SELL Warning" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-rose-300 border border-rose-500/40 hover:text-rose-200 cursor-pointer">SELL Warning</button>
-            <button type="button" data-strategy="Watch Radar" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">Watch Radar</button>
+            <button type="button" data-strategy="Oversold Reversal" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">Oversold Reversal</button>
+            <button type="button" data-strategy="RS Pullback" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">RS Pullback</button>
+            <button type="button" data-strategy="BB Squeeze" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">BB Squeeze</button>
+            <button type="button" data-strategy="20D Trend" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">20D Trend</button>
+            <button type="button" data-strategy="HK Bear CBBC" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">HK Bear CBBC</button>
+            <button type="button" data-strategy="SELL Warning" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-rose-300 border border-rose-500/40 hover:text-rose-200 cursor-pointer">SELL Warning</button>
+            <button type="button" data-strategy="Watch Radar" class="strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer">Watch Radar</button>
           </div>
           <div class="flex items-center gap-1.5">
             <div class="relative">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2 top-1/2 -translate-y-1/2"></i>
-              <input id="searchInput" type="text" placeholder="Filter ticker..." class="w-32 sm:w-36 bg-[#070b14] border border-slate-700/80 rounded-md pl-7 pr-2 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+              <input id="searchInput" type="text" placeholder="Filter ticker..." class="w-32 sm:w-36 bg-[#000000] border border-slate-700/80 rounded-md pl-7 pr-2 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
             </div>
             <label class="flex items-center gap-1 text-[11px] text-slate-400">
               <span id="lblMinConv">Min:</span>
-              <select id="filterMinConv" class="bg-[#070b14] border border-slate-700/80 text-xs text-slate-200 rounded-md px-1.5 py-1 focus:outline-none focus:border-cyan-500">
+              <select id="filterMinConv" class="bg-[#000000] border border-slate-700/80 text-xs text-slate-200 rounded-md px-1.5 py-1 focus:outline-none focus:border-cyan-500">
                 <option value="0">Any</option>
                 <option value="7">7+/10</option>
                 <option value="8">8+/10</option>
@@ -303,7 +333,7 @@
         <div class="overflow-x-auto flex-1 scrollbar-thin">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="hairline-b text-[10px] uppercase tracking-wider text-slate-400 bg-[#070c17]">
+              <tr class="hairline-b text-[10px] uppercase tracking-wider text-slate-400 bg-[#000000]">
                 <th id="thTicker" class="py-2 pl-3 pr-1.5 font-semibold">Ticker</th>
                 <th id="thStrategy" class="py-2 px-1.5 font-semibold">Strategy</th>
                 <th id="thPrice" class="py-2 px-1.5 font-semibold text-right">Price</th>
@@ -325,19 +355,19 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div class="flex items-center gap-1.5">
             <span id="lblTreemapColor" class="text-slate-400">Color:</span>
-            <div class="inline-flex rounded bg-[#070b14] border border-slate-800 p-0.5">
+            <div class="inline-flex rounded bg-[#000000] border border-slate-800 p-0.5">
               <button id="treemapMetric1d" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold cursor-pointer">1D %</button>
               <button id="treemapMetric20d" type="button" class="px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">20D %</button>
             </div>
             <span id="lblTreemapSize" class="text-slate-400 ml-1">Size:</span>
-            <div class="inline-flex rounded bg-[#070b14] border border-slate-800 p-0.5">
+            <div class="inline-flex rounded bg-[#000000] border border-slate-800 p-0.5">
               <button id="treemapSizeMcap" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold cursor-pointer">Mkt Cap</button>
               <button id="treemapSizeAuto" type="button" class="px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">Factor Score</button>
             </div>
           </div>
           <span id="treemapSummary" class="font-mono text-[10px] text-slate-400">149 stocks &bull; Amber border = active signal</span>
         </div>
-        <div id="treemapChart" class="w-full flex-1 min-h-[470px] rounded-md bg-[#070b14] hairline-all overflow-hidden"></div>
+        <div id="treemapChart" class="w-full flex-1 min-h-[470px] rounded-md bg-[#000000] hairline-all overflow-hidden"></div>
       </div>
 
       <!-- LENS 3: Concentric Spatial Signal Radar (HiDPI Animated Sonar Canvas) -->
@@ -350,9 +380,9 @@
             <span class="inline-flex items-center gap-1 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-400"></span>BEAR/SELL</span>
           </div>
         </div>
-        <div id="spatialRadarWrap" class="relative w-full flex-1 min-h-[470px] rounded-md bg-[#050912] hairline-all overflow-hidden">
+        <div id="spatialRadarWrap" class="relative w-full flex-1 min-h-[470px] rounded-md bg-[#000000] hairline-all overflow-hidden">
           <canvas id="spatialRadarCanvas" class="w-full h-full block cursor-pointer"></canvas>
-          <div id="spatialRadarTooltip" class="pointer-events-none hidden absolute z-10 px-2.5 py-1.5 rounded-md bg-[#0b1120]/95 border border-cyan-500/40 text-[11px] font-mono text-slate-200 shadow-2xl"></div>
+          <div id="spatialRadarTooltip" class="pointer-events-none hidden absolute z-10 px-2.5 py-1.5 rounded-md bg-[#101010]/95 border border-cyan-500/40 text-[11px] font-mono text-slate-200 shadow-2xl"></div>
         </div>
       </div>
 
@@ -361,23 +391,23 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="lblGravityX" class="text-slate-400">X-Axis:</span>
-            <div class="inline-flex rounded bg-[#070b14] border border-slate-800 p-0.5">
+            <div class="inline-flex rounded bg-[#000000] border border-slate-800 p-0.5">
               <button id="gravityXQuality" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold cursor-pointer">Quality</button>
               <button id="gravityXValue" type="button" class="px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">Value</button>
             </div>
             <span id="lblGravityY" class="text-slate-400 ml-1">Y-Axis:</span>
-            <div class="inline-flex rounded bg-[#070b14] border border-slate-800 p-0.5">
+            <div class="inline-flex rounded bg-[#000000] border border-slate-800 p-0.5">
               <button id="gravityYRet20" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold cursor-pointer">20D Ret %</button>
               <button id="gravityYMom" type="button" class="px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">Mom Pctile</button>
             </div>
           </div>
           <span id="gravitySummary" class="font-mono text-[10px] text-slate-400">149 stocks &bull; Click bubble to inspect</span>
         </div>
-        <div id="gravityChart" class="w-full flex-1 min-h-[470px] rounded-md bg-[#070b14] hairline-all overflow-hidden"></div>
+        <div id="gravityChart" class="w-full flex-1 min-h-[470px] rounded-md bg-[#000000] hairline-all overflow-hidden"></div>
       </div>
 
       <!-- Bottom Quick Focus Strip + Table Footer -->
-      <div class="hairline-t bg-[#070c17] px-3 py-2 space-y-1.5">
+      <div class="hairline-t bg-[#000000] px-3 py-2 space-y-1.5">
         <div id="quickFocusStrip" class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5">
           <!-- Populated by renderQuickFocusStrip() -->
         </div>
@@ -415,7 +445,7 @@
 
           <!-- Timeframe & Overlay Toggles -->
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <div class="inline-flex rounded-md bg-[#070b14] border border-slate-800 p-0.5 text-[11px] font-mono">
+            <div class="inline-flex rounded-md bg-[#000000] border border-slate-800 p-0.5 text-[11px] font-mono">
               <button type="button" data-tf="5m" class="tf-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">5m</button>
               <button type="button" data-tf="15m" class="tf-btn px-2 py-0.5 rounded bg-slate-700 text-white font-semibold cursor-pointer">15m</button>
               <button type="button" data-tf="1H" class="tf-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">1H</button>
@@ -427,10 +457,10 @@
         </div>
 
         <!-- Hero Chart Container (Lightweight Charts v5 Primary + Canvas Fallback) -->
-        <div id="chartWrapper" class="relative w-full h-[270px] sm:h-[295px] rounded-md bg-[#070b14] hairline-all overflow-hidden">
+        <div id="chartWrapper" class="relative w-full h-[270px] sm:h-[295px] rounded-md bg-[#000000] hairline-all overflow-hidden">
           <div id="lwChartContainer" class="w-full h-full"></div>
           <canvas id="priceCanvas" class="hidden w-full h-full block cursor-crosshair"></canvas>
-          <div id="chartTooltip" class="pointer-events-none hidden absolute top-2 left-2 z-10 px-2.5 py-1 rounded bg-[#0b1120]/95 border border-slate-700/80 text-[10px] font-mono tabular-nums text-slate-200 shadow-xl"></div>
+          <div id="chartTooltip" class="pointer-events-none hidden absolute top-2 left-2 z-10 px-2.5 py-1 rounded bg-[#101010]/95 border border-slate-700/80 text-[10px] font-mono tabular-nums text-slate-200 shadow-xl"></div>
         </div>
 
         <!-- Chart Legend Strip -->
@@ -449,28 +479,28 @@
       <!-- BOTTOM RIGHT: 6 Futu/Moomoo-Depth Intelligence Tabs -->
       <div class="panel rounded-lg overflow-hidden flex-1 flex flex-col">
         <!-- 6-Tab Segmented Bar -->
-        <div id="terminalTabs" class="grid grid-cols-3 sm:grid-cols-6 gap-1 p-2 hairline-b bg-[#080d19]">
-          <button type="button" data-tab="execution" class="term-tab tab-btn-active inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold transition cursor-pointer">
+        <div id="terminalTabs" class="grid grid-cols-3 sm:grid-cols-6 gap-1 p-2 hairline-b bg-[#000000]">
+          <button type="button" data-tab="execution" class="term-tab tab-btn-active inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold transition cursor-pointer">
             <i data-lucide="target" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblTabExecution" class="truncate">Execution</span>
           </button>
-          <button type="button" data-tab="dna" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <button type="button" data-tab="dna" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
             <i data-lucide="dna" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblTabDna" class="truncate">DNA</span>
           </button>
-          <button type="button" data-tab="financials" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <button type="button" data-tab="financials" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
             <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblTabFinancials" class="truncate">Statements</span>
           </button>
-          <button type="button" data-tab="valuation" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <button type="button" data-tab="valuation" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
             <i data-lucide="scale" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblTabValuation" class="truncate">Ratios</span>
           </button>
-          <button type="button" data-tab="analyst" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <button type="button" data-tab="analyst" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
             <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblTabAnalyst" class="truncate">Analyst</span>
           </button>
-          <button type="button" data-tab="options" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <button type="button" data-tab="options" class="term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer">
             <i data-lucide="activity" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="lblTabOptions" class="truncate">Options GEX</span>
           </button>
@@ -562,11 +592,11 @@
               <div id="sizingDetail" class="text-[11px] text-slate-300 font-mono tabular-nums"></div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button id="btnCopyPlan" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#0b1120] hover:bg-slate-800 text-slate-100 border border-slate-700 transition cursor-pointer">
+              <button id="btnCopyPlan" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#101010] hover:bg-slate-800 text-slate-100 border border-slate-700 transition cursor-pointer">
                 <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
                 <span id="lblCopyPlan">Copy Plan</span>
               </button>
-              <button id="btnCopyPosJson" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#0b1120] hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition cursor-pointer" title="Copy ready-to-paste JSON snippet for positions.json exit alerts">
+              <button id="btnCopyPosJson" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#101010] hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition cursor-pointer" title="Copy ready-to-paste JSON snippet for positions.json exit alerts">
                 <i data-lucide="file-json" class="w-3.5 h-3.5 text-amber-400"></i>
                 <span id="lblCopyPosJson">positions.json</span>
               </button>
@@ -622,7 +652,7 @@
         <div id="tabPanelFinancials" class="hidden p-3.5 flex-1 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <!-- Statement Selector -->
-            <div id="finStmtTabs" class="inline-flex rounded-md bg-[#070b14] border border-slate-800 p-0.5 text-[11px] font-semibold">
+            <div id="finStmtTabs" class="inline-flex rounded-md bg-[#000000] border border-slate-800 p-0.5 text-[11px] font-semibold">
               <button type="button" data-stmt="income" class="fin-stmt-btn px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 cursor-pointer">Income</button>
               <button type="button" data-stmt="balance" class="fin-stmt-btn px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer">Balance Sheet</button>
               <button type="button" data-stmt="cashflow" class="fin-stmt-btn px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer">Cash Flow</button>
@@ -630,7 +660,7 @@
             <!-- Annual / Quarterly Toggle + Reporting Currency -->
             <div class="flex items-center gap-2">
               <span id="finCurrencyBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Currency: USD</span>
-              <div class="inline-flex rounded-md bg-[#070b14] border border-slate-800 p-0.5 text-[11px] font-semibold">
+              <div class="inline-flex rounded-md bg-[#000000] border border-slate-800 p-0.5 text-[11px] font-semibold">
                 <button id="finPeriodAnnual" type="button" class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 cursor-pointer">Annual (5Y)</button>
                 <button id="finPeriodQuarterly" type="button" class="px-2.5 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">Quarterly (5Q)</button>
               </div>
@@ -641,15 +671,15 @@
           <div id="finHighlightStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
           <!-- ECharts Dual-Axis Combo Chart -->
-          <div id="finChart" class="w-full h-[230px] rounded-md bg-[#070b14] hairline-all overflow-hidden"></div>
+          <div id="finChart" class="w-full h-[230px] rounded-md bg-[#000000] hairline-all overflow-hidden"></div>
 
           <!-- Empty State (shown if financials_deep.json missing for this ticker) -->
           <div id="finEmptyState" class="hidden py-10 text-center text-xs text-slate-400 subcard rounded-md"></div>
 
           <!-- Clean Scrollable Statement Table -->
-          <div class="overflow-x-auto scrollbar-thin rounded-md hairline-all bg-[#070b14]">
+          <div class="overflow-x-auto scrollbar-thin rounded-md hairline-all bg-[#000000]">
             <table class="w-full text-left border-collapse text-[11px] font-mono tabular-nums">
-              <thead id="finTableHead" class="hairline-b bg-[#0b1120] text-[10px] text-slate-400 uppercase"></thead>
+              <thead id="finTableHead" class="hairline-b bg-[#101010] text-[10px] text-slate-400 uppercase"></thead>
               <tbody id="finTableBody" class="divide-y divide-slate-800/60 text-slate-200"></tbody>
             </table>
           </div>
@@ -686,7 +716,7 @@
               <span id="lblFactorMatrixTitle" class="font-bold text-white uppercase tracking-wider">6-Factor Percentile Matrix (vs 50th Median)</span>
               <span id="factorAutoScoreBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-cyan-300">Autopilot: --</span>
             </div>
-            <div id="factorMatrixChart" class="w-full h-[195px] rounded-md bg-[#070b14] hairline-all overflow-hidden"></div>
+            <div id="factorMatrixChart" class="w-full h-[195px] rounded-md bg-[#000000] hairline-all overflow-hidden"></div>
           </div>
         </div>
 
@@ -746,8 +776,8 @@
 
   <!-- Universal Command-K Spotlight Modal -->
   <div id="cmdkOverlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden flex items-start justify-center pt-[10vh] p-4">
-    <div class="w-full max-w-xl rounded-lg bg-[#0b1120] border border-slate-700/90 shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
-      <div class="p-3 hairline-b flex items-center gap-2.5 bg-[#080d19]">
+    <div class="w-full max-w-xl rounded-lg bg-[#101010] border border-slate-700/90 shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+      <div class="p-3 hairline-b flex items-center gap-2.5 bg-[#000000]">
         <i data-lucide="search" class="w-4 h-4 text-cyan-400 shrink-0"></i>
         <input id="cmdkInput" type="text" autocomplete="off" placeholder="Search 149+ stocks (ticker, EN/中文 name, sector) or jump to lens / tab..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
         <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">ESC</kbd>
@@ -756,7 +786,7 @@
         </button>
       </div>
       <div id="cmdkResults" class="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin"></div>
-      <div class="px-3 py-1.5 hairline-t bg-[#070b14] flex items-center justify-between text-[10px] text-slate-500 font-mono">
+      <div class="px-3 py-1.5 hairline-t bg-[#000000] flex items-center justify-between text-[10px] text-slate-500 font-mono">
         <span>&uarr;&darr; Navigate &bull; Enter Select &bull; Esc Close</span>
         <span id="cmdkCountLabel">149+ universe indexed</span>
       </div>
@@ -765,7 +795,7 @@
 
   <!-- Alerts History & Webhook Config Drawer -->
   <div id="alertsDrawerOverlay" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs hidden">
-    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0b1120] border-l border-slate-800 flex flex-col shadow-2xl">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#101010] border-l border-slate-800 flex flex-col shadow-2xl">
       <div class="p-4 hairline-b flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -779,7 +809,7 @@
         </button>
       </div>
 
-      <div class="p-4 hairline-b bg-[#070b14] space-y-3">
+      <div class="p-4 hairline-b bg-[#000000] space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label id="lblDrawerMinConv" class="block text-[11px] text-slate-400 mb-1">Min Conviction to Alert</label>
@@ -819,7 +849,7 @@
 
   <!-- Competition Portfolio & Rules Modal -->
   <div id="portfolioModalOverlay" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-lg bg-[#0b1120] border border-slate-700 shadow-2xl overflow-hidden">
+    <div class="w-full max-w-lg rounded-lg bg-[#101010] border border-slate-700 shadow-2xl overflow-hidden">
       <div class="p-4 hairline-b flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -873,7 +903,7 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-md bg-[#070b14] border border-slate-800 text-[11px] text-slate-400 space-y-1">
+        <div class="p-3 rounded-md bg-[#000000] border border-slate-800 text-[11px] text-slate-400 space-y-1">
           <div class="font-semibold text-slate-200">Hardcoded Competition Rules (3.1 交易限制):</div>
           <div>&bull; Starting Principal: HK$1,000,000 &bull; Absolute Return Only</div>
           <div>&bull; Single Stock / ETF / CBBC / Warrant: &le; 20% of Total NAV at buy</div>
@@ -891,7 +921,7 @@
 
   <!-- Quant Ops Outage & Abnormality Popup Modal -->
   <div id="opsAlertModalOverlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div id="opsAlertModalCard" class="w-full max-w-lg rounded-lg bg-[#0b1120] border border-rose-500/50 shadow-2xl overflow-hidden">
+    <div id="opsAlertModalCard" class="w-full max-w-lg rounded-lg bg-[#101010] border border-rose-500/50 shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-rose-500/30 bg-rose-950/35 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-md bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300">
@@ -908,7 +938,7 @@
       </div>
       <div class="p-4 space-y-3 text-xs">
         <div id="opsModalSummary" class="p-3 rounded-md bg-rose-950/25 border border-rose-500/30 text-rose-100 leading-relaxed"></div>
-        <div class="p-3 rounded-md bg-[#070b14] border border-slate-800 space-y-1.5">
+        <div class="p-3 rounded-md bg-[#000000] border border-slate-800 space-y-1.5">
           <div id="opsModalChecklistTitle" class="font-semibold text-slate-200">What to check right now:</div>
           <ol id="opsModalChecklist" class="list-decimal list-inside space-y-1 text-slate-300"></ol>
         </div>
@@ -2001,7 +2031,7 @@
             </td>
             <td class="py-2 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
               <div class="font-semibold text-white text-[11px]">${fmtCurrency(sig.price, sig.currency)}</div>
-              <div class="text-[10px] ${sig.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${sig.changePct >= 0 ? '+' : ''}${Number(sig.changePct).toFixed(2)}%</div>
+              <div class="text-[10px] ${sig.changePct >= 0 ? 'text-pos' : 'text-neg'}">${sig.changePct >= 0 ? '+' : ''}${Number(sig.changePct).toFixed(2)}%</div>
             </td>
             <td class="py-2 px-1.5 text-right font-mono tabular-nums text-[11px] font-semibold whitespace-nowrap ${sig.rvol >= 2.5 ? 'text-emerald-400' : 'text-slate-300'}">${Number(sig.rvol).toFixed(1)}x</td>
             <td class="py-2 px-1.5 text-center whitespace-nowrap">
@@ -2047,7 +2077,7 @@
       const label = `<span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 shrink-0 mr-1">${isZh ? '焦點標的:' : 'Focus:'}</span>`;
       el.innerHTML = label + items.map(it => {
         const active = it.id === state.selectedId || it.ticker === state.selectedId;
-        return `<button type="button" data-focus-id="${escHtml(it.id)}" class="focus-chip inline-flex items-center gap-1.5 px-2 py-1 rounded border text-[10px] font-mono tabular-nums shrink-0 transition cursor-pointer ${active ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200 font-bold' : 'bg-[#0b1120] border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'}">
+        return `<button type="button" data-focus-id="${escHtml(it.id)}" class="focus-chip inline-flex items-center gap-1.5 px-2 py-1 rounded border text-[10px] font-mono tabular-nums shrink-0 transition cursor-pointer ${active ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200 font-bold' : 'bg-[#101010] border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'}">
           <span class="w-1.5 h-1.5 rounded-full ${it.dot}"></span>
           <span>${escHtml(it.ticker)}</span>
           <span class="text-slate-400">${escHtml(it.tag)}</span>
@@ -2068,7 +2098,7 @@
         const active = btn.dataset.lens === lens;
         btn.className = active
           ? 'lens-btn lens-btn-active inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-semibold transition duration-150 cursor-pointer'
-          : 'lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#070b14] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer';
+          : 'lens-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#000000] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition duration-150 cursor-pointer';
       });
       document.getElementById('tableFilterControls').classList.toggle('hidden', lens !== 'table');
       document.getElementById('lensViewTable').classList.toggle('hidden', lens !== 'table');
@@ -2121,7 +2151,7 @@
         const b = Math.round(45 + (1 - tNorm) * 20);
         return `rgb(${r},${g},${b})`;
       }
-      return '#1e293b';
+      return '#262626';
     }
 
     function renderTreemapLens() {
@@ -2166,7 +2196,7 @@
           hasSig,
           itemStyle: {
             color: returnToColor(retVal, colorScale),
-            borderColor: hasSig ? '#f59e0b' : '#060a13',
+            borderColor: hasSig ? '#f7a600' : '#000000',
             borderWidth: hasSig ? 2 : 1
           }
         });
@@ -2178,11 +2208,11 @@
       }));
 
       chart.setOption({
-        backgroundColor: '#070b14',
+        backgroundColor: '#000000',
         tooltip: {
-          backgroundColor: 'rgba(11, 17, 32, 0.96)',
-          borderColor: 'rgba(6, 182, 212, 0.45)',
-          textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'ui-monospace, monospace' },
+          backgroundColor: 'rgba(16, 16, 16, 0.96)',
+          borderColor: 'rgba(0, 183, 235, 0.45)',
+          textStyle: { color: '#ededed', fontSize: 11, fontFamily: 'ui-monospace, monospace' },
           formatter: (info) => {
             const d = info.data;
             if (!d || !d.stock) return `<strong>${escHtml(info.name)}</strong>`;
@@ -2192,10 +2222,10 @@
             const nm = isZh ? (s.name_zh || s.name) : s.name;
             return `<div style="line-height:1.45">
               <div style="font-weight:700;color:#fff">${escHtml(s.ticker)} &bull; ${escHtml(nm)}</div>
-              <div style="color:#94a3b8">${escHtml(s.sector)} | Grade ${escHtml(s.quality_grade)} | MCap ${mcapStr}</div>
+              <div style="color:#9a9a9a">${escHtml(s.sector)} | Grade ${escHtml(s.quality_grade)} | MCap ${mcapStr}</div>
               <div>Price: <strong>${fmtCurrency(s.price, s.currency)}</strong></div>
-              <div>1D: <span style="color:${s.changePct >= 0 ? '#34d399' : '#fb7185'}">${s.changePct >= 0 ? '+' : ''}${Number(s.changePct).toFixed(2)}%</span> &nbsp;|&nbsp; 20D: <span style="color:${(s.ret20 || 0) >= 0 ? '#34d399' : '#fb7185'}">${(s.ret20 || 0) >= 0 ? '+' : ''}${Number(s.ret20 || 0).toFixed(1)}%</span></div>
-              ${d.hasSig ? '<div style="color:#fbbf24;font-weight:700">ACTIVE LIVE SIGNAL</div>' : ''}
+              <div>1D: <span style="color:${s.changePct >= 0 ? '#2fbf71' : '#ff4d42'}">${s.changePct >= 0 ? '+' : ''}${Number(s.changePct).toFixed(2)}%</span> &nbsp;|&nbsp; 20D: <span style="color:${(s.ret20 || 0) >= 0 ? '#2fbf71' : '#ff4d42'}">${(s.ret20 || 0) >= 0 ? '+' : ''}${Number(s.ret20 || 0).toFixed(1)}%</span></div>
+              ${d.hasSig ? '<div style="color:#ffcf3f;font-weight:700">ACTIVE LIVE SIGNAL</div>' : ''}
             </div>`;
           }
         },
@@ -2206,7 +2236,7 @@
           roam: false,
           nodeClick: false,
           breadcrumb: { show: false },
-          upperLabel: { show: true, height: 18, color: '#94a3b8', fontSize: 10, fontFamily: 'ui-monospace, monospace', backgroundColor: '#0b1120', padding: [0, 4] },
+          upperLabel: { show: true, height: 18, color: '#9a9a9a', fontSize: 10, fontFamily: 'ui-monospace, monospace', backgroundColor: '#101010', padding: [0, 4] },
           label: {
             show: true,
             formatter: (p) => {
@@ -2215,14 +2245,14 @@
               const v = Number(s[metricKey]) || 0;
               return `${s.ticker}\n${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
             },
-            color: '#f8fafc',
+            color: '#f4f4f4',
             fontSize: 10,
             fontFamily: 'ui-monospace, monospace',
             lineHeight: 13
           },
           levels: [
-            { itemStyle: { borderColor: '#060a13', borderWidth: 2, gapWidth: 2 } },
-            { itemStyle: { borderColor: '#0f172a', borderWidth: 1, gapWidth: 1 } }
+            { itemStyle: { borderColor: '#000000', borderWidth: 2, gapWidth: 2 } },
+            { itemStyle: { borderColor: '#1b1b1b', borderWidth: 1, gapWidth: 1 } }
           ],
           data: treeData
         }]
@@ -2261,7 +2291,7 @@
 
         let ringDist = Math.max(0.14, Math.min(0.90, (10 - (Number(s.conviction) || 6)) / 5.5));
         if (isWatch || s.strategy === 'SELL Warning') ringDist = Math.max(0.68, Math.min(0.92, ringDist + 0.22));
-        const color = isBear ? '#f43f5e' : (isWatch ? '#f59e0b' : '#10b981');
+        const color = isBear ? '#ff4d42' : (isWatch ? '#f7a600' : '#2fbf71');
         blips.push({
           id: s.id, ticker: s.ticker, label: s.ticker, sub: `${s.strategy} (${Number(s.conviction).toFixed(1)})`,
           angle: baseAngle, dist: ringDist, r: Math.max(5.5, Math.min(11, 5 + (Number(s.rvol) || 1) * 1.6)),
@@ -2282,7 +2312,7 @@
             id: o.ticker, ticker: o.ticker, label: o.ticker,
             sub: `${state.lang === 'zh' ? o.strategy_zh : o.strategy} (${o.rr})`,
             angle: baseAngle, dist: 0.46 + (idx % 3) * 0.08, r: 6.5,
-            color: isBear ? '#fb7185' : '#38bdf8', pulse: false, type: 'options'
+            color: isBear ? '#ff4d42' : '#00b7eb', pulse: false, type: 'options'
           });
         });
       }
@@ -2304,7 +2334,7 @@
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      ctx.fillStyle = '#050912';
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
 
       const cx = w / 2;
@@ -2313,9 +2343,9 @@
 
       // Concentric Sonar Rings
       const rings = [
-        { r: 0.34, lbl: 'BULLSEYE 8.5+', col: 'rgba(16,185,129,0.28)' },
-        { r: 0.66, lbl: 'SWING / OPT', col: 'rgba(6,182,212,0.22)' },
-        { r: 1.00, lbl: 'WATCH / SELL', col: 'rgba(148,163,184,0.18)' }
+        { r: 0.34, lbl: 'BULLSEYE 8.5+', col: 'rgba(47,191,113,0.28)' },
+        { r: 0.66, lbl: 'SWING / OPT', col: 'rgba(0,183,235,0.22)' },
+        { r: 1.00, lbl: 'WATCH / SELL', col: 'rgba(154,154,154,0.18)' }
       ];
       rings.forEach(rg => {
         ctx.beginPath();
@@ -2326,7 +2356,7 @@
       });
 
       // Crosshairs
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.strokeStyle = 'rgba(154, 154, 154, 0.14)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(cx - maxR - 14, cy); ctx.lineTo(cx + maxR + 14, cy);
@@ -2336,8 +2366,8 @@
 
       // Sweeping Sonar Cone
       const sweepGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR);
-      sweepGrad.addColorStop(0, 'rgba(16, 185, 129, 0.02)');
-      sweepGrad.addColorStop(1, 'rgba(6, 182, 212, 0.16)');
+      sweepGrad.addColorStop(0, 'rgba(47, 191, 113, 0.02)');
+      sweepGrad.addColorStop(1, 'rgba(0, 183, 235, 0.16)');
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, maxR, radarSweepAngle - 0.38, radarSweepAngle);
@@ -2348,14 +2378,14 @@
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.cos(radarSweepAngle) * maxR, cy + Math.sin(radarSweepAngle) * maxR);
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      ctx.strokeStyle = 'rgba(0, 183, 235, 0.55)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       // Quadrant Labels
       const isZh = state.lang === 'zh';
       ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+      ctx.fillStyle = 'rgba(154, 154, 154, 0.7)';
       ctx.textAlign = 'left';
       ctx.fillText(isZh ? 'HK 多頭訊號' : 'HK BULL', 12, 20);
       ctx.fillText(isZh ? 'HK 熊證 / 賣警' : 'HK BEAR / SELL', 12, h - 12);
@@ -2366,7 +2396,7 @@
       // Ring labels
       ctx.textAlign = 'center';
       ctx.font = '9px ui-monospace, monospace';
-      ctx.fillStyle = 'rgba(100, 116, 139, 0.8)';
+      ctx.fillStyle = 'rgba(120, 120, 120, 0.8)';
       ctx.fillText('8.5+ CORE', cx, cy - maxR * 0.34 + 11);
       ctx.fillText('SWING / OPT', cx, cy - maxR * 0.66 + 11);
 
@@ -2384,7 +2414,7 @@
         if (b.pulse || selected) {
           ctx.beginPath();
           ctx.arc(bx, by, b.r + 3 + pulsePhase * 6, 0, Math.PI * 2);
-          ctx.strokeStyle = selected ? '#22d3ee' : b.color;
+          ctx.strokeStyle = selected ? '#00b7eb' : b.color;
           ctx.globalAlpha = selected ? 0.85 : (0.5 - pulsePhase * 0.4);
           ctx.lineWidth = selected ? 2 : 1.5;
           ctx.stroke();
@@ -2395,12 +2425,12 @@
         ctx.arc(bx, by, b.r, 0, Math.PI * 2);
         ctx.fillStyle = b.color;
         ctx.fill();
-        ctx.strokeStyle = selected ? '#ffffff' : '#060a13';
+        ctx.strokeStyle = selected ? '#ffffff' : '#000000';
         ctx.lineWidth = selected ? 2 : 1;
         ctx.stroke();
 
         ctx.font = selected ? 'bold 11px ui-monospace, monospace' : '10px ui-monospace, monospace';
-        ctx.fillStyle = selected ? '#ffffff' : '#cbd5e1';
+        ctx.fillStyle = selected ? '#ffffff' : '#c9c9c9';
         ctx.textAlign = 'center';
         ctx.fillText(b.label, bx, by - b.r - 4);
       });
@@ -2436,7 +2466,7 @@
         return;
       }
 
-      const gradeColors = { 'A+': '#10b981', 'A': '#34d399', 'B': '#22d3ee', 'C': '#f59e0b', 'D': '#f43f5e' };
+      const gradeColors = { 'A+': '#2fbf71', 'A': '#2fbf71', 'B': '#00b7eb', 'C': '#f7a600', 'D': '#ff4d42' };
       const points = stocks.map(s => {
         const xVal = Number(s.factors && s.factors[xKey]) || 50;
         const yVal = yMode === 'ret20' ? (Number(s.ret20) || 0) : (Number(s.factors && s.factors.momentum) || 50);
@@ -2449,12 +2479,12 @@
           hasSig,
           symbolSize: Math.max(8, Math.min(26, 6 + autoScore * 0.21)),
           itemStyle: {
-            color: gradeColors[s.quality_grade] || '#94a3b8',
+            color: gradeColors[s.quality_grade] || '#9a9a9a',
             opacity: hasSig ? 0.96 : 0.78,
-            borderColor: hasSig ? '#ffffff' : 'rgba(6,10,19,0.8)',
+            borderColor: hasSig ? '#ffffff' : 'rgba(0,0,0,0.8)',
             borderWidth: hasSig ? 2.5 : 1,
             shadowBlur: hasSig ? 12 : 0,
-            shadowColor: hasSig ? '#f59e0b' : 'transparent'
+            shadowColor: hasSig ? '#f7a600' : 'transparent'
           }
         };
       });
@@ -2468,38 +2498,38 @@
       const ySplit = yMode === 'ret20' ? 0 : 50;
 
       chart.setOption({
-        backgroundColor: '#070b14',
+        backgroundColor: '#000000',
         grid: { left: 48, right: 20, top: 28, bottom: 42 },
         tooltip: {
-          backgroundColor: 'rgba(11, 17, 32, 0.96)',
-          borderColor: 'rgba(6, 182, 212, 0.45)',
-          textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'ui-monospace, monospace' },
+          backgroundColor: 'rgba(16, 16, 16, 0.96)',
+          borderColor: 'rgba(0, 183, 235, 0.45)',
+          textStyle: { color: '#ededed', fontSize: 11, fontFamily: 'ui-monospace, monospace' },
           formatter: (p) => {
             const s = p.data.stock;
             if (!s) return '';
             const nm = isZh ? (s.name_zh || s.name) : s.name;
             return `<div style="line-height:1.45">
               <div style="font-weight:700;color:#fff">${escHtml(s.ticker)} &bull; ${escHtml(nm)}</div>
-              <div style="color:#94a3b8">${escHtml(s.sector)} | Grade ${escHtml(s.quality_grade)} | Autopilot ${s.autopilot_score}</div>
+              <div style="color:#9a9a9a">${escHtml(s.sector)} | Grade ${escHtml(s.quality_grade)} | Autopilot ${s.autopilot_score}</div>
               <div>Quality: ${s.factors?.quality ?? '--'} | Value: ${s.factors?.value ?? '--'} | Mom: ${s.factors?.momentum ?? '--'}</div>
-              <div>20D Ret: <span style="color:${(s.ret20 || 0) >= 0 ? '#34d399' : '#fb7185'}">${(s.ret20 || 0) >= 0 ? '+' : ''}${Number(s.ret20 || 0).toFixed(1)}%</span></div>
+              <div>20D Ret: <span style="color:${(s.ret20 || 0) >= 0 ? '#2fbf71' : '#ff4d42'}">${(s.ret20 || 0) >= 0 ? '+' : ''}${Number(s.ret20 || 0).toFixed(1)}%</span></div>
             </div>`;
           }
         },
         xAxis: {
           name: xName, nameLocation: 'middle', nameGap: 25,
           min: 0, max: 100,
-          nameTextStyle: { color: '#94a3b8', fontSize: 10 },
-          axisLine: { lineStyle: { color: '#334155' } },
-          axisLabel: { color: '#64748b', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
-          splitLine: { lineStyle: { color: 'rgba(30,41,59,0.5)' } }
+          nameTextStyle: { color: '#9a9a9a', fontSize: 10 },
+          axisLine: { lineStyle: { color: '#3a3a3a' } },
+          axisLabel: { color: '#6f6f6f', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
+          splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } }
         },
         yAxis: {
           name: yName, nameGap: 10,
-          nameTextStyle: { color: '#94a3b8', fontSize: 10 },
-          axisLine: { lineStyle: { color: '#334155' } },
-          axisLabel: { color: '#64748b', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
-          splitLine: { lineStyle: { color: 'rgba(30,41,59,0.5)' } }
+          nameTextStyle: { color: '#9a9a9a', fontSize: 10 },
+          axisLine: { lineStyle: { color: '#3a3a3a' } },
+          axisLabel: { color: '#6f6f6f', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
+          splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } }
         },
         series: [{
           type: 'scatter',
@@ -2509,18 +2539,18 @@
             position: 'top',
             fontSize: 9,
             fontFamily: 'ui-monospace, monospace',
-            color: '#cbd5e1',
+            color: '#c9c9c9',
             formatter: (p) => (p.data.hasSig || p.data.value[2] >= 74) ? p.data.name : ''
           },
           markLine: {
             silent: true, symbol: 'none',
-            lineStyle: { type: 'dashed', color: 'rgba(148,163,184,0.35)' },
+            lineStyle: { type: 'dashed', color: 'rgba(154,154,154,0.35)' },
             data: [{ xAxis: 50 }, { yAxis: ySplit }]
           },
           markArea: {
             silent: true,
-            itemStyle: { color: 'rgba(245, 158, 11, 0.06)' },
-            label: { show: true, position: 'insideBottomRight', color: 'rgba(251, 191, 36, 0.65)', fontSize: 9, fontFamily: 'ui-monospace, monospace' },
+            itemStyle: { color: 'rgba(247, 166, 0, 0.06)' },
+            label: { show: true, position: 'insideBottomRight', color: 'rgba(255, 207, 63, 0.65)', fontSize: 9, fontFamily: 'ui-monospace, monospace' },
             data: [[
               { name: isZh ? '優質黃金坑' : 'Golden Dip Zone', xAxis: 65, yAxis: yMode === 'ret20' ? -25 : 0 },
               { xAxis: 100, yAxis: yMode === 'ret20' ? 0 : 45 }
@@ -2559,19 +2589,19 @@
             width: lwWrap.clientWidth || 560,
             height: lwWrap.clientHeight || 295,
             layout: {
-              background: { type: 'solid', color: '#070b14' },
-              textColor: '#94a3b8',
+              background: { type: 'solid', color: '#000000' },
+              textColor: '#9a9a9a',
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
               fontSize: 10
             },
             grid: {
-              vertLines: { color: 'rgba(30, 41, 59, 0.4)' },
-              horzLines: { color: 'rgba(30, 41, 59, 0.4)' }
+              vertLines: { color: 'rgba(31, 31, 31, 0.4)' },
+              horzLines: { color: 'rgba(31, 31, 31, 0.4)' }
             },
             crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
-            rightPriceScale: { borderColor: 'rgba(51, 65, 85, 0.55)' },
+            rightPriceScale: { borderColor: 'rgba(58, 58, 58, 0.55)' },
             timeScale: {
-              borderColor: 'rgba(51, 65, 85, 0.55)',
+              borderColor: 'rgba(58, 58, 58, 0.55)',
               timeVisible: state.timeframe !== '1D',
               secondsVisible: false
             }
@@ -2579,8 +2609,8 @@
           lwChartInstance = chart;
 
           const candleSeries = chart.addSeries(window.LightweightCharts.CandlestickSeries, {
-            upColor: '#10b981', downColor: '#f43f5e',
-            borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#f43f5e'
+            upColor: '#2fbf71', downColor: '#ff4d42',
+            borderVisible: false, wickUpColor: '#2fbf71', wickDownColor: '#ff4d42'
           });
           const volSeries = chart.addSeries(window.LightweightCharts.HistogramSeries, {
             priceFormat: { type: 'volume' }, priceScaleId: 'vol'
@@ -2588,10 +2618,10 @@
           chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
 
           const emaSeries = chart.addSeries(window.LightweightCharts.LineSeries, {
-            color: '#22d3ee', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false
+            color: '#00b7eb', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false
           });
           const smaSeries = chart.addSeries(window.LightweightCharts.LineSeries, {
-            color: '#818cf8', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false
+            color: '#d873c9', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false
           });
 
           const stepSec = { '5m': 300, '15m': 900, '1H': 3600, '1D': 86400 }[state.timeframe] || 900;
@@ -2608,7 +2638,7 @@
             const ts = startSec + i * stepSec;
             const up = b.close >= b.open;
             candleData.push({ time: ts, open: b.open, high: b.high, low: b.low, close: b.close });
-            volData.push({ time: ts, value: b.vol || 1, color: up ? 'rgba(16,185,129,0.42)' : 'rgba(244,63,94,0.42)' });
+            volData.push({ time: ts, value: b.vol || 1, color: up ? 'rgba(47,191,113,0.42)' : 'rgba(255,77,66,0.42)' });
             if (b.ema20 != null) emaData.push({ time: ts, value: b.ema20 });
             if (b.sma50 != null) smaData.push({ time: ts, value: b.sma50 });
             barByTime[ts] = b;
@@ -2622,19 +2652,19 @@
           if (state.showLevels) {
             if (ctxObj.stopLoss) {
               candleSeries.createPriceLine({
-                price: Number(ctxObj.stopLoss), color: '#f43f5e', lineWidth: 1,
+                price: Number(ctxObj.stopLoss), color: '#ff4d42', lineWidth: 1,
                 lineStyle: 2, axisLabelVisible: true, title: t('canvasStop')
               });
             }
             if (ctxObj.target1) {
               candleSeries.createPriceLine({
-                price: Number(ctxObj.target1), color: '#10b981', lineWidth: 1,
+                price: Number(ctxObj.target1), color: '#2fbf71', lineWidth: 1,
                 lineStyle: 2, axisLabelVisible: true, title: t('canvasTarget1')
               });
             }
             if (ctxObj.target2) {
               candleSeries.createPriceLine({
-                price: Number(ctxObj.target2), color: '#34d399', lineWidth: 1,
+                price: Number(ctxObj.target2), color: '#2fbf71', lineWidth: 1,
                 lineStyle: 3, axisLabelVisible: true, title: 'T2'
               });
             }
@@ -2642,7 +2672,7 @@
           if (state.showPattern && ctxObj.entryLow && ctxObj.entryHigh) {
             const pivot = (Number(ctxObj.entryLow) + Number(ctxObj.entryHigh)) / 2;
             candleSeries.createPriceLine({
-              price: pivot, color: '#f59e0b', lineWidth: 1,
+              price: pivot, color: '#f7a600', lineWidth: 1,
               lineStyle: 1, axisLabelVisible: true, title: 'PIVOT'
             });
           }
@@ -2655,7 +2685,7 @@
             }
             const b = barByTime[param.time];
             tooltip.classList.remove('hidden');
-            tooltip.innerHTML = `O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-emerald-400' : 'text-rose-400'}">${b.close.toFixed(2)}</strong> &nbsp;RVol ${(b.vol || 1).toFixed(1)}x`;
+            tooltip.innerHTML = `O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-pos' : 'text-neg'}">${b.close.toFixed(2)}</strong> &nbsp;RVol ${(b.vol || 1).toFixed(1)}x`;
           });
           return;
         } catch (e) {
@@ -2681,7 +2711,7 @@
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      ctx.fillStyle = '#070b14';
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
 
       const pad = { top: 18, right: 64, bottom: 24, left: 12 };
@@ -2706,10 +2736,10 @@
       const xFor = (i) => pad.left + (i + 0.5) * (plotW / currentBars.length);
       const yFor = (price) => pad.top + ((maxP - price) / (maxP - minP)) * priceH;
 
-      ctx.strokeStyle = 'rgba(30, 41, 59, 0.65)';
+      ctx.strokeStyle = 'rgba(31, 31, 31, 0.65)';
       ctx.lineWidth = 1;
       ctx.font = '10px ui-monospace, Menlo, monospace';
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#6f6f6f';
       ctx.textAlign = 'left';
       for (let s = 0; s <= 5; s++) {
         const val = minP + ((maxP - minP) * s) / 5;
@@ -2730,8 +2760,8 @@
           ctx.fillText(`${label} ${Number(price).toFixed(2)}`, pad.left + 6, y - 4);
           ctx.restore();
         };
-        if (sig.stopLoss) drawLevelLine(sig.stopLoss, '#f43f5e', t('canvasStop'));
-        if (sig.target1) drawLevelLine(sig.target1, '#10b981', t('canvasTarget1'));
+        if (sig.stopLoss) drawLevelLine(sig.stopLoss, '#ff4d42', t('canvasStop'));
+        if (sig.target1) drawLevelLine(sig.target1, '#2fbf71', t('canvasTarget1'));
       }
 
       const drawLine = (key, color) => {
@@ -2742,21 +2772,21 @@
         });
         ctx.stroke();
       };
-      drawLine('ema20', 'rgba(34, 211, 238, 0.85)');
-      drawLine('sma50', 'rgba(129, 140, 248, 0.75)');
+      drawLine('ema20', 'rgba(0, 183, 235, 0.85)');
+      drawLine('sma50', 'rgba(216, 115, 201, 0.75)');
 
       const barW = Math.max(2, (plotW / currentBars.length) * 0.62);
       currentBars.forEach((b, i) => {
         const x = xFor(i);
         const up = b.close >= b.open;
-        const col = up ? '#10b981' : '#f43f5e';
+        const col = up ? '#2fbf71' : '#ff4d42';
         ctx.strokeStyle = col; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x, yFor(b.high)); ctx.lineTo(x, yFor(b.low)); ctx.stroke();
         const yO = yFor(b.open), yC = yFor(b.close);
         ctx.fillStyle = col;
         ctx.fillRect(x - barW / 2, Math.min(yO, yC), barW, Math.max(1.5, Math.abs(yC - yO)));
         const vh = ((b.vol || 1) / (maxV || 1)) * volH;
-        ctx.fillStyle = up ? 'rgba(16,185,129,0.42)' : 'rgba(244,63,94,0.42)';
+        ctx.fillStyle = up ? 'rgba(47,191,113,0.42)' : 'rgba(255,77,66,0.42)';
         ctx.fillRect(x - barW / 2, volTop + volH - vh, barW, vh);
       });
 
@@ -2764,7 +2794,7 @@
         const hb = currentBars[hoveredBarIdx];
         const hx = xFor(hoveredBarIdx), hy = yFor(hb.close);
         ctx.save();
-        ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(154,154,154,0.45)'; ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.moveTo(hx, pad.top); ctx.lineTo(hx, volTop + volH);
         ctx.moveTo(pad.left, hy); ctx.lineTo(w - pad.right, hy);
