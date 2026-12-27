@@ -23,6 +23,7 @@ import json
 import math
 import os
 import smtplib
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -1762,6 +1763,24 @@ def run_scan(force_region: Optional[str] = None) -> None:
     }
     save_json(DATA_DIR / "signals.json", payload)
     print(f"[{now_hkt.strftime('%H:%M HKT')}] Done. Found {len(signals)} Option C setups ({len(to_alert)} new >= {min_conv}/10), {len(top_sells)} SELL Warnings, {len(watch_radar)} Watch Radar.")
+
+    # Daily macro risk panels (data/risk_panels.json): refreshed at the tail
+    # of the scan so the file rides along with the scan's data/ commit — no
+    # separate workflow step needed. risk_panels.main() keeps its own
+    # same-NY-day guard, so repeat scans skip in near-zero time. Its argparse
+    # would choke on the scanner's argv, so argv is parked for the call. Any
+    # failure — including SystemExit from that parser — is logged and
+    # swallowed: this hook must never fail or slow the scan itself.
+    try:
+        import risk_panels
+
+        _scanner_argv, sys.argv = sys.argv, ["risk_panels"]
+        try:
+            risk_panels.main()
+        finally:
+            sys.argv = _scanner_argv
+    except (Exception, SystemExit) as exc:
+        print(f"[WARN] risk_panels refresh skipped: {exc}")
 
 
 def main() -> None:
