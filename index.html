@@ -771,6 +771,84 @@
     </section>
   </main>
 
+  <!-- Risk Panels: daily macro / sector layer (display-only, data/risk_panels.json) -->
+  <section id="riskPanels" class="max-w-[1680px] w-full mx-auto px-3 sm:px-5 pb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-0.5">
+      <h2 class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
+        <i data-lucide="activity" class="w-4 h-4 text-amber-500"></i>
+        風險分項 <span class="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">Risk Panels &bull; Daily</span>
+      </h2>
+      <span id="rpGenerated" class="text-[10px] font-mono tabular-nums text-slate-500"></span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3.5">
+
+      <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-1 xl:col-span-2" data-rp="yield_curve">
+        <header class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-white">利率曲線 <span class="font-mono text-[10px] text-slate-500">2s10s</span></h3>
+          <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
+        </header>
+        <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
+        <div class="rp-tools flex items-center gap-1"></div>
+        <div class="rp-body flex-1"></div>
+        <footer class="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-slate-500">
+          <span class="rp-source"></span><span class="rp-asof"></span>
+        </footer>
+      </article>
+
+      <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-1 xl:col-span-2" data-rp="credit_spreads">
+        <header class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-white">信貸利差 <span class="font-mono text-[10px] text-slate-500">OAS</span></h3>
+          <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
+        </header>
+        <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
+        <div class="rp-tools flex items-center gap-1"></div>
+        <div class="rp-body flex-1"></div>
+        <footer class="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-slate-500">
+          <span class="rp-source"></span><span class="rp-asof"></span>
+        </footer>
+      </article>
+
+      <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-2 xl:col-span-2" data-rp="breadth">
+        <header class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-white">市寬 <span class="font-mono text-[10px] text-slate-500">BREADTH</span></h3>
+          <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
+        </header>
+        <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
+        <div class="rp-tools flex items-center gap-1"></div>
+        <div class="rp-body flex-1"></div>
+        <footer class="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-slate-500">
+          <span class="rp-source"></span><span class="rp-asof"></span>
+        </footer>
+      </article>
+
+      <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-2 xl:col-span-4" data-rp="rotation">
+        <header class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-white">板塊輪動 <span class="font-mono text-[10px] text-slate-500">RRG vs SPY</span></h3>
+          <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
+        </header>
+        <p class="rp-conclusion text-[15px] font-bold leading-snug text-amber-400">數據待更新</p>
+        <div class="rp-tools flex flex-wrap items-center gap-1"></div>
+        <div class="rp-body flex-1"></div>
+        <footer class="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-slate-500">
+          <span class="rp-source"></span><span class="rp-asof"></span>
+        </footer>
+      </article>
+
+      <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-2 xl:col-span-2" data-rp="momentum">
+        <header class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-white">指數動量 <span class="font-mono text-[10px] text-slate-500">MOMENTUM</span></h3>
+          <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
+        </header>
+        <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
+        <div class="rp-body flex-1"></div>
+        <footer class="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-slate-500">
+          <span class="rp-source"></span><span class="rp-asof"></span>
+        </footer>
+      </article>
+
+    </div>
+  </section>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
@@ -2805,5 +2883,427 @@
 
   </script>
   <script src="./js/sniper_tabs.js"></script>
+
+  <script>
+  /* Risk Panels renderer — reads data/risk_panels.json (built daily by
+     risk_panels.py). Display-only; fully self-contained and defensive:
+     any missing/failed panel degrades to "數據待更新" without touching
+     the rest of the page. Uses querySelector only. */
+  (function () {
+    "use strict";
+    var AMBER = "#f7a600", CYAN = "#00b7eb", MAGENTA = "#d873c9",
+        GREEN = "#2fbf71", RED = "#ff4d42", YELLOW = "#ffcf3f",
+        GRID = "rgba(154,154,154,0.16)", TXT = "#9a9a9a";
+    var LAMPS = { good: GREEN, warn: YELLOW, bad: RED };
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function fmtSigned(v, nd) {
+      if (v == null || isNaN(v)) return "--";
+      return (v > 0 ? "+" : "") + Number(v).toFixed(nd == null ? 1 : nd);
+    }
+    function svgEl(name, attrs) {
+      var e = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+    /* Multi-series line chart -> SVG. seriesList: [{pts:[{d,v}], color, width}] */
+    function lineChart(seriesList, opts) {
+      opts = opts || {};
+      var W = 560, H = opts.height || 150, PL = 6, PR = 34, PT = 8, PB = 14;
+      var all = [];
+      seriesList.forEach(function (s) { s.pts.forEach(function (p) { all.push(p.v); }); });
+      if (!all.length) return svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "w-full" });
+      var min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+      if (opts.zeroLine && min > 0) min = 0;
+      if (min === max) { min -= 1; max += 1; }
+      var pad = (max - min) * 0.08; min -= pad; max += pad;
+      var n = Math.max.apply(null, seriesList.map(function (s) { return s.pts.length; }));
+      function X(i, len) { return PL + (W - PL - PR) * (len <= 1 ? 0 : i / (len - 1)); }
+      function Y(v) { return PT + (H - PT - PB) * (1 - (v - min) / (max - min)); }
+      var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "w-full block" });
+      [0.25, 0.5, 0.75].forEach(function (f) {
+        var y = PT + (H - PT - PB) * f;
+        svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: y, y2: y, stroke: GRID, "stroke-width": 0.5 }));
+      });
+      if (opts.zeroLine && min < 0 && max > 0) {
+        svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: Y(0), y2: Y(0), stroke: "rgba(255,207,63,0.45)", "stroke-width": 0.8, "stroke-dasharray": "4 3" }));
+      }
+      seriesList.forEach(function (s) {
+        if (!s.pts.length) return;
+        var d = "";
+        s.pts.forEach(function (p, i) { d += (i === 0 ? "M" : "L") + X(i, s.pts.length).toFixed(1) + "," + Y(p.v).toFixed(1) + " "; });
+        svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: s.color, "stroke-width": s.width || 1.6, "stroke-linejoin": "round" }));
+        var last = s.pts[s.pts.length - 1];
+        svg.appendChild(svgEl("circle", { cx: X(s.pts.length - 1, s.pts.length), cy: Y(last.v), r: 2.4, fill: s.color }));
+        var t = svgEl("text", { x: W - PR + 4, y: Y(last.v) + 3, fill: s.color, "font-size": 10, "font-family": "ui-monospace, Menlo, monospace" });
+        t.textContent = s.label != null ? s.label : Number(last.v).toFixed(0);
+        svg.appendChild(t);
+      });
+      return svg;
+    }
+    function chip(label, active, color) {
+      var b = el("button", "px-1.5 py-0.5 rounded text-[10px] font-mono border cursor-pointer transition", label);
+      b.type = "button";
+      b.style.borderColor = active ? (color || AMBER) : "rgba(154,154,154,0.3)";
+      b.style.color = active ? (color || AMBER) : TXT;
+      b.style.background = active ? "rgba(247,166,0,0.10)" : "transparent";
+      return b;
+    }
+    function setPanel(key, panel) {
+      var card = document.querySelector('[data-rp="' + key + '"]');
+      if (!card) return null;
+      var lamp = card.querySelector(".rp-lamp");
+      var conc = card.querySelector(".rp-conclusion");
+      var src = card.querySelector(".rp-source");
+      var asof = card.querySelector(".rp-asof");
+      if (!panel || panel.status !== "ok") {
+        conc.textContent = "數據待更新";
+        return null;
+      }
+      if (panel.lamp && LAMPS[panel.lamp]) lamp.style.background = LAMPS[panel.lamp];
+      if (panel.conclusion) conc.textContent = panel.conclusion;
+      if (panel.source) src.textContent = panel.source;
+      if (panel.as_of) asof.textContent = "截至 " + panel.as_of;
+      return card.querySelector(".rp-body");
+    }
+    function bigValue(body, value, unit, sub) {
+      var wrap = el("div", "flex items-end gap-2 mb-1");
+      var v = el("span", "font-mono tabular-nums text-2xl font-bold text-white", value);
+      wrap.appendChild(v);
+      if (unit) wrap.appendChild(el("span", "font-mono text-[10px] text-slate-500 pb-1", unit));
+      if (sub) wrap.appendChild(el("span", "text-[10px] text-slate-400 pb-1 ml-auto font-mono tabular-nums", sub));
+      body.appendChild(wrap);
+    }
+    function chgRow(body, changes, unit) {
+      var row = el("div", "flex gap-3 font-mono tabular-nums text-[10px] mb-1");
+      [["5日", changes.d5], ["20日", changes.d20], ["60日", changes.d60]].forEach(function (pair) {
+        var s = el("span", null, pair[0] + " ");
+        var val = el("span", null, fmtSigned(pair[1], unit === "%" ? 2 : 0) + unit);
+        val.style.color = pair[1] == null ? TXT : (pair[1] >= 0 ? GREEN : RED);
+        s.appendChild(val);
+        row.appendChild(s);
+      });
+      body.appendChild(row);
+    }
+
+    /* ---------------- yield curve ---------------- */
+    function renderYield(p) {
+      var body = setPanel("yield_curve", p);
+      if (!body) return;
+      var card = body.parentNode;
+      var tools = card.querySelector(".rp-tools");
+      var range = 252;
+      function draw() {
+        body.innerHTML = "";
+        bigValue(body, fmtSigned(p.current_pct, 2) + "%", "2s10s",
+          "10Y " + Number(p.dgs10).toFixed(2) + "% · 2Y " + Number(p.dgs2).toFixed(2) + "%");
+        chgRow(body, p.changes, "%");
+        var pts = p.series.slice(-range);
+        body.appendChild(lineChart([{ pts: pts, color: AMBER, width: 1.8, label: fmtSigned(p.current_pct, 2) }], { zeroLine: true, height: 140 }));
+      }
+      [[63, "3M"], [126, "6M"], [252, "1Y"]].forEach(function (r) {
+        var b = chip(r[1], range === r[0]);
+        b.addEventListener("click", function () {
+          range = r[0];
+          tools.querySelectorAll("button").forEach(function (x) { x.style.color = TXT; x.style.borderColor = "rgba(154,154,154,0.3)"; x.style.background = "transparent"; });
+          b.style.color = AMBER; b.style.borderColor = AMBER; b.style.background = "rgba(247,166,0,0.10)";
+          draw();
+        });
+        tools.appendChild(b);
+      });
+      draw();
+    }
+
+    /* ---------------- credit spreads ---------------- */
+    function renderSpreads(p) {
+      var body = setPanel("credit_spreads", p);
+      if (!body) return;
+      var card = body.parentNode;
+      var tools = card.querySelector(".rp-tools");
+      var COLORS = { IG: AMBER, HY: CYAN, CCC: MAGENTA };
+      var on = { IG: true, HY: true, CCC: true };
+      var range = 252;
+      function draw() {
+        body.innerHTML = "";
+        var head = el("div", "flex gap-3 font-mono tabular-nums text-[11px] mb-1");
+        ["IG", "HY", "CCC"].forEach(function (t) {
+          if (!on[t]) return;
+          var s = el("span", null, t + " ");
+          var v = el("span", "font-bold", String(p.tiers[t].bp));
+          v.style.color = COLORS[t];
+          s.appendChild(v);
+          s.appendChild(document.createTextNode("bp"));
+          head.appendChild(s);
+        });
+        body.appendChild(head);
+        var chg = el("div", "flex gap-3 font-mono tabular-nums text-[10px] mb-1 text-slate-500");
+        ["IG", "HY", "CCC"].forEach(function (t) {
+          if (!on[t]) return;
+          var s = el("span", null, t + " 20日 ");
+          var v = el("span", null, fmtSigned(p.tiers[t].chg20, 0));
+          v.style.color = (p.tiers[t].chg20 || 0) <= 0 ? GREEN : RED;
+          s.appendChild(v);
+          chg.appendChild(s);
+        });
+        body.appendChild(chg);
+        var list = ["IG", "HY", "CCC"].filter(function (t) { return on[t]; }).map(function (t) {
+          return { pts: p.tiers[t].series.slice(-range), color: COLORS[t], width: 1.5, label: String(p.tiers[t].bp) };
+        });
+        body.appendChild(lineChart(list, { height: 140 }));
+      }
+      ["IG", "HY", "CCC"].forEach(function (t) {
+        var b = chip(t, true, COLORS[t]);
+        b.addEventListener("click", function () {
+          on[t] = !on[t];
+          b.style.color = on[t] ? COLORS[t] : TXT;
+          b.style.borderColor = on[t] ? COLORS[t] : "rgba(154,154,154,0.3)";
+          draw();
+        });
+        tools.appendChild(b);
+      });
+      [[63, "3M"], [126, "6M"], [252, "1Y"]].forEach(function (r) {
+        var b = chip(r[1], range === r[0]);
+        b.addEventListener("click", function () { range = r[0]; draw(); });
+        tools.appendChild(b);
+      });
+      draw();
+    }
+
+    /* ---------------- breadth heatmap ---------------- */
+    function renderBreadth(p) {
+      var body = setPanel("breadth", p);
+      if (!body) return;
+      var card = body.parentNode;
+      var tools = card.querySelector(".rp-tools");
+      var METRICS = [["dist50", "距 50 日線 %"], ["dist200", "距 200 日線 %"], ["ret1m", "1 月回報 %"]];
+      var metric = "dist50";
+      function heatColor(v) {
+        if (v == null) return "rgba(154,154,154,0.12)";
+        var c = Math.max(-6, Math.min(6, v)) / 6; // -1..1
+        if (c >= 0) return "rgba(47,191,113," + (0.12 + c * 0.55).toFixed(2) + ")";
+        return "rgba(255,77,66," + (0.12 + (-c) * 0.55).toFixed(2) + ")";
+      }
+      function draw() {
+        body.innerHTML = "";
+        var head = el("div", "flex gap-4 font-mono tabular-nums text-[11px] mb-2");
+        head.appendChild(el("span", null, "企穩 50 日線 "));
+        var a = el("span", "font-bold text-white", p.above50_pct + "%"); head.appendChild(a);
+        head.appendChild(el("span", null, "200 日線 "));
+        var b2 = el("span", "font-bold text-white", p.above200_pct + "%"); head.appendChild(b2);
+        if (p.rsp_rel_1m != null) {
+          var s = el("span", "ml-auto", "RSP−SPY 1月 ");
+          var v = el("span", null, fmtSigned(p.rsp_rel_1m, 2) + "%");
+          v.style.color = p.rsp_rel_1m >= 0 ? GREEN : RED;
+          s.appendChild(v); head.appendChild(s);
+        }
+        body.appendChild(head);
+        var grid = el("div", "grid grid-cols-4 sm:grid-cols-6 gap-1");
+        var rows = p.sectors.slice().sort(function (x, y) { return (y[metric] || -99) - (x[metric] || -99); });
+        rows.forEach(function (r) {
+          var cell = el("div", "rounded px-1.5 py-1.5 text-center");
+          cell.style.background = heatColor(r[metric]);
+          cell.appendChild(el("div", "font-mono text-[11px] font-bold text-white", r.t));
+          cell.appendChild(el("div", "font-mono tabular-nums text-[10px] text-slate-200", fmtSigned(r[metric], 1)));
+          grid.appendChild(cell);
+        });
+        body.appendChild(grid);
+      }
+      METRICS.forEach(function (m) {
+        var b = chip(m[1], metric === m[0]);
+        b.addEventListener("click", function () {
+          metric = m[0];
+          tools.querySelectorAll("button").forEach(function (x) { x.style.color = TXT; x.style.borderColor = "rgba(154,154,154,0.3)"; x.style.background = "transparent"; });
+          b.style.color = AMBER; b.style.borderColor = AMBER; b.style.background = "rgba(247,166,0,0.10)";
+          draw();
+        });
+        tools.appendChild(b);
+      });
+      draw();
+    }
+
+    /* ---------------- sector rotation RRG ---------------- */
+    function renderRotation(p) {
+      var body = setPanel("rotation", p);
+      if (!body) return;
+      var card = body.parentNode;
+      var tools = card.querySelector(".rp-tools");
+      if (p.flow_out && p.flow_out.length) {
+        var flow = el("div", "font-mono tabular-nums text-[11px] mb-1");
+        var outS = el("span", null, p.flow_out.join(" · ") + "  →  ");
+        outS.style.color = RED;
+        var inS = el("span", "font-bold", (p.flow_in || []).join(" · "));
+        inS.style.color = GREEN;
+        flow.appendChild(outS); flow.appendChild(inS);
+        body.appendChild(flow);
+      }
+      var W = 640, H = 330, PL = 30, PR = 10, PT = 10, PB = 22;
+      var xs = [], ys = [];
+      p.sectors.forEach(function (s) { s.trail.forEach(function (pt) { xs.push(pt.x); ys.push(pt.y); }); });
+      var xmin = Math.min(100, Math.min.apply(null, xs)), xmax = Math.max(100, Math.max.apply(null, xs));
+      var ymin = Math.min(100, Math.min.apply(null, ys)), ymax = Math.max(100, Math.max.apply(null, ys));
+      var xpad = Math.max(0.6, (xmax - xmin) * 0.12), ypad = Math.max(0.6, (ymax - ymin) * 0.12);
+      xmin -= xpad; xmax += xpad; ymin -= ypad; ymax += ypad;
+      function X(v) { return PL + (W - PL - PR) * (v - xmin) / (xmax - xmin); }
+      function Y(v) { return PT + (H - PT - PB) * (1 - (v - ymin) / (ymax - ymin)); }
+      var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "class": "w-full block" });
+      var quads = [
+        [xmin, 100, 100, ymax, "rgba(0,183,235,0.07)", "改善中 IMPROVING", "start"],
+        [100, 100, xmax, ymax, "rgba(47,191,113,0.08)", "領先 LEADING", "end"],
+        [xmin, ymin, 100, 100, "rgba(255,77,66,0.07)", "落後 LAGGING", "start"],
+        [100, ymin, xmax, 100, "rgba(247,166,0,0.07)", "轉弱 WEAKENING", "end"]
+      ];
+      quads.forEach(function (q) {
+        svg.appendChild(svgEl("rect", { x: X(q[0]), y: Y(q[3]), width: X(q[2]) - X(q[0]), height: Y(q[1]) - Y(q[3]), fill: q[4] }));
+        var t = svgEl("text", { x: q[5] === "start" ? X(q[0]) + 4 : X(q[2]) - 4, y: Y(q[3]) + 12, fill: TXT, "font-size": 9, "text-anchor": q[5], "font-family": "ui-monospace, Menlo, monospace" });
+        t.textContent = q[5] === "start" ? q[6] : q[6];
+        t.textContent = q[6];
+        svg.appendChild(t);
+      });
+      svg.appendChild(svgEl("line", { x1: X(100), x2: X(100), y1: PT, y2: H - PB, stroke: GRID, "stroke-width": 0.8 }));
+      svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: Y(100), y2: Y(100), stroke: GRID, "stroke-width": 0.8 }));
+      var QCOLOR = { leading: GREEN, improving: CYAN, weakening: YELLOW, lagging: RED };
+      var trailLayer = svgEl("g", {}), dotLayer = svgEl("g", {});
+      svg.appendChild(trailLayer); svg.appendChild(dotLayer);
+      var selected = null, weekIdx = 25, timer = null;
+      function drawTrails() {
+        trailLayer.innerHTML = "";
+        if (!selected) return;
+        var s = p.sectors.filter(function (x) { return x.t === selected; })[0];
+        if (!s) return;
+        var d = "";
+        s.trail.forEach(function (pt, i) { d += (i === 0 ? "M" : "L") + X(pt.x).toFixed(1) + "," + Y(pt.y).toFixed(1) + " "; });
+        trailLayer.appendChild(svgEl("path", { d: d, fill: "none", stroke: AMBER, "stroke-width": 1.6, "stroke-linejoin": "round", opacity: 0.9 }));
+      }
+      function drawDots() {
+        dotLayer.innerHTML = "";
+        p.sectors.forEach(function (s) {
+          var pt = s.trail[Math.min(weekIdx, s.trail.length - 1)];
+          if (!pt) return;
+          var c = svgEl("circle", { cx: X(pt.x), cy: Y(pt.y), r: selected === s.t ? 5 : 3.6, fill: QCOLOR[s.quadrant] || AMBER, stroke: "#000", "stroke-width": 0.8, style: "cursor:pointer" });
+          c.addEventListener("click", function () { selected = selected === s.t ? null : s.t; drawTrails(); drawDots(); syncChips(); });
+          dotLayer.appendChild(c);
+          var t = svgEl("text", { x: X(pt.x) + 6, y: Y(pt.y) + 3, fill: "#ededed", "font-size": 10, "font-weight": 700, "font-family": "ui-monospace, Menlo, monospace", style: "cursor:pointer" });
+          t.textContent = s.t;
+          t.addEventListener("click", function () { selected = selected === s.t ? null : s.t; drawTrails(); drawDots(); syncChips(); });
+          dotLayer.appendChild(t);
+        });
+      }
+      body.appendChild(svg);
+      var sliderRow = el("div", "flex items-center gap-2 mt-1");
+      var playBtn = chip("▶ 播放輪動", false);
+      var slider = document.createElement("input");
+      slider.type = "range"; slider.min = "0"; slider.max = "25"; slider.value = "25";
+      slider.className = "flex-1 accent-amber-500 cursor-pointer";
+      var wkLabel = el("span", "font-mono tabular-nums text-[10px] text-slate-400", "最新週");
+      sliderRow.appendChild(playBtn); sliderRow.appendChild(slider); sliderRow.appendChild(wkLabel);
+      body.appendChild(sliderRow);
+      var chipRow = el("div", "flex flex-wrap gap-1 mt-1.5");
+      body.appendChild(chipRow);
+      function syncChips() {
+        chipRow.innerHTML = "";
+        p.sectors.forEach(function (s) {
+          var b = chip(s.t + " " + s.quadrant_zh, selected === s.t, QCOLOR[s.quadrant]);
+          b.addEventListener("click", function () { selected = selected === s.t ? null : s.t; drawTrails(); drawDots(); syncChips(); });
+          chipRow.appendChild(b);
+        });
+      }
+      function setWeek(i) {
+        weekIdx = i;
+        slider.value = String(i);
+        wkLabel.textContent = i >= 25 ? "最新週" : "前 " + (25 - i) + " 週";
+        drawDots();
+      }
+      slider.addEventListener("input", function () { stopPlay(); setWeek(Number(slider.value)); });
+      function stopPlay() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ 播放輪動"; } }
+      playBtn.addEventListener("click", function () {
+        if (timer) { stopPlay(); return; }
+        playBtn.textContent = "⏸ 暫停";
+        var i = 0; setWeek(0);
+        timer = setInterval(function () {
+          i += 1;
+          if (i > 25) { stopPlay(); setWeek(25); return; }
+          setWeek(i);
+        }, 300);
+      });
+      drawDots(); syncChips();
+    }
+
+    /* ---------------- index momentum ---------------- */
+    function renderMomentum(p) {
+      var body = setPanel("momentum", p);
+      if (!body) return;
+      var table = el("div", "flex flex-col gap-1.5");
+      p.indices.forEach(function (r) {
+        var row = el("div", "rounded px-2 py-1.5");
+        row.style.background = "rgba(10,10,10,0.86)";
+        row.style.border = "1px solid rgba(154,154,154,0.14)";
+        var top = el("div", "flex items-baseline gap-2");
+        top.appendChild(el("span", "font-mono text-xs font-bold text-white", r.t));
+        top.appendChild(el("span", "text-[10px] text-slate-500", r.name));
+        var px = el("span", "ml-auto font-mono tabular-nums text-[11px] text-slate-300", Number(r.price).toLocaleString("en-US"));
+        top.appendChild(px);
+        var rsiChip = el("span", "font-mono tabular-nums text-[10px] px-1 rounded", "RSI " + (r.rsi == null ? "--" : Math.round(r.rsi)));
+        rsiChip.style.color = r.rsi >= 70 ? RED : (r.rsi <= 30 ? GREEN : TXT);
+        rsiChip.style.border = "1px solid rgba(154,154,154,0.25)";
+        top.appendChild(rsiChip);
+        row.appendChild(top);
+        var bars = el("div", "flex flex-col gap-0.5 mt-1");
+        [["20日線", r.dist20], ["50日線", r.dist50], ["200日線", r.dist200]].forEach(function (pair) {
+          var line = el("div", "flex items-center gap-1.5");
+          line.appendChild(el("span", "text-[9px] text-slate-500 w-10 shrink-0", pair[0]));
+          var track = el("div", "flex-1 h-1.5 rounded relative overflow-hidden");
+          track.style.background = "rgba(154,154,154,0.15)";
+          var fill = el("div", "absolute top-0 bottom-0");
+          var w = Math.min(50, Math.abs(pair[1] || 0) * 5);
+          fill.style.width = w + "%";
+          if ((pair[1] || 0) >= 0) { fill.style.left = "50%"; fill.style.background = GREEN; }
+          else { fill.style.left = (50 - w) + "%"; fill.style.background = RED; }
+          track.appendChild(fill);
+          var mid = el("div", "absolute top-0 bottom-0");
+          mid.style.left = "50%"; mid.style.width = "1px"; mid.style.background = "rgba(237,237,237,0.35)";
+          track.appendChild(mid);
+          line.appendChild(track);
+          var val = el("span", "font-mono tabular-nums text-[9px] w-11 text-right shrink-0", fmtSigned(pair[1], 1) + "%");
+          val.style.color = (pair[1] || 0) >= 0 ? GREEN : RED;
+          line.appendChild(val);
+          bars.appendChild(line);
+        });
+        row.appendChild(bars);
+        var rets = el("div", "flex gap-2.5 font-mono tabular-nums text-[10px] mt-1 text-slate-500");
+        [["1月", r.ret1m], ["3月", r.ret3m], ["6月", r.ret6m]].forEach(function (pair) {
+          var s = el("span", null, pair[0] + " ");
+          var v = el("span", null, fmtSigned(pair[1], 1) + "%");
+          v.style.color = (pair[1] || 0) >= 0 ? GREEN : RED;
+          s.appendChild(v); rets.appendChild(s);
+        });
+        row.appendChild(rets);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+    }
+
+    fetch("./data/risk_panels.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (data) {
+        var gen = document.querySelector("#rpGenerated");
+        if (gen && data.generated_at_hkt) gen.textContent = "更新：" + data.generated_at_hkt;
+        var panels = data.panels || {};
+        renderYield(panels.yield_curve);
+        renderSpreads(panels.credit_spreads);
+        renderBreadth(panels.breadth);
+        renderRotation(panels.rotation);
+        renderMomentum(panels.momentum);
+      })
+      .catch(function () {
+        ["yield_curve", "credit_spreads", "breadth", "rotation", "momentum"].forEach(function (k) { setPanel(k, null); });
+      });
+  })();
+  </script>
+
 </body>
 </html>
