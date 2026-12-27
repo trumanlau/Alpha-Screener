@@ -48,9 +48,12 @@ function renderActiveTerminalTab(ctxObj) {
 // =========================================================================
 // FULL DAILY HISTORY (1D view): data/history/<ticker>.json is generated
 // daily by history_files.py (since-IPO daily bars). Fetched on demand the
-// first time a ticker's 1D view opens, cached per ticker, then sliced by
-// the range buttons. Load failure keeps the existing chart untouched and
-// only notes it in small text next to the range buttons.
+// first time a ticker's 1D view opens and cached per ticker. The full
+// series is loaded into the chart once and the range buttons only move
+// the visible window over it (continuous zoom/pan); sliceHistBars is kept
+// for the canvas fallback path, which has no continuous interaction.
+// Load failure keeps the existing chart untouched and only notes it in
+// small text next to the range buttons.
 // =========================================================================
 const histCache = {};   // ticker -> bars[]
 const histStatus = {};  // ticker -> 'loading' | 'ok' | 'fail'
@@ -164,7 +167,9 @@ function renderSelectedDetail() {
   if (Array.isArray(ctxObj.bars) && ctxObj.bars.length >= 12 && state.timeframe === '15m') {
     currentBars = ctxObj.bars;
   } else if (state.timeframe === '1D' && histCache[ctxObj.ticker]) {
-    currentBars = sliceHistBars(histCache[ctxObj.ticker]);
+    // Full series: the LW chart windows over it; the canvas fallback
+    // branch of renderHeroChart slices its own copy for drawing.
+    currentBars = histCache[ctxObj.ticker].slice();
   } else {
     currentBars = generateBars(ctxObj, state.timeframe);
     if (state.timeframe === '1D') ensureHistory(ctxObj.ticker);
@@ -1697,11 +1702,20 @@ function initEvents() {
       renderSelectedDetail();
     });
   });
-  // Daily-history range buttons (slice the loaded full series)
+  // Daily-history range buttons: jump the visible window over the full
+  // loaded series — no re-slice, no chart rebuild, zoom state preserved.
+  // Only the canvas fallback (no LW chart) re-renders with a fresh slice.
   document.querySelectorAll('.hist-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.histRange = btn.dataset.range;
-      renderSelectedDetail();
+      const lwWrap = document.getElementById('lwChartContainer');
+      if (lwWrap && !lwWrap.classList.contains('hidden') && typeof applyChartWindow === 'function') {
+        const ctxObj = resolveTickerContext(state.selectedId);
+        if (ctxObj) updateHistControls(ctxObj);
+        applyChartWindow(state.histRange, true); // smooth glide to the window
+      } else {
+        renderSelectedDetail();
+      }
     });
   });
   document.getElementById('togglePattern')?.addEventListener('click', (e) => {
