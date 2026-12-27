@@ -39,6 +39,7 @@ import pandas as pd
 import pytz
 import yfinance as yf
 
+import alert_dedupe
 from signal_lifecycle import empty_state, lifecycle_payload, update_lifecycle
 from whale_flow import WhaleFlowEvidence
 
@@ -1054,7 +1055,11 @@ def detect_sell_warning(
 
 
 def send_market_warning_email(warnings: List[Dict[str, Any]], cfg: Dict[str, Any], now_hkt: datetime) -> bool:
-    """Send urgent Market Correction Early-Warning email (24h cooldown per region/level)."""
+    """Send urgent Market Correction Early-Warning email.
+
+    Callers gate this with alert_dedupe fingerprints (level change or
+    score move >= 10 vs the last emailed warning), not a time cooldown.
+    """
     resend_key = os.environ.get("RESEND_API_KEY", "").strip()
     smtp_email = os.environ.get("SMTP_EMAIL", "").strip()
     smtp_pass = os.environ.get("SMTP_APP_PASSWORD", "").strip()
@@ -1628,55 +1633,48 @@ def run_scan(force_region: Optional[str] = None) -> None:
         if not isinstance(lifecycle_state, dict):
             lifecycle_state = empty_state()
 
-    # Cooldown filtering for BUY email alerts & Market Correction Warning emails
-    history_path = DATA_DIR / "alert_history.json"
-    history: Dict[str, str] = load_json(history_path, {})
+    # Fingerprint de-duplication for BUY email alerts & Market Correction
+    # Warning emails (alert_dedupe.py): an alert is emailed only when it is
+    # new or materially changed versus the last *emailed* fingerprint — no
+    # more time-based re-sends. A section's new state is committed only when
+    # its send succeeds (or when there was nothing to send, so pruning still
+    # persists); a failed send keeps the old state and retries next run.
+    dedupe_path = DATA_DIR / "email_alert_state.json"
     min_conv = float(cfg.get("min_conviction_alert", 8.0))
-    cooldown = timedelta(minutes=int(cfg.get("cooldown_minutes", 120)))
+    if dedupe_path.exists():
+        dedupe_state = load_json(dedupe_path, alert_dedupe.empty_state())
+        if not isinstance(dedupe_state, dict):
+            dedupe_state = alert_dedupe.empty_state()
+    else:
+        # First run after deployment: seed from the previous signals.json so
+        # the standing alert list is not re-emailed as if it were new.
+        dedupe_state = alert_dedupe.seed_state(existing_payload, min_conv)
+    dedupe_dirty = False
 
-    # Check 24h cooldown for AMBER / RED Market Correction Warnings
-    macro_to_email = []
-    for reg_k in active_regions:
-        mr = market_risk[reg_k]
-        if mr["level"] in ("AMBER", "RED"):
-            mkey = f"MACRO_WARN:{reg_k}:{mr['level']}"
-            last_iso = history.get(mkey)
-            can_send = True
-            if last_iso:
-                try:
-                    if now_hkt - datetime.fromisoformat(last_iso) < timedelta(hours=24):
-                        can_send = False
-                except Exception:
-                    pass
-            if can_send:
-                macro_to_email.append({"region": reg_k, **mr, "_mkey": mkey})
-
+    macro_to_email, new_macro = alert_dedupe.plan_macro_warnings(
+        dedupe_state, market_risk, active_regions
+    )
     if macro_to_email:
         if send_market_warning_email(macro_to_email, cfg, now_hkt):
-            for mw in macro_to_email:
-                history[mw["_mkey"]] = now_hkt.isoformat()
-            save_json(history_path, history)
+            dedupe_state["macro"] = new_macro
+            dedupe_dirty = True
+    else:
+        dedupe_state["macro"] = new_macro
+        dedupe_dirty = True
 
-    to_alert: List[Dict[str, Any]] = []
-    for s in signals:
-        if s["conviction"] < min_conv:
-            continue
-        last_iso = history.get(s["ticker"])
-        if last_iso:
-            try:
-                last_dt = datetime.fromisoformat(last_iso)
-                if now_hkt - last_dt < cooldown:
-                    continue
-            except Exception:
-                pass
-        to_alert.append(s)
-
+    to_alert, new_buy = alert_dedupe.plan_buy_alerts(
+        dedupe_state, signals, min_conv, active_regions
+    )
     if to_alert:
-        sent = send_email_alert(to_alert, cfg, now_hkt)
-        if sent:
-            for s in to_alert:
-                history[s["ticker"]] = now_hkt.isoformat()
-            save_json(history_path, history)
+        if send_email_alert(to_alert, cfg, now_hkt):
+            dedupe_state["buy"] = new_buy
+            dedupe_dirty = True
+    else:
+        dedupe_state["buy"] = new_buy
+        dedupe_dirty = True
+
+    if dedupe_dirty:
+        save_json(dedupe_path, dedupe_state)
 
     # Preserve the other market's latest signals (Option C + SELL Warning + Watch Radar)
     valid_strats = {"Oversold Reversal", "RS Pullback", "BB Squeeze", "20D Trend", "HK Bear CBBC"}
