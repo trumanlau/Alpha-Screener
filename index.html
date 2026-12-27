@@ -3287,21 +3287,43 @@
       body.appendChild(table);
     }
 
-    fetch("./data/risk_panels.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function (data) {
-        var gen = document.querySelector("#rpGenerated");
-        if (gen && data.generated_at_hkt) gen.textContent = "更新：" + data.generated_at_hkt;
-        var panels = data.panels || {};
-        renderYield(panels.yield_curve);
-        renderSpreads(panels.credit_spreads);
-        renderBreadth(panels.breadth);
-        renderRotation(panels.rotation);
-        renderMomentum(panels.momentum);
-      })
-      .catch(function () {
-        ["yield_curve", "credit_spreads", "breadth", "rotation", "momentum"].forEach(function (k) { setPanel(k, null); });
+    /* Load with retry (after 2s, then 4s; 3 attempts max), mirroring the
+       main loader's cache-busted fetch style. Panels show a loading state
+       while attempts are in flight and only degrade to "數據待更新"
+       after the final attempt fails. */
+    var RP_KEYS = ["yield_curve", "credit_spreads", "breadth", "rotation", "momentum"];
+    function setAllConclusions(text) {
+      RP_KEYS.forEach(function (k) {
+        var card = document.querySelector('[data-rp="' + k + '"]');
+        if (!card) return;
+        var conc = card.querySelector(".rp-conclusion");
+        if (conc) conc.textContent = text;
       });
+    }
+    function fetchRiskPanels(attempt) {
+      fetch("./data/risk_panels.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (data) {
+          var gen = document.querySelector("#rpGenerated");
+          if (gen && data.generated_at_hkt) gen.textContent = "更新：" + data.generated_at_hkt;
+          var panels = data.panels || {};
+          renderYield(panels.yield_curve);
+          renderSpreads(panels.credit_spreads);
+          renderBreadth(panels.breadth);
+          renderRotation(panels.rotation);
+          renderMomentum(panels.momentum);
+        })
+        .catch(function () {
+          if (attempt < 2) {
+            setAllConclusions("載入中…");
+            setTimeout(function () { fetchRiskPanels(attempt + 1); }, attempt === 0 ? 2000 : 4000);
+          } else {
+            RP_KEYS.forEach(function (k) { setPanel(k, null); });
+          }
+        });
+    }
+    setAllConclusions("載入中…");
+    fetchRiskPanels(0);
   })();
   </script>
 
