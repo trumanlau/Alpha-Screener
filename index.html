@@ -456,6 +456,19 @@
           </div>
         </div>
 
+        <!-- Daily History Range Controls (1D mode only; data/history/<ticker>.json) -->
+        <div id="histControls" class="hidden mb-2 flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-mono text-slate-500">日線歷史</span>
+          <div class="inline-flex rounded-md bg-[#000000] border border-slate-800 p-0.5 text-[11px] font-mono">
+            <button type="button" data-range="1M" class="hist-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">近1月</button>
+            <button type="button" data-range="3M" class="hist-btn px-2 py-0.5 rounded bg-slate-700 text-white font-semibold cursor-pointer">近3月</button>
+            <button type="button" data-range="6M" class="hist-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">近6月</button>
+            <button type="button" data-range="1Y" class="hist-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">近1年</button>
+            <button type="button" data-range="ALL" class="hist-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">全部</button>
+          </div>
+          <span id="histNote" class="text-[10px] font-mono text-slate-500"></span>
+        </div>
+
         <!-- Hero Chart Container (Lightweight Charts v5 Primary + Canvas Fallback) -->
         <div id="chartWrapper" class="relative w-full h-[270px] sm:h-[295px] rounded-md bg-[#000000] hairline-all overflow-hidden">
           <div id="lwChartContainer" class="w-full h-full"></div>
@@ -1515,6 +1528,7 @@
       finStmt: 'income',         // income | balance | cashflow
       finPeriod: 'annual',       // annual | quarterly
       timeframe: '15m',
+      histRange: '3M',
       showPattern: true,
       showLevels: true,
       filterRegion: 'ALL',
@@ -2707,13 +2721,29 @@
           const startSec = endSec - (currentBars.length - 1) * stepSec;
           const barByTime = {};
 
+          // Daily-history bars carry real dates: use them as the time axis
+          // instead of synthetic backward-from-now timestamps.
+          const useDates = currentBars.length > 0 && typeof currentBars[0].date === 'string';
+          let visMin = Infinity, visMax = -Infinity;
+          if (useDates) {
+            for (const b of currentBars) {
+              if (b.low < visMin) visMin = b.low;
+              if (b.high > visMax) visMax = b.high;
+            }
+          }
+          const levelInRange = (p) => {
+            if (!useDates || !isFinite(visMin) || !isFinite(visMax)) return true;
+            const v = Number(p);
+            return isFinite(v) && v >= visMin * 0.75 && v <= visMax * 1.35;
+          };
+
           const candleData = [];
           const volData = [];
           const emaData = [];
           const smaData = [];
 
           currentBars.forEach((b, i) => {
-            const ts = startSec + i * stepSec;
+            const ts = useDates ? b.date : (startSec + i * stepSec);
             const up = b.close >= b.open;
             candleData.push({ time: ts, open: b.open, high: b.high, low: b.low, close: b.close });
             volData.push({ time: ts, value: b.vol || 1, color: up ? 'rgba(47,191,113,0.42)' : 'rgba(255,77,66,0.42)' });
@@ -2728,19 +2758,19 @@
           if (smaData.length) smaSeries.setData(smaData);
 
           if (state.showLevels) {
-            if (ctxObj.stopLoss) {
+            if (ctxObj.stopLoss && levelInRange(ctxObj.stopLoss)) {
               candleSeries.createPriceLine({
                 price: Number(ctxObj.stopLoss), color: '#ff4d42', lineWidth: 1,
                 lineStyle: 2, axisLabelVisible: true, title: t('canvasStop')
               });
             }
-            if (ctxObj.target1) {
+            if (ctxObj.target1 && levelInRange(ctxObj.target1)) {
               candleSeries.createPriceLine({
                 price: Number(ctxObj.target1), color: '#2fbf71', lineWidth: 1,
                 lineStyle: 2, axisLabelVisible: true, title: t('canvasTarget1')
               });
             }
-            if (ctxObj.target2) {
+            if (ctxObj.target2 && levelInRange(ctxObj.target2)) {
               candleSeries.createPriceLine({
                 price: Number(ctxObj.target2), color: '#2fbf71', lineWidth: 1,
                 lineStyle: 3, axisLabelVisible: true, title: 'T2'
@@ -2749,10 +2779,12 @@
           }
           if (state.showPattern && ctxObj.entryLow && ctxObj.entryHigh) {
             const pivot = (Number(ctxObj.entryLow) + Number(ctxObj.entryHigh)) / 2;
-            candleSeries.createPriceLine({
-              price: pivot, color: '#f7a600', lineWidth: 1,
-              lineStyle: 1, axisLabelVisible: true, title: 'PIVOT'
-            });
+            if (levelInRange(pivot)) {
+              candleSeries.createPriceLine({
+                price: pivot, color: '#f7a600', lineWidth: 1,
+                lineStyle: 1, axisLabelVisible: true, title: 'PIVOT'
+              });
+            }
           }
 
           chart.timeScale().fitContent();
@@ -2763,7 +2795,7 @@
             }
             const b = barByTime[param.time];
             tooltip.classList.remove('hidden');
-            tooltip.innerHTML = `O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-pos' : 'text-neg'}">${b.close.toFixed(2)}</strong> &nbsp;RVol ${(b.vol || 1).toFixed(1)}x`;
+            tooltip.innerHTML = `${b.date ? b.date + ' &nbsp;' : ''}O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-pos' : 'text-neg'}">${b.close.toFixed(2)}</strong> &nbsp;RVol ${(b.vol || 1).toFixed(1)}x`;
           });
           return;
         } catch (e) {
@@ -2805,8 +2837,14 @@
         if (b.vol > maxV) maxV = b.vol;
       }
       if (state.showLevels && sig.stopLoss && sig.target1) {
-        minP = Math.min(minP, sig.stopLoss * 0.992, sig.target1 * 0.992);
-        maxP = Math.max(maxP, sig.stopLoss * 1.008, sig.target1 * 1.008);
+        // In daily-history mode a level far outside the visible slice must
+        // not squash the candles into a flat line; only fold in nearby ones.
+        const histMode = currentBars.length > 0 && typeof currentBars[0].date === 'string';
+        const near = (p) => !histMode || (p >= minP * 0.75 && p <= maxP * 1.35);
+        let lo = Infinity, hi = -Infinity;
+        if (near(sig.stopLoss)) { lo = Math.min(lo, sig.stopLoss * 0.992); hi = Math.max(hi, sig.stopLoss * 1.008); }
+        if (near(sig.target1)) { lo = Math.min(lo, sig.target1 * 0.992); hi = Math.max(hi, sig.target1 * 1.008); }
+        if (isFinite(lo)) { minP = Math.min(minP, lo); maxP = Math.max(maxP, hi); }
       }
       const pRange = Math.max(0.01, maxP - minP);
       minP -= pRange * 0.05; maxP += pRange * 0.05;
