@@ -18,6 +18,8 @@ import pandas as pd
 import pytz
 import yfinance as yf
 
+import alert_dedupe
+
 HKT = pytz.timezone("Asia/Hong_Kong")
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -105,9 +107,13 @@ def main() -> None:
         print("[EXIT MONITOR] No active positions in positions.json.")
         return
 
-    hist_path = DATA_DIR / "exit_alert_history.json"
-    history = load_json(hist_path, {})
-    cooldown = timedelta(minutes=60)
+    # Episode-based email de-duplication (alert_dedupe.py), sharing the
+    # state file with scanner.py: a ticker:action alert is emailed only
+    # the first time it triggers, and resets once the condition clears.
+    dedupe_path = DATA_DIR / "email_alert_state.json"
+    dedupe_state = load_json(dedupe_path, None)
+    if not isinstance(dedupe_state, dict):
+        dedupe_state = alert_dedupe.empty_state()
     triggered = []
 
     for pos in positions:
@@ -204,22 +210,23 @@ def main() -> None:
         if not action:
             continue
 
-        key = f"{tk}:{action}"
-        last_iso = history.get(key)
-        if last_iso:
-            try:
-                if now_hkt - datetime.fromisoformat(last_iso) < cooldown:
-                    continue
-            except Exception:
-                pass
-
         triggered.append({
             "ticker": tk, "action": action, "color": color,
             "price": price, "pnl_pct": pnl_pct, "sym": sym, "reason": reason,
             "stop": sl, "target": t1,
         })
 
-    if triggered:
+    # Episode filter: only keys that were not already active last run are
+    # emailed (and mirrored to the dashboard). The new exit state is the
+    # current key set, committed on a successful send — or immediately
+    # when there is nothing to send, so episode resets still persist. A
+    # failed send keeps the old state and retries next run.
+    current_keys = [f"{a['ticker']}:{a['action']}" for a in triggered]
+    send_keys, new_exit = alert_dedupe.plan_exit_alerts(dedupe_state, current_keys)
+    send_set = set(send_keys)
+    to_email = [a for a in triggered if f"{a['ticker']}:{a['action']}" in send_set]
+
+    if to_email:
         # Sync personal SELL/EXIT alerts to data/signals.json so dashboard Alerts drawer shows them too
         sig_path = DATA_DIR / "signals.json"
         sig_payload = load_json(sig_path, {})
@@ -237,15 +244,17 @@ def main() -> None:
                     "channel": "Exit Monitor + Email",
                     "unread": True,
                 }
-                for a in triggered
+                for a in to_email
             ]
             sig_payload["recent_alerts"] = (new_dash_alerts + sig_payload.get("recent_alerts", []))[:14]
             sig_path.write_text(json.dumps(sig_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        if send_exit_email(triggered, now_hkt):
-            for a in triggered:
-                history[f"{a['ticker']}:{a['action']}"] = now_hkt.isoformat()
-            hist_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+        if send_exit_email(to_email, now_hkt):
+            dedupe_state["exit"] = new_exit
+            dedupe_path.write_text(json.dumps(dedupe_state, indent=2), encoding="utf-8")
+    elif new_exit != (dedupe_state.get("exit") or []):
+        dedupe_state["exit"] = new_exit
+        dedupe_path.write_text(json.dumps(dedupe_state, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
