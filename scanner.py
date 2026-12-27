@@ -1782,6 +1782,22 @@ def run_scan(force_region: Optional[str] = None) -> None:
     except (Exception, SystemExit) as exc:
         print(f"[WARN] risk_panels refresh skipped: {exc}")
 
+    # Full daily history files (data/history/<ticker>.json): same
+    # fail-safe tail pattern as risk_panels — the files ride along with
+    # the scan's data/ commit, history_files.main() keeps its own
+    # per-ticker same-NY-day guard (new tickers always generate), and
+    # any failure is logged and swallowed so the scan never breaks.
+    try:
+        import history_files
+
+        _scanner_argv, sys.argv = sys.argv, ["history_files"]
+        try:
+            history_files.main()
+        finally:
+            sys.argv = _scanner_argv
+    except (Exception, SystemExit) as exc:
+        print(f"[WARN] history refresh skipped: {exc}")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="HK & US Alpha Screener Live Scanner (Option C + ML)")

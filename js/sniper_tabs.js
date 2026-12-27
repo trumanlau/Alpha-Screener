@@ -45,6 +45,73 @@ function renderActiveTerminalTab(ctxObj) {
   safeCreateIcons();
 }
 
+// =========================================================================
+// FULL DAILY HISTORY (1D view): data/history/<ticker>.json is generated
+// daily by history_files.py (since-IPO daily bars). Fetched on demand the
+// first time a ticker's 1D view opens, cached per ticker, then sliced by
+// the range buttons. Load failure keeps the existing chart untouched and
+// only notes it in small text next to the range buttons.
+// =========================================================================
+const histCache = {};   // ticker -> bars[]
+const histStatus = {};  // ticker -> 'loading' | 'ok' | 'fail'
+const HIST_RANGE_BARS = { '1M': 22, '3M': 66, '6M': 132, '1Y': 252, 'ALL': Infinity };
+
+function sliceHistBars(bars) {
+  const n = HIST_RANGE_BARS[state.histRange] || 66;
+  return n === Infinity ? bars.slice() : bars.slice(-n);
+}
+
+function fetchHistory(ticker, attempt) {
+  fetch('./data/history/' + encodeURIComponent(ticker) + '.json?t=' + Date.now(), { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then((data) => {
+      if (!data || !Array.isArray(data.bars) || data.bars.length < 12) throw new Error('bad history file');
+      histCache[ticker] = data.bars;
+      histStatus[ticker] = 'ok';
+      const ctx = resolveTickerContext(state.selectedId);
+      if (ctx && ctx.ticker === ticker && state.timeframe === '1D') renderSelectedDetail();
+    })
+    .catch(() => {
+      if (attempt < 2) {
+        setTimeout(() => fetchHistory(ticker, attempt + 1), attempt === 0 ? 2000 : 4000);
+      } else {
+        histStatus[ticker] = 'fail';
+        const ctx = resolveTickerContext(state.selectedId);
+        if (ctx && ctx.ticker === ticker) updateHistControls(ctx);
+      }
+    });
+}
+
+function ensureHistory(ticker) {
+  if (!ticker || histCache[ticker] || histStatus[ticker] === 'loading') return;
+  histStatus[ticker] = 'loading';
+  fetchHistory(ticker, 0);
+}
+
+function updateHistControls(ctxObj) {
+  const wrap = document.getElementById('histControls');
+  if (!wrap) return;
+  const isHist = state.timeframe === '1D';
+  wrap.classList.toggle('hidden', !isHist);
+  wrap.classList.toggle('flex', isHist);
+  if (!isHist || !ctxObj) return;
+  document.querySelectorAll('.hist-btn').forEach((b) => {
+    b.className = b.dataset.range === state.histRange
+      ? 'hist-btn px-2 py-0.5 rounded bg-slate-700 text-white font-semibold cursor-pointer'
+      : 'hist-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer';
+  });
+  const note = document.getElementById('histNote');
+  if (!note) return;
+  const bars = histCache[ctxObj.ticker];
+  if (bars && bars.length) {
+    note.textContent = `全歷史 ${bars.length.toLocaleString()} 支 · 截至 ${bars[bars.length - 1].date}`;
+  } else if (histStatus[ctxObj.ticker] === 'fail') {
+    note.textContent = '完整歷史載入失敗，顯示近 50 日';
+  } else {
+    note.textContent = '載入完整歷史中…';
+  }
+}
+
 function renderSelectedDetail() {
   const ctxObj = resolveTickerContext(state.selectedId);
   if (!ctxObj) return;
@@ -91,14 +158,20 @@ function renderSelectedDetail() {
   document.getElementById('chartPatternName').textContent = sigField(ctxObj, 'patternName') || ctxObj.patternName || '--';
   document.getElementById('rsiReadout').textContent = `RSI(14): ${Number(ctxObj.rsi || 50).toFixed(1)}`;
 
-  // 2. Hero Chart Bars (real signal bars on 15m/1D if provided, else deterministic bars)
+  // 2. Hero Chart Bars (real signal bars on 15m if provided; full daily
+  // history in 1D once data/history/<ticker>.json has loaded; else
+  // deterministic bars while it loads / if it fails)
   if (Array.isArray(ctxObj.bars) && ctxObj.bars.length >= 12 && state.timeframe === '15m') {
     currentBars = ctxObj.bars;
+  } else if (state.timeframe === '1D' && histCache[ctxObj.ticker]) {
+    currentBars = sliceHistBars(histCache[ctxObj.ticker]);
   } else {
     currentBars = generateBars(ctxObj, state.timeframe);
+    if (state.timeframe === '1D') ensureHistory(ctxObj.ticker);
   }
   hoveredBarIdx = -1;
   renderHeroChart(ctxObj);
+  updateHistControls(ctxObj);
 
   // 3. Render Active Terminal Tab
   renderActiveTerminalTab(ctxObj);
@@ -1621,6 +1694,13 @@ function initEvents() {
           ? 'tf-btn px-2 py-0.5 rounded bg-slate-700 text-white font-semibold cursor-pointer'
           : 'tf-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer';
       });
+      renderSelectedDetail();
+    });
+  });
+  // Daily-history range buttons (slice the loaded full series)
+  document.querySelectorAll('.hist-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.histRange = btn.dataset.range;
       renderSelectedDetail();
     });
   });
