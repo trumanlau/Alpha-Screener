@@ -12,7 +12,7 @@ function switchTerminalTab(tab) {
     const active = btn.dataset.tab === tab;
     btn.className = active
       ? 'term-tab tab-btn-active inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border text-[11px] font-semibold transition cursor-pointer'
-      : 'term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#0b1120] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer';
+      : 'term-tab inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border border-slate-800 bg-[#101010] text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer';
   });
 
   const panels = {
@@ -81,7 +81,7 @@ function renderSelectedDetail() {
   const chg = Number(ctxObj.changePct) || 0;
   const chgEl = document.getElementById('chartChange');
   chgEl.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
-  chgEl.className = `font-semibold ${chg >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  chgEl.className = `font-semibold ${chg >= 0 ? 'text-pos' : 'text-neg'}`;
 
   const rvolEl = document.getElementById('chartRvol');
   const rvolVal = Number(ctxObj.rvol) || 1.0;
@@ -153,7 +153,7 @@ function renderExecutionTab(sig) {
         <span class="truncate">&bull; ${escHtml(n.title)}</span>
         <span class="text-[10px] font-mono text-slate-500 shrink-0">${escHtml(n.source || 'News')}</span>
       </a>`).join('');
-    intelParts.push(`<div class="px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#070b14] space-y-1">
+    intelParts.push(`<div class="px-2.5 py-1.5 rounded-md border border-slate-800 bg-[#000000] space-y-1">
       <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1"><i data-lucide="newspaper" class="w-3 h-3 text-cyan-400"></i>${isZh ? '最新相關新聞' : 'Latest Catalyst Headlines'}</div>
       ${newsHtml}
     </div>`);
@@ -285,17 +285,17 @@ function drawDnaPetalWheel(ctxObj) {
   [0.25, 0.5, 0.75, 1.0].forEach(frac => {
     ctx.beginPath();
     ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2);
-    ctx.strokeStyle = frac === 1 ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.10)';
+    ctx.strokeStyle = frac === 1 ? 'rgba(154,154,154,0.22)' : 'rgba(154,154,154,0.10)';
     ctx.lineWidth = 1;
     ctx.stroke();
   });
 
   // Diagonal frosted quadrant axes
   const petals = [
-    { key: 'growth', val: dna.growth, angle: -Math.PI * 0.75, color: '#10b981', glow: 'rgba(16,185,129,0.45)', lbl: isZh ? '成長 Growth' : 'Growth' },
-    { key: 'moat',   val: dna.moat,   angle: -Math.PI * 0.25, color: '#06b6d4', glow: 'rgba(6,182,212,0.45)',  lbl: isZh ? '護城河 Moat' : 'Moat' },
-    { key: 'value',  val: dna.value,  angle:  Math.PI * 0.25, color: '#f59e0b', glow: 'rgba(245,158,11,0.45)', lbl: isZh ? '估值 Value' : 'Value' },
-    { key: 'health', val: dna.health, angle:  Math.PI * 0.75, color: '#818cf8', glow: 'rgba(129,140,248,0.45)', lbl: isZh ? '健康 Health' : 'Health' }
+    { key: 'growth', val: dna.growth, angle: -Math.PI * 0.75, color: '#2fbf71', glow: 'rgba(47,191,113,0.45)', lbl: isZh ? '成長 Growth' : 'Growth' },
+    { key: 'moat',   val: dna.moat,   angle: -Math.PI * 0.25, color: '#00b7eb', glow: 'rgba(0,183,235,0.45)',  lbl: isZh ? '護城河 Moat' : 'Moat' },
+    { key: 'value',  val: dna.value,  angle:  Math.PI * 0.25, color: '#f7a600', glow: 'rgba(247,166,0,0.45)', lbl: isZh ? '估值 Value' : 'Value' },
+    { key: 'health', val: dna.health, angle:  Math.PI * 0.75, color: '#d873c9', glow: 'rgba(216,115,201,0.45)', lbl: isZh ? '健康 Health' : 'Health' }
   ];
 
   petals.forEach(p => {
@@ -306,7 +306,7 @@ function drawDnaPetalWheel(ctxObj) {
     const a2 = p.angle + spread;
 
     const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
-    grad.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
+    grad.addColorStop(0, 'rgba(27, 27, 27, 0.25)');
     grad.addColorStop(0.65, p.glow);
     grad.addColorStop(1, p.color);
 
@@ -330,7 +330,7 @@ function drawDnaPetalWheel(ctxObj) {
     const lx = cx + Math.cos(p.angle) * (maxR + 19);
     const ly = cy + Math.sin(p.angle) * (maxR + 16);
     ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = '#ededed';
     ctx.textAlign = Math.cos(p.angle) < 0 ? 'right' : 'left';
     ctx.fillText(`${p.lbl}`, lx, ly - 2);
     ctx.fillStyle = p.color;
@@ -342,17 +342,17 @@ function drawDnaPetalWheel(ctxObj) {
   const avg = Math.round((dna.growth + dna.moat + dna.value + dna.health) / 4);
   ctx.beginPath();
   ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(6, 10, 19, 0.92)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.strokeStyle = 'rgba(154, 154, 154, 0.35)';
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#9a9a9a';
   ctx.font = 'bold 8px ui-monospace, monospace';
   ctx.fillText('DNA', cx, cy - 5);
-  ctx.fillStyle = avg >= 70 ? '#34d399' : (avg >= 50 ? '#67e8f9' : '#fbbf24');
+  ctx.fillStyle = avg >= 70 ? '#2fbf71' : (avg >= 50 ? '#6fd3f7' : '#ffcf3f');
   ctx.font = 'bold 14px ui-monospace, monospace';
   ctx.fillText(String(avg), cx, cy + 10);
 }
@@ -428,7 +428,7 @@ function renderDnaTab(ctxObj) {
         ${surp.slice(-4).map(q => {
           const sp = Number(q.surprise_pct);
           const ok = !Number.isNaN(sp) && sp >= 0;
-          return `<div class="p-1 rounded bg-[#070b14] border border-slate-800 text-center">
+          return `<div class="p-1 rounded bg-[#000000] border border-slate-800 text-center">
             <div class="text-[9px] text-slate-500">${escHtml(q.period)}</div>
             <div class="font-bold ${ok ? 'text-emerald-400' : 'text-rose-400'}">${Number.isNaN(sp) ? '--' : (sp >= 0 ? '+' : '') + sp.toFixed(1) + '%'}</div>
           </div>`;
@@ -512,10 +512,10 @@ function renderFinancialsTab(ctxObj) {
       { lbl: isZh ? '淨利率' : 'Net Margin', val: fmtNum(latest.net_margin_pct, 1, '%'), tone: (latest.net_margin_pct || 0) >= 0 ? 'text-emerald-300' : 'text-rose-300' }
     ];
     series = [
-      { name: isZh ? '營收' : 'Revenue', type: 'bar', data: rows.map(r => r.revenue), itemStyle: { color: '#06b6d4', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '毛利' : 'Gross Profit', type: 'bar', data: rows.map(r => r.gross_profit), itemStyle: { color: '#38bdf8', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '淨利潤' : 'Net Income', type: 'bar', data: rows.map(r => r.net_income), itemStyle: { color: '#10b981', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '營收 YoY%' : 'Rev YoY %', type: 'line', yAxisIndex: 1, smooth: true, data: rows.map(r => r.rev_yoy_pct), lineStyle: { color: '#f59e0b', width: 2 }, itemStyle: { color: '#f59e0b' } }
+      { name: isZh ? '營收' : 'Revenue', type: 'bar', data: rows.map(r => r.revenue), itemStyle: { color: '#00b7eb', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '毛利' : 'Gross Profit', type: 'bar', data: rows.map(r => r.gross_profit), itemStyle: { color: '#00b7eb', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '淨利潤' : 'Net Income', type: 'bar', data: rows.map(r => r.net_income), itemStyle: { color: '#2fbf71', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '營收 YoY%' : 'Rev YoY %', type: 'line', yAxisIndex: 1, smooth: true, data: rows.map(r => r.rev_yoy_pct), lineStyle: { color: '#f7a600', width: 2 }, itemStyle: { color: '#f7a600' } }
     ];
     tableRows = [
       { lbl: isZh ? '營業收入' : 'Revenue', fn: r => fmtCompact(r.revenue, ccy) },
@@ -535,10 +535,10 @@ function renderFinancialsTab(ctxObj) {
       { lbl: isZh ? '資產負債率' : 'Debt / Assets', val: fmtNum(latest.debt_to_asset_pct, 1, '%'), tone: (latest.debt_to_asset_pct || 50) <= 60 ? 'text-cyan-300' : 'text-amber-300' }
     ];
     series = [
-      { name: isZh ? '總資產' : 'Assets', type: 'bar', data: rows.map(r => r.total_assets), itemStyle: { color: '#38bdf8', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '總負債' : 'Liabilities', type: 'bar', data: rows.map(r => r.total_liab), itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '股東權益' : 'Equity', type: 'bar', data: rows.map(r => r.equity), itemStyle: { color: '#10b981', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '負債率 %' : 'Liab/Assets %', type: 'line', yAxisIndex: 1, smooth: true, data: rows.map(r => r.debt_to_asset_pct), lineStyle: { color: '#f59e0b', width: 2 }, itemStyle: { color: '#f59e0b' } }
+      { name: isZh ? '總資產' : 'Assets', type: 'bar', data: rows.map(r => r.total_assets), itemStyle: { color: '#00b7eb', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '總負債' : 'Liabilities', type: 'bar', data: rows.map(r => r.total_liab), itemStyle: { color: '#ff4d42', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '股東權益' : 'Equity', type: 'bar', data: rows.map(r => r.equity), itemStyle: { color: '#2fbf71', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '負債率 %' : 'Liab/Assets %', type: 'line', yAxisIndex: 1, smooth: true, data: rows.map(r => r.debt_to_asset_pct), lineStyle: { color: '#f7a600', width: 2 }, itemStyle: { color: '#f7a600' } }
     ];
     tableRows = [
       { lbl: isZh ? '總資產' : 'Total Assets', fn: r => fmtCompact(r.total_assets, ccy) },
@@ -558,10 +558,10 @@ function renderFinancialsTab(ctxObj) {
       { lbl: isZh ? 'FCF 利潤率' : 'FCF Margin', val: fmtNum(latest.fcf_margin_pct, 1, '%'), tone: (latest.fcf_margin_pct || 0) >= 10 ? 'text-emerald-400' : 'text-slate-300' }
     ];
     series = [
-      { name: isZh ? '經營現金流' : 'Operating CF', type: 'bar', data: rows.map(r => r.op_cf), itemStyle: { color: '#10b981', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '投資現金流' : 'Investing CF', type: 'bar', data: rows.map(r => r.inv_cf), itemStyle: { color: '#f59e0b', borderRadius: [3, 3, 0, 0] } },
-      { name: isZh ? '籌資現金流' : 'Financing CF', type: 'bar', data: rows.map(r => r.fin_cf), itemStyle: { color: '#818cf8', borderRadius: [3, 3, 0, 0] } },
-      { name: 'FCF', type: 'line', smooth: true, data: rows.map(r => r.fcf), lineStyle: { color: '#22d3ee', width: 2.5 }, itemStyle: { color: '#22d3ee' } }
+      { name: isZh ? '經營現金流' : 'Operating CF', type: 'bar', data: rows.map(r => r.op_cf), itemStyle: { color: '#2fbf71', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '投資現金流' : 'Investing CF', type: 'bar', data: rows.map(r => r.inv_cf), itemStyle: { color: '#f7a600', borderRadius: [3, 3, 0, 0] } },
+      { name: isZh ? '籌資現金流' : 'Financing CF', type: 'bar', data: rows.map(r => r.fin_cf), itemStyle: { color: '#d873c9', borderRadius: [3, 3, 0, 0] } },
+      { name: 'FCF', type: 'line', smooth: true, data: rows.map(r => r.fcf), lineStyle: { color: '#00b7eb', width: 2.5 }, itemStyle: { color: '#00b7eb' } }
     ];
     yAxisRightName = '';
     tableRows = [
@@ -583,20 +583,20 @@ function renderFinancialsTab(ctxObj) {
   const chart = getOrInitEchart('finChart');
   if (chart) {
     chart.setOption({
-      backgroundColor: '#070b14',
+      backgroundColor: '#000000',
       tooltip: {
         trigger: 'axis',
-        backgroundColor: 'rgba(11,17,32,0.96)',
-        borderColor: 'rgba(6,182,212,0.45)',
-        textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'ui-monospace, monospace' },
+        backgroundColor: 'rgba(16,16,16,0.96)',
+        borderColor: 'rgba(0,183,235,0.45)',
+        textStyle: { color: '#ededed', fontSize: 11, fontFamily: 'ui-monospace, monospace' },
         valueFormatter: (v) => v == null ? '--' : (Math.abs(v) > 5000 ? fmtCompact(v, ccy) : `${Number(v).toFixed(1)}%`)
       },
-      legend: { top: 4, textStyle: { color: '#94a3b8', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
+      legend: { top: 4, textStyle: { color: '#9a9a9a', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
       grid: { left: 54, right: yAxisRightName ? 42 : 16, top: 34, bottom: 26 },
-      xAxis: { type: 'category', data: periods, axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8', fontSize: 10, fontFamily: 'ui-monospace, monospace' } },
+      xAxis: { type: 'category', data: periods, axisLine: { lineStyle: { color: '#3a3a3a' } }, axisLabel: { color: '#9a9a9a', fontSize: 10, fontFamily: 'ui-monospace, monospace' } },
       yAxis: [
-        { type: 'value', axisLabel: { color: '#64748b', fontSize: 10, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(30,41,59,0.5)' } } },
-        ...(yAxisRightName ? [{ type: 'value', axisLabel: { color: '#f59e0b', fontSize: 10, formatter: '{value}%' }, splitLine: { show: false } }] : [])
+        { type: 'value', axisLabel: { color: '#6f6f6f', fontSize: 10, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } } },
+        ...(yAxisRightName ? [{ type: 'value', axisLabel: { color: '#f7a600', fontSize: 10, formatter: '{value}%' }, splitLine: { show: false } }] : [])
       ],
       series
     }, true);
@@ -751,24 +751,24 @@ function renderValuationTab(ctxObj) {
     const vals = fKeys.map(k => Number(fObj[k]) || 50);
 
     chart.setOption({
-      backgroundColor: '#070b14',
+      backgroundColor: '#000000',
       tooltip: {
         trigger: 'axis', axisPointer: { type: 'shadow' },
-        backgroundColor: 'rgba(11,17,32,0.96)', borderColor: 'rgba(6,182,212,0.45)',
-        textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'ui-monospace, monospace' }
+        backgroundColor: 'rgba(16,16,16,0.96)', borderColor: 'rgba(0,183,235,0.45)',
+        textStyle: { color: '#ededed', fontSize: 11, fontFamily: 'ui-monospace, monospace' }
       },
       grid: { left: 82, right: 26, top: 14, bottom: 24 },
-      xAxis: { type: 'value', min: 0, max: 100, axisLabel: { color: '#64748b', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(30,41,59,0.5)' } } },
-      yAxis: { type: 'category', inverse: true, data: labels, axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#cbd5e1', fontSize: 10 } },
+      xAxis: { type: 'value', min: 0, max: 100, axisLabel: { color: '#6f6f6f', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } } },
+      yAxis: { type: 'category', inverse: true, data: labels, axisLine: { lineStyle: { color: '#3a3a3a' } }, axisLabel: { color: '#c9c9c9', fontSize: 10 } },
       series: [{
         type: 'bar',
         barWidth: 14,
         data: vals.map(v => ({
           value: v,
-          itemStyle: { color: v >= 70 ? '#10b981' : (v >= 45 ? '#06b6d4' : '#f43f5e'), borderRadius: [0, 3, 3, 0] }
+          itemStyle: { color: v >= 70 ? '#2fbf71' : (v >= 45 ? '#00b7eb' : '#ff4d42'), borderRadius: [0, 3, 3, 0] }
         })),
-        label: { show: true, position: 'right', color: '#e2e8f0', fontSize: 10, fontFamily: 'ui-monospace, monospace', formatter: '{c}' },
-        markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: '#f59e0b' }, data: [{ xAxis: 50 }] }
+        label: { show: true, position: 'right', color: '#ededed', fontSize: 10, fontFamily: 'ui-monospace, monospace', formatter: '{c}' },
+        markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: '#f7a600' }, data: [{ xAxis: 50 }] }
       }]
     }, true);
     chart.resize();
@@ -823,7 +823,7 @@ function renderAnalystTab(ctxObj) {
       </div>
       <div class="relative h-3 rounded-full bg-slate-800 overflow-visible my-2">
         <div class="absolute inset-y-0 rounded-full bg-gradient-to-r from-rose-500/50 via-cyan-500/60 to-emerald-500/60" style="left:${pct(an.target_low)}%;right:${100 - pct(an.target_high)}%"></div>
-        <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-cyan-300 border-2 border-[#0b1120] shadow" style="left:${meanPct}%" title="Target Mean"></div>
+        <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-cyan-300 border-2 border-[#101010] shadow" style="left:${meanPct}%" title="Target Mean"></div>
         <div class="absolute -top-1 -translate-x-1/2 w-2 h-5 rounded-sm bg-white shadow" style="left:${spotPct}%" title="Current Spot"></div>
       </div>
       <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
@@ -841,17 +841,17 @@ function renderAnalystTab(ctxObj) {
     const total = sb + b + h + s + ss;
     rChart.setOption({
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'axis', axisPointer: { type: 'none' }, backgroundColor: 'rgba(11,17,32,0.96)', borderColor: 'rgba(6,182,212,0.45)', textStyle: { color: '#e2e8f0', fontSize: 11 } },
-      legend: { bottom: 0, textStyle: { color: '#94a3b8', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'none' }, backgroundColor: 'rgba(16,16,16,0.96)', borderColor: 'rgba(0,183,235,0.45)', textStyle: { color: '#ededed', fontSize: 11 } },
+      legend: { bottom: 0, textStyle: { color: '#9a9a9a', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
       grid: { left: 6, right: 6, top: 8, bottom: 32 },
       xAxis: { type: 'value', max: Math.max(1, total), show: false },
       yAxis: { type: 'category', data: ['Ratings'], show: false },
       series: [
-        { name: isZh ? '強力買入' : 'Strong Buy', type: 'bar', stack: 'tot', barWidth: 22, data: [sb], itemStyle: { color: '#10b981' }, label: { show: sb > 0, color: '#060a13', fontWeight: 'bold', fontSize: 10 } },
-        { name: isZh ? '買入' : 'Buy', type: 'bar', stack: 'tot', data: [b], itemStyle: { color: '#34d399' }, label: { show: b > 0, color: '#060a13', fontWeight: 'bold', fontSize: 10 } },
-        { name: isZh ? '持有' : 'Hold', type: 'bar', stack: 'tot', data: [h], itemStyle: { color: '#f59e0b' }, label: { show: h > 0, color: '#060a13', fontWeight: 'bold', fontSize: 10 } },
-        { name: isZh ? '賣出' : 'Sell', type: 'bar', stack: 'tot', data: [s], itemStyle: { color: '#fb7185' }, label: { show: s > 0, color: '#060a13', fontWeight: 'bold', fontSize: 10 } },
-        { name: isZh ? '強力賣出' : 'Strong Sell', type: 'bar', stack: 'tot', data: [ss], itemStyle: { color: '#e11d48' }, label: { show: ss > 0, color: '#ffffff', fontWeight: 'bold', fontSize: 10 } }
+        { name: isZh ? '強力買入' : 'Strong Buy', type: 'bar', stack: 'tot', barWidth: 22, data: [sb], itemStyle: { color: '#2fbf71' }, label: { show: sb > 0, color: '#000000', fontWeight: 'bold', fontSize: 10 } },
+        { name: isZh ? '買入' : 'Buy', type: 'bar', stack: 'tot', data: [b], itemStyle: { color: '#2fbf71' }, label: { show: b > 0, color: '#000000', fontWeight: 'bold', fontSize: 10 } },
+        { name: isZh ? '持有' : 'Hold', type: 'bar', stack: 'tot', data: [h], itemStyle: { color: '#f7a600' }, label: { show: h > 0, color: '#000000', fontWeight: 'bold', fontSize: 10 } },
+        { name: isZh ? '賣出' : 'Sell', type: 'bar', stack: 'tot', data: [s], itemStyle: { color: '#ff4d42' }, label: { show: s > 0, color: '#000000', fontWeight: 'bold', fontSize: 10 } },
+        { name: isZh ? '強力賣出' : 'Strong Sell', type: 'bar', stack: 'tot', data: [ss], itemStyle: { color: '#e53224' }, label: { show: ss > 0, color: '#ffffff', fontWeight: 'bold', fontSize: 10 } }
       ]
     }, true);
     rChart.resize();
@@ -870,17 +870,17 @@ function renderAnalystTab(ctxObj) {
 
   if (sChart) {
     sChart.setOption({
-      backgroundColor: '#070b14',
-      tooltip: { trigger: 'axis', backgroundColor: 'rgba(11,17,32,0.96)', borderColor: 'rgba(6,182,212,0.45)', textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'ui-monospace, monospace' } },
-      legend: { top: 4, textStyle: { color: '#94a3b8', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
+      backgroundColor: '#000000',
+      tooltip: { trigger: 'axis', backgroundColor: 'rgba(16,16,16,0.96)', borderColor: 'rgba(0,183,235,0.45)', textStyle: { color: '#ededed', fontSize: 11, fontFamily: 'ui-monospace, monospace' } },
+      legend: { top: 4, textStyle: { color: '#9a9a9a', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
       grid: { left: 40, right: 16, top: 32, bottom: 24 },
-      xAxis: { type: 'category', data: surp.map(q => q.period), axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8', fontSize: 10 } },
-      yAxis: { type: 'value', axisLabel: { color: '#64748b', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(30,41,59,0.5)' } } },
+      xAxis: { type: 'category', data: surp.map(q => q.period), axisLine: { lineStyle: { color: '#3a3a3a' } }, axisLabel: { color: '#9a9a9a', fontSize: 10 } },
+      yAxis: { type: 'value', axisLabel: { color: '#6f6f6f', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } } },
       series: [
-        { name: isZh ? '市場預期 Est' : 'Estimate', type: 'bar', barGap: '15%', data: surp.map(q => q.estimate), itemStyle: { color: '#475569', borderRadius: [3, 3, 0, 0] } },
+        { name: isZh ? '市場預期 Est' : 'Estimate', type: 'bar', barGap: '15%', data: surp.map(q => q.estimate), itemStyle: { color: '#4d4d4d', borderRadius: [3, 3, 0, 0] } },
         {
           name: isZh ? '實際 Actual' : 'Actual', type: 'bar',
-          data: surp.map(q => ({ value: q.actual, itemStyle: { color: (q.surprise_pct == null || q.surprise_pct >= 0) ? '#10b981' : '#f43f5e', borderRadius: [3, 3, 0, 0] } }))
+          data: surp.map(q => ({ value: q.actual, itemStyle: { color: (q.surprise_pct == null || q.surprise_pct >= 0) ? '#2fbf71' : '#ff4d42', borderRadius: [3, 3, 0, 0] } }))
         }
       ]
     }, true);
@@ -941,7 +941,7 @@ function renderOptionsTab(ctxObj) {
 
   const selectorHtml = ideas.length > 1 ? `
     <div class="flex flex-wrap items-center gap-1.5">
-      ${ideas.map((it, i) => `<button type="button" data-opt-idx="${i}" class="opt-idea-btn px-2.5 py-1 rounded text-[11px] font-semibold border cursor-pointer ${i === idx ? 'bg-amber-500/20 text-amber-200 border-amber-500/45' : 'bg-[#070b14] text-slate-400 border-slate-800 hover:text-white'}">${escHtml(isZh ? it.strategy_zh : it.strategy)} (${escHtml(it.rr)})</button>`).join('')}
+      ${ideas.map((it, i) => `<button type="button" data-opt-idx="${i}" class="opt-idea-btn px-2.5 py-1 rounded text-[11px] font-semibold border cursor-pointer ${i === idx ? 'bg-amber-500/20 text-amber-200 border-amber-500/45' : 'bg-[#000000] text-slate-400 border-slate-800 hover:text-white'}">${escHtml(isZh ? it.strategy_zh : it.strategy)} (${escHtml(it.rr)})</button>`).join('')}
     </div>` : '';
 
   wrap.innerHTML = `
@@ -965,7 +965,7 @@ function renderOptionsTab(ctxObj) {
       <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">Zero Gamma</div><div class="text-xs font-bold text-amber-300 mt-0.5">${an.zero_gamma != null ? '$' + Number(an.zero_gamma).toFixed(1) : '--'}</div></div>
       <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">POP / R:R</div><div class="text-xs font-bold text-cyan-300 mt-0.5">${idea.pop}% &bull; ${escHtml(idea.rr)}</div></div>
     </div>
-    <div id="gexProfileChart" class="w-full h-[210px] rounded-md bg-[#070b14] hairline-all overflow-hidden"></div>
+    <div id="gexProfileChart" class="w-full h-[210px] rounded-md bg-[#000000] hairline-all overflow-hidden"></div>
     <div class="subcard rounded-md p-2.5 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
         <span class="text-emerald-300">${isZh ? '最大盈利' : 'Max Profit'}: $${Number(idea.max_profit * 100).toFixed(0)}/ct</span>
@@ -973,7 +973,7 @@ function renderOptionsTab(ctxObj) {
         <span class="text-cyan-300">${isZh ? '20% 上限可買' : '20% Cap Max'}: <strong>${maxContracts} ${isZh ? '口' : 'cts'}</strong></span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] font-mono">
-        ${(idea.legs || []).map(l => `<div class="px-2 py-1 rounded bg-[#070b14] border border-slate-800 flex items-center justify-between">
+        ${(idea.legs || []).map(l => `<div class="px-2 py-1 rounded bg-[#000000] border border-slate-800 flex items-center justify-between">
           <span class="${l.side > 0 ? 'text-emerald-300' : 'text-rose-300'} font-bold">${l.side > 0 ? 'BUY' : 'SELL'} ${String(l.type || '').toUpperCase()} $${l.strike}</span>
           <span class="text-slate-400">Prem $${Number(l.prem || 0).toFixed(2)} | &Delta; ${l.delta}</span>
         </div>`).join('')}
@@ -995,19 +995,19 @@ function renderOptionsTab(ctxObj) {
   if (gChart && gexProfile.length) {
     const strikes = gexProfile.map(g => `$${g.k}`);
     gChart.setOption({
-      backgroundColor: '#070b14',
+      backgroundColor: '#000000',
       tooltip: {
-        trigger: 'axis', backgroundColor: 'rgba(11,17,32,0.96)', borderColor: 'rgba(6,182,212,0.45)',
-        textStyle: { color: '#e2e8f0', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
+        trigger: 'axis', backgroundColor: 'rgba(16,16,16,0.96)', borderColor: 'rgba(0,183,235,0.45)',
+        textStyle: { color: '#ededed', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
         valueFormatter: v => fmtCompact(v, 'USD')
       },
-      legend: { top: 4, textStyle: { color: '#94a3b8', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
+      legend: { top: 4, textStyle: { color: '#9a9a9a', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
       grid: { left: 52, right: 16, top: 32, bottom: 26 },
-      xAxis: { type: 'category', data: strikes, axisLabel: { color: '#94a3b8', fontSize: 9, fontFamily: 'ui-monospace, monospace' }, axisLine: { lineStyle: { color: '#334155' } } },
-      yAxis: { type: 'value', axisLabel: { color: '#64748b', fontSize: 9, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(30,41,59,0.5)' } } },
+      xAxis: { type: 'category', data: strikes, axisLabel: { color: '#9a9a9a', fontSize: 9, fontFamily: 'ui-monospace, monospace' }, axisLine: { lineStyle: { color: '#3a3a3a' } } },
+      yAxis: { type: 'value', axisLabel: { color: '#6f6f6f', fontSize: 9, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } } },
       series: [
-        { name: 'Call GEX', type: 'bar', stack: 'gex', data: gexProfile.map(g => g.call_gex), itemStyle: { color: '#10b981' } },
-        { name: 'Put GEX', type: 'bar', stack: 'gex', data: gexProfile.map(g => g.put_gex), itemStyle: { color: '#f43f5e' } }
+        { name: 'Call GEX', type: 'bar', stack: 'gex', data: gexProfile.map(g => g.call_gex), itemStyle: { color: '#2fbf71' } },
+        { name: 'Put GEX', type: 'bar', stack: 'gex', data: gexProfile.map(g => g.put_gex), itemStyle: { color: '#ff4d42' } }
       ]
     }, true);
     gChart.resize();
@@ -1146,11 +1146,11 @@ function showToast(title, body, tone = 'emerald') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
   const styles = {
-    emerald: 'border-emerald-500/45 bg-[#091815]/95 text-emerald-100',
+    emerald: 'border-emerald-500/45 bg-[#1c1608]/95 text-emerald-100',
     cyan: 'border-cyan-500/45 bg-[#081720]/95 text-cyan-100',
     amber: 'border-amber-500/45 bg-[#1c1608]/95 text-amber-100',
     rose: 'border-rose-500/45 bg-[#1f0b12]/95 text-rose-100'
-  }[tone] || 'border-slate-700 bg-[#0b1120]/95 text-slate-100';
+  }[tone] || 'border-slate-700 bg-[#101010]/95 text-slate-100';
 
   const node = document.createElement('div');
   node.className = `pointer-events-auto toast-enter rounded-lg border px-3.5 py-2.5 shadow-2xl ${styles}`;
@@ -1569,7 +1569,7 @@ function initEvents() {
         const active = p.dataset.strategy === state.filterStrategy;
         p.className = active
           ? 'strat-pill px-2 py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer'
-          : 'strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#070b14] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer';
+          : 'strat-pill px-2 py-1 rounded text-[11px] font-medium bg-[#000000] text-slate-400 border border-slate-800 hover:text-slate-200 cursor-pointer';
       });
       renderTable();
     });
@@ -1628,7 +1628,7 @@ function initEvents() {
     state.showPattern = !state.showPattern;
     e.currentTarget.className = state.showPattern
       ? 'px-2 py-1 rounded-md text-[11px] font-medium border bg-amber-500/15 text-amber-300 border-amber-500/40 cursor-pointer transition'
-      : 'px-2 py-1 rounded-md text-[11px] font-medium border bg-[#070b14] text-slate-400 border-slate-800 cursor-pointer transition';
+      : 'px-2 py-1 rounded-md text-[11px] font-medium border bg-[#000000] text-slate-400 border-slate-800 cursor-pointer transition';
     const ctxObj = resolveTickerContext(state.selectedId);
     if (ctxObj) renderHeroChart(ctxObj);
   });
@@ -1636,7 +1636,7 @@ function initEvents() {
     state.showLevels = !state.showLevels;
     e.currentTarget.className = state.showLevels
       ? 'px-2 py-1 rounded-md text-[11px] font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/40 cursor-pointer transition'
-      : 'px-2 py-1 rounded-md text-[11px] font-medium border bg-[#070b14] text-slate-400 border-slate-800 cursor-pointer transition';
+      : 'px-2 py-1 rounded-md text-[11px] font-medium border bg-[#000000] text-slate-400 border-slate-800 cursor-pointer transition';
     const ctxObj = resolveTickerContext(state.selectedId);
     if (ctxObj) renderHeroChart(ctxObj);
   });
