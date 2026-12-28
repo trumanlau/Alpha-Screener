@@ -11,18 +11,24 @@ plus a 1H series aggregated from the 15m bars. Every bar carries its
 real epoch timestamp ("ts"), so the chart draws a true time axis in the
 market's own timezone instead of counting backwards from "now".
 
-Unlike the daily history files there is NO same-day guard: intraday
-data goes stale within minutes, so the scanner-tail hook refreshes
-every signal ticker on every scan (one batch download per interval).
-Every ticker is built inside its own try/except — a failed download
-keeps the previous file (and any timeframe the new download missed is
-carried over from it), so this module never breaks the scan.
+Coverage is every ticker the UI can open: current signals UNION the
+factors research list (data/factors.json), so a research-only name
+(0700.HK is the canonical case) never 404s into generated bars. Signal
+tickers refresh on every scan (intraday data goes stale within
+minutes); factors-only names refresh when their file is missing or
+older than FACTORS_REFRESH_SECONDS, which bounds the per-scan cost of
+the wider universe. Files are NEVER deleted: a ticker that leaves the
+coverage set keeps its last file on disk untouched. Every ticker is
+built inside its own try/except — a failed download keeps the previous
+file (and any timeframe the new download missed is carried over from
+it), so this module never breaks the scan.
 Display-only: it never feeds ML scoring, signal selection, or emails.
 """
 
 import argparse
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -30,9 +36,14 @@ import pytz
 
 ROOT = Path(__file__).resolve().parent
 SIGNALS_PATH = ROOT / "data" / "signals.json"
+FACTORS_PATH = ROOT / "data" / "factors.json"
 INTRADAY_DIR = ROOT / "data" / "history_intraday"
 
 PERIOD = "60d"
+
+# Factors-only (research) names do not need per-scan intraday refresh;
+# re-download them when the file is missing or older than this.
+FACTORS_REFRESH_SECONDS = 90 * 60
 
 
 # ------------------------------------------------------------------ helpers
@@ -235,6 +246,57 @@ def load_signal_tickers():
     return out
 
 
+def load_factors_tickers():
+    """Research-list tickers from data/factors.json, order-preserved."""
+    try:
+        data = json.loads(FACTORS_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out = []
+    for stock in data.get("stocks", []):
+        tk = stock.get("ticker")
+        if tk and tk not in out:
+            out.append(tk)
+    return out
+
+
+def load_coverage_tickers():
+    """Every ticker the UI can open: signals first, then factors-only
+    names, order-preserved and de-duplicated. Files for tickers outside
+    this set are left on disk untouched (never pruned)."""
+    out = load_signal_tickers()
+    for tk in load_factors_tickers():
+        if tk not in out:
+            out.append(tk)
+    return out
+
+
+def file_age_seconds(path):
+    """Seconds since the file was last written; inf when it is absent."""
+    try:
+        return time.time() - path.stat().st_mtime
+    except OSError:
+        return float("inf")
+
+
+def select_refresh_tickers(signal_tickers, coverage_tickers):
+    """This run's refresh set. Signals always refresh (their intraday
+    bars go stale within minutes); factors-only names refresh only when
+    their file is missing or older than FACTORS_REFRESH_SECONDS, so
+    widening coverage to the full research list does not turn every
+    30-minute scan into a 164-name intraday download."""
+    todo = list(signal_tickers)
+    seen = set(todo)
+    for tk in coverage_tickers:
+        if tk in seen:
+            continue
+        seen.add(tk)
+        path = INTRADAY_DIR / intraday_filename(tk)
+        if file_age_seconds(path) >= FACTORS_REFRESH_SECONDS:
+            todo.append(tk)
+    return todo
+
+
 def read_existing(ticker):
     path = INTRADAY_DIR / intraday_filename(ticker)
     try:
@@ -293,9 +355,10 @@ def refresh_ticker(ticker, frames15, frames5):
 def main():
     parser = argparse.ArgumentParser()
     parser.parse_args()
-    tickers = load_signal_tickers()
+    tickers = select_refresh_tickers(load_signal_tickers(),
+                                      load_coverage_tickers())
     if not tickers:
-        print("[history_intraday] no signal tickers found; nothing to do")
+        print("[history_intraday] nothing due for refresh; nothing to do")
         return 0
     frames15 = fetch_intraday(tickers, "15m")
     frames5 = fetch_intraday(tickers, "5m")
