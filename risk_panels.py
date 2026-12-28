@@ -15,10 +15,13 @@ Data sources (all free, no API key):
 
 Freshness guard: the scan workflow runs every ~30 minutes, but these are
 daily series. If data/risk_panels.json was already generated for the
-current New York date, the script exits without recomputing (use --force
-to override). Every panel is built inside its own try/except: a failed
-source degrades that panel to {"status": "pending"} instead of breaking
-the file or the page.
+current New York date AND every panel is freshly ok, the script exits
+without recomputing (use --force to override). Every panel is built
+inside its own try/except: a failed source degrades that panel to
+{"status": "pending"} for this run, but before writing, any pending
+panel is replaced by the previous file's ok payload (last-good), so a
+transient outage never erases good data from the page; the guard then
+keeps retrying on later scans until the panel is freshly ok again.
 """
 
 import argparse
@@ -26,6 +29,7 @@ import csv
 import io
 import json
 import sys
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -79,7 +83,12 @@ def fetch_fred(series_id, days=900):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     text = None
     last_exc = None
-    for _attempt in range(3):
+    # Retry with growing pauses: back-to-back retries against a stalling
+    # proxy/FRED just repeat the same failure inside the same stall.
+    backoff = (0, 5, 15)
+    for attempt in range(3):
+        if backoff[attempt]:
+            time.sleep(backoff[attempt])
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 text = resp.read().decode("utf-8")
@@ -433,7 +442,52 @@ def build_momentum(closes):
 
 # --------------------------------------------------------------------- main
 
-def build_all(fred=None, closes=None):
+def merge_last_good(panels, previous):
+    """Keep the previous ok payload for any panel that failed this run.
+
+    A transient source outage (e.g. FRED stalling for one scan) must not
+    erase yesterday's good panel: the old payload keeps its own as_of
+    date, so the page shows dated data instead of "數據待更新". The
+    carried panel is flagged so tests/logs can tell it apart.
+    """
+    if not previous:
+        return panels
+    prev_panels = previous.get("panels") or {}
+    for key, panel in panels.items():
+        if panel.get("status") == "ok":
+            continue
+        old = prev_panels.get(key) or {}
+        if old.get("status") == "ok":
+            kept = dict(old)
+            kept["carried_over"] = True
+            panels[key] = kept
+    return panels
+
+
+def all_panels_ok(payload):
+    panels = (payload or {}).get("panels") or {}
+    keys = ("yield_curve", "credit_spreads", "breadth", "rotation", "momentum")
+    return all((panels.get(k) or {}).get("status") == "ok" for k in keys)
+
+
+def should_skip(existing, ny_today):
+    """Daily guard: skip only when today's file exists AND is fully healthy.
+
+    The old guard keyed on the NY date alone, so one early-morning run
+    that wrote pending panels locked the bad state in for the whole day.
+    A panel carried over from last-good is healthy to display but not
+    fresh: it must not lock the day either, so later scans keep retrying
+    until the real source recovers.
+    """
+    if not existing or existing.get("generated_for_ny") != ny_today:
+        return False
+    if not all_panels_ok(existing):
+        return False
+    panels = existing.get("panels") or {}
+    return not any((p or {}).get("carried_over") for p in panels.values())
+
+
+def build_all(fred=None, closes=None, previous=None):
     if fred is None:
         fred = {}
         for sid in FRED_IDS:
@@ -464,6 +518,7 @@ def build_all(fred=None, closes=None):
         except Exception as exc:  # degrade, never break the page
             print("[risk_panels] panel " + key + " failed: " + repr(exc), file=sys.stderr)
             panels[key] = {"status": "pending"}
+    panels = merge_last_good(panels, previous)
     now_utc = datetime.now(timezone.utc)
     hkt = now_utc.astimezone(pytz.timezone("Asia/Hong_Kong"))
     return {
@@ -481,15 +536,16 @@ def main():
                         help="recompute even if today's file exists")
     args = parser.parse_args()
     ny_today = datetime.now(pytz.timezone("America/New_York")).strftime("%Y-%m-%d")
-    if not args.force and OUT_PATH.exists():
+    existing = None
+    if OUT_PATH.exists():
         try:
             existing = json.loads(OUT_PATH.read_text(encoding="utf-8"))
-            if existing.get("generated_for_ny") == ny_today:
-                print("[risk_panels] already generated for NY " + ny_today + "; skipping")
-                return 0
         except Exception:
-            pass
-    payload = build_all()
+            existing = None
+    if not args.force and should_skip(existing, ny_today):
+        print("[risk_panels] already generated for NY " + ny_today + "; skipping")
+        return 0
+    payload = build_all(previous=existing)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=1),
                         encoding="utf-8")
