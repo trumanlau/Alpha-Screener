@@ -1525,6 +1525,8 @@
       financialsUpdatedAt: '',
       optionsList: [],
       optionsMap: {},
+      gexMap: {},
+      gexUpdatedAt: '',
       selectedId: '0700.HK',
       selectedOptIdx: 0,
       activeLens: 'table',       // table | treemap | radar | gravity
@@ -1682,6 +1684,7 @@
       const fRec = state.factorsMap[ticker] || null;
       const finRec = state.financialsMap[ticker] || null;
       const optIdeas = state.optionsMap[ticker] || [];
+      const gexLevel = state.gexMap[ticker] || null;
 
       if (sig) {
         return {
@@ -1690,6 +1693,7 @@
           factorRec: fRec,
           finRec: finRec,
           optIdeas: optIdeas,
+          gexLevel: gexLevel,
           name_zh: sig.name_zh || (fRec && fRec.name_zh) || (SIGNAL_ZH[ticker] && SIGNAL_ZH[ticker].name) || sig.name,
           sector: sig.sector || (fRec && fRec.sector) || (sig.region === 'HK' ? 'HKEX' : 'US Equity')
         };
@@ -1744,7 +1748,8 @@
           isLiveSignal: false,
           factorRec: fRec,
           finRec: finRec,
-          optIdeas: optIdeas
+          optIdeas: optIdeas,
+          gexLevel: gexLevel
         };
       }
 
@@ -1788,7 +1793,8 @@
           isLiveSignal: false,
           factorRec: null,
           finRec: finRec,
-          optIdeas: optIdeas
+          optIdeas: optIdeas,
+          gexLevel: gexLevel
         };
       }
 
@@ -1819,11 +1825,12 @@
         return res.json();
       };
 
-      const [sigRes, facRes, finRes, optRes] = await Promise.allSettled([
+      const [sigRes, facRes, finRes, optRes, gexRes] = await Promise.allSettled([
         fetchJson('./data/signals.json'),
         fetchJson('./data/factors.json'),
         fetchJson('./data/financials_deep.json'),
-        fetchJson('./data/options_ideas.json')
+        fetchJson('./data/options_ideas.json'),
+        fetchJson('./data/gex_levels.json')
       ]);
 
       let sigOk = false;
@@ -1896,6 +1903,17 @@
           omap[idea.ticker].push(idea);
         }
         state.optionsMap = omap;
+      }
+
+      // 5. gex_levels.json (dealer levels for every queued US ticker,
+      // including names with no strategy idea)
+      if (gexRes.status === 'fulfilled' && gexRes.value && Array.isArray(gexRes.value.levels)) {
+        const gmap = {};
+        for (const lv of gexRes.value.levels) {
+          if (lv && lv.ticker) gmap[lv.ticker] = lv;
+        }
+        state.gexMap = gmap;
+        state.gexUpdatedAt = gexRes.value.updated_at_hkt || '';
       }
 
       // Ensure valid selectedId

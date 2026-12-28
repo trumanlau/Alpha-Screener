@@ -1045,20 +1045,104 @@ function renderAnalystTab(ctxObj) {
 // =========================================================================
 // TAB 6: OPTIONS FLOW, GEX CALL/PUT WALL & RULE 3.1 CONTRACT SIZING
 // =========================================================================
+function renderGexProfileChart(gexProfile) {
+  const profile = Array.isArray(gexProfile) ? gexProfile : [];
+  const gChart = getOrInitEchart('gexProfileChart');
+  if (gChart && profile.length) {
+    const strikes = profile.map(g => `$${g.k}`);
+    gChart.setOption({
+      backgroundColor: '#000000',
+      tooltip: {
+        trigger: 'axis', backgroundColor: 'rgba(16,16,16,0.96)', borderColor: 'rgba(0,183,235,0.45)',
+        textStyle: { color: '#ededed', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
+        valueFormatter: v => fmtCompact(v, 'USD')
+      },
+      legend: { top: 4, textStyle: { color: '#9a9a9a', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
+      grid: { left: 52, right: 16, top: 32, bottom: 26 },
+      xAxis: { type: 'category', data: strikes, axisLabel: { color: '#9a9a9a', fontSize: 9, fontFamily: 'ui-monospace, monospace' }, axisLine: { lineStyle: { color: '#3a3a3a' } } },
+      yAxis: { type: 'value', axisLabel: { color: '#6f6f6f', fontSize: 9, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } } },
+      series: [
+        { name: 'Call GEX', type: 'bar', stack: 'gex', data: profile.map(g => g.call_gex), itemStyle: { color: '#2fbf71' } },
+        { name: 'Put GEX', type: 'bar', stack: 'gex', data: profile.map(g => g.put_gex), itemStyle: { color: '#ff4d42' } }
+      ]
+    }, true);
+    gChart.resize();
+  }
+}
+
 function renderOptionsTab(ctxObj) {
   const isZh = state.lang === 'zh';
   const wrap = document.getElementById('optionsContent');
   const ideas = ctxObj.optIdeas || [];
 
   if (!ideas.length) {
+    const isHK = ctxObj.region === 'HK' || String(ctxObj.ticker || '').endsWith('.HK');
+    const lv = ctxObj.gexLevel || null;
+
+    // HK names: no HK options positioning data exists in this system, so no
+    // gamma wall can be computed — say so plainly instead of vague copy.
+    if (isHK) {
+      wrap.innerHTML = `
+      <div class="subcard rounded-md p-4 text-center space-y-2.5">
+        <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs font-bold text-white">${isZh ? `${escHtml(ctxObj.ticker)} 港股暫無期權倉位數據，未能計算 gamma wall` : `${escHtml(ctxObj.ticker)}: no HK options positioning data — gamma wall unavailable`}</div>
+        <p class="text-[11px] text-slate-400 max-w-md mx-auto">${isZh ? '本系統的 GEX 由美股期權鏈的持倉量與 Gamma 分佈計算，港股期權數據不在覆蓋範圍內。牛熊證街貨分佈並非期權 Gamma，本頁不會以其他數據冒充 gamma wall。' : 'GEX in this system is computed from US options-chain open interest and gamma distribution; HK options data is outside its coverage. CBBC street-flow distribution is not options gamma and is never presented here as a gamma wall.'}</p>
+        <div class="pt-1">
+          <a href="./options.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>${isZh ? '前往美股期權策略實驗室 (options.html)' : 'Open US Options Lab (options.html)'}
+          </a>
+        </div>
+      </div>`;
+      safeCreateIcons();
+      return;
+    }
+
+    // US name in the GEX queue but with no strategy idea today: show the
+    // dealer hedging levels that were computed for it anyway.
+    if (lv) {
+      const netGex = lv.net_gex != null ? Number(lv.net_gex) : null;
+      const netGexTxt = netGex == null ? '--' : `${netGex >= 0 ? '+' : '−'}$${fmtCompact(Math.abs(netGex))}`;
+      wrap.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono border bg-cyan-500/15 text-cyan-300 border-cyan-500/40">${isZh ? '莊家對沖位' : 'DEALER LEVELS'}</span>
+          <span class="text-xs font-bold text-white">${escHtml(ctxObj.ticker)} ${isZh ? '期權莊家位（今日無策略）' : 'options dealer levels (no strategy today)'}</span>
+          <span class="text-[10px] font-mono text-slate-400">Exp ${escHtml(lv.expiry || '--')} (${lv.dte} DTE)</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-0.5">${isZh ? 'Call Wall 為最大阻力、Put Wall 為最大支持、Zero Gamma 為莊家對沖方向切換位：股價在其上方，莊家對沖傾向壓抑波幅；跌穿則傾向放大波幅。此為莊家對沖位，並非 CTA 趨勢模型訊號。' : 'Call Wall = largest resistance, Put Wall = largest support, Zero Gamma = the dealer-hedging flip: above it, dealer hedging tends to dampen volatility; below it, to amplify it. These are dealer hedging levels, not a CTA trend-model signal.'}</div>
+      </div>
+      <a href="./options.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition shrink-0">
+        <i data-lucide="external-link" class="w-3 h-3"></i>${isZh ? '期權實驗室' : 'Options Lab'}
+      </a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono tabular-nums">
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">Call Wall</div><div class="text-xs font-bold text-emerald-300 mt-0.5">${lv.call_wall != null ? '$' + Number(lv.call_wall).toFixed(1) : '--'}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">Put Wall</div><div class="text-xs font-bold text-rose-300 mt-0.5">${lv.put_wall != null ? '$' + Number(lv.put_wall).toFixed(1) : '--'}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">Zero Gamma</div><div class="text-xs font-bold text-amber-300 mt-0.5">${lv.zero_gamma != null ? '$' + Number(lv.zero_gamma).toFixed(1) : '--'}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">Net GEX</div><div class="text-xs font-bold ${lv.gex_positive ? 'text-emerald-300' : 'text-rose-300'} mt-0.5">${netGexTxt}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">${isZh ? '現價' : 'Spot'}</div><div class="text-xs font-bold text-white mt-0.5">${lv.spot != null ? '$' + Number(lv.spot).toFixed(2) : '--'}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">Max Pain</div><div class="text-xs font-bold text-cyan-300 mt-0.5">${lv.max_pain != null ? '$' + Number(lv.max_pain).toFixed(1) : '--'}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">IV</div><div class="text-xs font-bold text-white mt-0.5">${lv.iv_pct != null ? Number(lv.iv_pct).toFixed(1) + '%' : '--'}</div></div>
+      <div class="subcard rounded-md p-2"><div class="text-[10px] font-sans text-slate-400">${isZh ? '數據更新' : 'Updated'}</div><div class="text-xs font-bold text-slate-300 mt-0.5">${escHtml(state.gexUpdatedAt || '--')}</div></div>
+    </div>
+    <div id="gexProfileChart" class="w-full h-[210px] rounded-md bg-[#000000] hairline-all overflow-hidden"></div>`;
+      renderGexProfileChart(lv.gex_profile);
+      safeCreateIcons();
+      return;
+    }
+
+    // US name not in the GEX scan queue at all.
     const topOpts = state.optionsList.slice(0, 6);
     wrap.innerHTML = `
       <div class="subcard rounded-md p-4 text-center space-y-2.5">
         <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300">
           <i data-lucide="layers" class="w-4 h-4"></i>
         </div>
-        <div class="text-xs font-bold text-white">${isZh ? `${escHtml(ctxObj.ticker)} 目前無活躍美股期權 GEX 策略` : `No active US Options GEX playbook for ${escHtml(ctxObj.ticker)}`}</div>
-        <p class="text-[11px] text-slate-400 max-w-md mx-auto">${isZh ? '期權 Gamma 牆 (GEX) 掃描針對高流動性美股及 ETF 運行；港股標的請參考牛熊證策略或前往期權實驗室瀏覽今日全部策略。' : 'Options GEX scanning covers liquid US equities & ETFs. Jump to a live US options setup below or open the full Options Lab.'}</p>
+        <div class="text-xs font-bold text-white">${isZh ? `${escHtml(ctxObj.ticker)} 目前無期權 GEX 數據` : `No options GEX data for ${escHtml(ctxObj.ticker)}`}</div>
+        <p class="text-[11px] text-slate-400 max-w-md mx-auto">${isZh ? '此標的暫未納入 GEX 掃描隊列（基準 ETF、即時美股訊號及高流動性名單），暫無莊家對沖位數據。下列為今日有期權策略的美股。' : 'This ticker is not in the GEX scan queue (benchmark ETFs, live US signals and liquid bellwethers), so no dealer levels are available. Below are today\u2019s live US options setups.'}</p>
         ${topOpts.length ? `<div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">${topOpts.map(o => `
           <button type="button" onclick="selectTicker('${escHtml(o.ticker)}', 'options')" class="px-2 py-1 rounded border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 text-[11px] font-mono text-cyan-200 cursor-pointer">
             ${escHtml(o.ticker)} &bull; ${escHtml(isZh ? o.strategy_zh : o.strategy)}
@@ -1131,28 +1215,7 @@ function renderOptionsTab(ctxObj) {
   });
 
   // Render ECharts GEX Call/Put Wall Profile
-  const gexProfile = Array.isArray(an.gex_profile) ? an.gex_profile : [];
-  const gChart = getOrInitEchart('gexProfileChart');
-  if (gChart && gexProfile.length) {
-    const strikes = gexProfile.map(g => `$${g.k}`);
-    gChart.setOption({
-      backgroundColor: '#000000',
-      tooltip: {
-        trigger: 'axis', backgroundColor: 'rgba(16,16,16,0.96)', borderColor: 'rgba(0,183,235,0.45)',
-        textStyle: { color: '#ededed', fontSize: 10, fontFamily: 'ui-monospace, monospace' },
-        valueFormatter: v => fmtCompact(v, 'USD')
-      },
-      legend: { top: 4, textStyle: { color: '#9a9a9a', fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
-      grid: { left: 52, right: 16, top: 32, bottom: 26 },
-      xAxis: { type: 'category', data: strikes, axisLabel: { color: '#9a9a9a', fontSize: 9, fontFamily: 'ui-monospace, monospace' }, axisLine: { lineStyle: { color: '#3a3a3a' } } },
-      yAxis: { type: 'value', axisLabel: { color: '#6f6f6f', fontSize: 9, formatter: v => fmtCompact(v) }, splitLine: { lineStyle: { color: 'rgba(31,31,31,0.5)' } } },
-      series: [
-        { name: 'Call GEX', type: 'bar', stack: 'gex', data: gexProfile.map(g => g.call_gex), itemStyle: { color: '#2fbf71' } },
-        { name: 'Put GEX', type: 'bar', stack: 'gex', data: gexProfile.map(g => g.put_gex), itemStyle: { color: '#ff4d42' } }
-      ]
-    }, true);
-    gChart.resize();
-  }
+  renderGexProfileChart(an.gex_profile);
 }
 
 // =========================================================================
