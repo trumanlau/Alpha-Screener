@@ -161,6 +161,86 @@ def test_scanner_package_bars_keeps_timestamps():
     assert payload[0]["open"] == 100.0 and payload[0]["close"] == 100.5
 
 
+# --------------------------------------------------------------- coverage
+
+def test_load_coverage_tickers_is_signals_union_factors():
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        orig_s, orig_f = hi.SIGNALS_PATH, hi.FACTORS_PATH
+        sp = Path(td) / "signals.json"
+        sp.write_text(json.dumps({"signals": [{"ticker": "META"}]}),
+                      encoding="utf-8")
+        fp = Path(td) / "factors.json"
+        fp.write_text(json.dumps({"stocks": [{"ticker": "0700.HK"},
+                                             {"ticker": "META"},
+                                             {"ticker": "9988.HK"}]}),
+                      encoding="utf-8")
+        hi.SIGNALS_PATH, hi.FACTORS_PATH = sp, fp
+        try:
+            assert hi.load_coverage_tickers() == ["META", "0700.HK", "9988.HK"]
+        finally:
+            hi.SIGNALS_PATH, hi.FACTORS_PATH = orig_s, orig_f
+
+
+def test_select_refresh_tickers_gates_factors_by_age():
+    import os
+    import time
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        orig = hi.INTRADAY_DIR
+        hi.INTRADAY_DIR = Path(td)
+        try:
+            now = time.time()
+            fresh = Path(td) / "FRESH.json"
+            fresh.write_text("{}", encoding="utf-8")
+            os.utime(fresh, (now, now))
+            stale = Path(td) / "STALE.json"
+            stale.write_text("{}", encoding="utf-8")
+            old = now - hi.FACTORS_REFRESH_SECONDS - 60
+            os.utime(stale, (old, old))
+            todo = hi.select_refresh_tickers(
+                ["SIG"], ["SIG", "FRESH", "STALE", "MISSING"])
+            # signal always; fresh factors file skipped; stale + missing due
+            assert todo == ["SIG", "STALE", "MISSING"]
+        finally:
+            hi.INTRADAY_DIR = orig
+
+
+def test_main_refreshes_signals_and_due_factors_and_keeps_files():
+    """main() must refresh signals + due factors-only names, skip fresh
+    factors files, and leave an out-of-coverage file byte-for-byte
+    untouched (never prune)."""
+    import sys
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        orig = (hi.SIGNALS_PATH, hi.FACTORS_PATH, hi.INTRADAY_DIR,
+                hi.fetch_intraday, hi.refresh_ticker, sys.argv)
+        sp = Path(td) / "signals.json"
+        sp.write_text(json.dumps({"signals": [{"ticker": "SIG"}]}),
+                      encoding="utf-8")
+        fp = Path(td) / "factors.json"
+        fp.write_text(json.dumps({"stocks": [{"ticker": "FRESH"},
+                                             {"ticker": "DUE"}]}),
+                      encoding="utf-8")
+        idir = Path(td) / "intraday"
+        idir.mkdir()
+        (idir / "FRESH.json").write_text("{}", encoding="utf-8")
+        sentinel = idir / "OLD.json"
+        sentinel.write_text('{"keep": true}', encoding="utf-8")
+        refreshed = []
+        hi.SIGNALS_PATH, hi.FACTORS_PATH, hi.INTRADAY_DIR = sp, fp, idir
+        hi.fetch_intraday = lambda tickers, interval: {}
+        hi.refresh_ticker = lambda tk, a, b: refreshed.append(tk) or {"15m": 1}
+        sys.argv = ["history_intraday"]
+        try:
+            assert hi.main() == 0
+        finally:
+            (hi.SIGNALS_PATH, hi.FACTORS_PATH, hi.INTRADAY_DIR,
+             hi.fetch_intraday, hi.refresh_ticker, sys.argv) = orig
+        assert refreshed == ["SIG", "DUE"]  # FRESH skipped by the age gate
+        assert sentinel.read_text(encoding="utf-8") == '{"keep": true}'
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
