@@ -67,6 +67,50 @@ def save_json(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def bar_epoch(ts: Any) -> Optional[int]:
+    """Epoch seconds for a bar's index timestamp (None when unusable).
+
+    yfinance intraday indexes are tz-aware; a naive stamp is read as UTC
+    rather than dropped, so the dashboard always gets a real time axis.
+    """
+    try:
+        if getattr(ts, "tzinfo", None) is None:
+            ts = ts.tz_localize("UTC")
+        return int(ts.timestamp())
+    except Exception:
+        return None
+
+
+def package_bars(tail: pd.DataFrame) -> List[Dict[str, Any]]:
+    """Package the packaged 15m tail bars for signals.json.
+
+    Keeps each bar's REAL timestamp ("ts", epoch seconds) — the previous
+    packaging dropped it, which forced the dashboard to fabricate a
+    backwards-from-now time axis that ignored sessions and timezones.
+    "vol" stays the dashboard's RVol convention (bar volume over the
+    tail's mean volume).
+    """
+    if tail is None or len(tail) == 0:
+        return []
+    vol_mean = max(1.0, float(tail["Volume"].fillna(0).mean()))
+    out: List[Dict[str, Any]] = []
+    for idx_i, (bar_ts, row) in enumerate(tail.iterrows()):
+        out.append(
+            {
+                "idx": idx_i,
+                "ts": bar_epoch(bar_ts),
+                "open": round(float(row["Open"]), 2),
+                "high": round(float(row["High"]), 2),
+                "low": round(float(row["Low"]), 2),
+                "close": round(float(row["Close"]), 2),
+                "vol": round(float(row["Volume"]) / vol_mean, 2) if not pd.isna(row["Volume"]) else 1.0,
+                "ema20": round(float(row["ema20"]), 2),
+                "sma50": round(float(row["sma50"]), 2),
+            }
+        )
+    return out
+
+
 def detect_active_regions(now_hkt: datetime) -> List[str]:
     """Return active regular-session markets based on real HK and NY wall-clock hours."""
     regions: List[str] = []
@@ -709,21 +753,7 @@ def analyze_ticker(
     tail_50 = df_15m.tail(50).copy()
     tail_50["ema20"] = ema20_15m.tail(50)
     tail_50["sma50"] = sma50_15m.tail(50).bfill()
-    vol_mean = max(1.0, float(tail_50["Volume"].fillna(0).mean()))
-    bars_payload = []
-    for idx_i, (_, row) in enumerate(tail_50.iterrows()):
-        bars_payload.append(
-            {
-                "idx": idx_i,
-                "open": round(float(row["Open"]), 2),
-                "high": round(float(row["High"]), 2),
-                "low": round(float(row["Low"]), 2),
-                "close": round(float(row["Close"]), 2),
-                "vol": round(float(row["Volume"]) / vol_mean, 2) if not pd.isna(row["Volume"]) else 1.0,
-                "ema20": round(float(row["ema20"]), 2),
-                "sma50": round(float(row["sma50"]), 2),
-            }
-        )
+    bars_payload = package_bars(tail_50)
 
     return {
         "id": tk,
@@ -871,20 +901,7 @@ def detect_watch_radar(
     tail_50 = df_15m.tail(50).copy()
     tail_50["ema20"] = ema20_15m.tail(50)
     tail_50["sma50"] = sma50_15m.tail(50).bfill()
-    vol_mean = max(1.0, float(tail_50["Volume"].fillna(0).mean()))
-    bars_payload = [
-        {
-            "idx": idx_i,
-            "open": round(float(row["Open"]), 2),
-            "high": round(float(row["High"]), 2),
-            "low": round(float(row["Low"]), 2),
-            "close": round(float(row["Close"]), 2),
-            "vol": round(float(row["Volume"]) / vol_mean, 2) if not pd.isna(row["Volume"]) else 1.0,
-            "ema20": round(float(row["ema20"]), 2),
-            "sma50": round(float(row["sma50"]), 2),
-        }
-        for idx_i, (_, row) in enumerate(tail_50.iterrows())
-    ]
+    bars_payload = package_bars(tail_50)
 
     return {
         "id": f"radar-{tk}",
@@ -994,20 +1011,7 @@ def detect_sell_warning(
     tail_50 = df_15m.tail(50).copy()
     tail_50["ema20"] = ema20_15m.tail(50)
     tail_50["sma50"] = sma50_15m.tail(50).bfill()
-    vol_mean = max(1.0, float(tail_50["Volume"].fillna(0).mean()))
-    bars_payload = [
-        {
-            "idx": idx_i,
-            "open": round(float(row["Open"]), 2),
-            "high": round(float(row["High"]), 2),
-            "low": round(float(row["Low"]), 2),
-            "close": round(float(row["Close"]), 2),
-            "vol": round(float(row["Volume"]) / vol_mean, 2) if not pd.isna(row["Volume"]) else 1.0,
-            "ema20": round(float(row["ema20"]), 2),
-            "sma50": round(float(row["sma50"]), 2),
-        }
-        for idx_i, (_, row) in enumerate(tail_50.iterrows())
-    ]
+    bars_payload = package_bars(tail_50)
 
     return {
         "id": f"sell-{tk}",
@@ -1797,6 +1801,23 @@ def run_scan(force_region: Optional[str] = None) -> None:
             sys.argv = _scanner_argv
     except (Exception, SystemExit) as exc:
         print(f"[WARN] history refresh skipped: {exc}")
+
+    # Intraday history files (data/history_intraday/<ticker>.json): 60
+    # days of real 5m/15m/1H bars for the dashboard's intraday views.
+    # Same fail-safe tail pattern; unlike the daily files there is NO
+    # same-day guard — intraday data goes stale within minutes, so every
+    # scan refreshes the signal tickers, and any failure is logged and
+    # swallowed so the scan never breaks.
+    try:
+        import history_intraday
+
+        _scanner_argv, sys.argv = sys.argv, ["history_intraday"]
+        try:
+            history_intraday.main()
+        finally:
+            sys.argv = _scanner_argv
+    except (Exception, SystemExit) as exc:
+        print(f"[WARN] intraday history refresh skipped: {exc}")
 
 
 def main() -> None:

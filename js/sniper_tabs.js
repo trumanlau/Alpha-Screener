@@ -91,6 +91,52 @@ function ensureHistory(ticker) {
   fetchHistory(ticker, 0);
 }
 
+// =========================================================================
+// INTRADAY HISTORY (5m / 15m / 1H views): data/history_intraday/<ticker>.json
+// is refreshed by history_intraday.py on every scan — 60 days of real
+// bars with true epoch timestamps (15m + 5m downloads, 1H aggregated).
+// Fetched on demand per ticker and cached. Until it lands — or for
+// tickers it does not cover (research / factors names) — the chart uses
+// the packaged 15m signal bars where it has them, and generated bars
+// only as a last resort; generated bars are ALWAYS flagged synthetic so
+// the chart shows the 「示意圖（非真實數據）」 banner instead of posing
+// as real market data.
+// =========================================================================
+const intraCache = {};   // ticker -> { '5m': bars[], '15m': bars[], '1H': bars[] }
+const intraStatus = {};  // ticker -> 'loading' | 'ok' | 'fail'
+
+function fetchIntraday(ticker, attempt) {
+  fetch('./data/history_intraday/' + encodeURIComponent(ticker) + '.json?t=' + Date.now(), { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then((data) => {
+      const tfs = (data && data.timeframes) || {};
+      const out = {};
+      for (const tf of ['5m', '15m', '1H']) {
+        const entry = tfs[tf];
+        const bars = entry && Array.isArray(entry.bars) ? entry.bars : null;
+        if (bars && bars.length >= 12) out[tf] = bars;
+      }
+      if (!Object.keys(out).length) throw new Error('bad intraday file');
+      intraCache[ticker] = out;
+      intraStatus[ticker] = 'ok';
+      const ctx = resolveTickerContext(state.selectedId);
+      if (ctx && ctx.ticker === ticker && state.timeframe !== '1D') renderSelectedDetail();
+    })
+    .catch(() => {
+      if (attempt < 2) {
+        setTimeout(() => fetchIntraday(ticker, attempt + 1), attempt === 0 ? 2000 : 4000);
+      } else {
+        intraStatus[ticker] = 'fail';
+      }
+    });
+}
+
+function ensureIntraday(ticker) {
+  if (!ticker || intraCache[ticker] || intraStatus[ticker] === 'loading') return;
+  intraStatus[ticker] = 'loading';
+  fetchIntraday(ticker, 0);
+}
+
 function updateHistControls(ctxObj) {
   const wrap = document.getElementById('histControls');
   if (!wrap) return;
@@ -161,18 +207,35 @@ function renderSelectedDetail() {
   document.getElementById('chartPatternName').textContent = sigField(ctxObj, 'patternName') || ctxObj.patternName || '--';
   document.getElementById('rsiReadout').textContent = `RSI(14): ${Number(ctxObj.rsi || 50).toFixed(1)}`;
 
-  // 2. Hero Chart Bars (real signal bars on 15m if provided; full daily
-  // history in 1D once data/history/<ticker>.json has loaded; else
-  // deterministic bars while it loads / if it fails)
-  if (Array.isArray(ctxObj.bars) && ctxObj.bars.length >= 12 && state.timeframe === '15m') {
-    currentBars = ctxObj.bars;
-  } else if (state.timeframe === '1D' && histCache[ctxObj.ticker]) {
+  // 2. Hero Chart Bars — prefer REAL data at every timeframe, in order:
+  // full daily history (1D) / intraday history file (60d, true
+  // timestamps) / packaged 15m signal bars. Generated bars are the last
+  // resort only, and are flagged synthetic so the chart labels them
+  // 示意圖（非真實數據） instead of letting them pose as real candles.
+  const tfNow = state.timeframe;
+  const intra = intraCache[ctxObj.ticker];
+  if (tfNow === '1D' && histCache[ctxObj.ticker]) {
     // Full series: the LW chart windows over it; the canvas fallback
     // branch of renderHeroChart slices its own copy for drawing.
     currentBars = histCache[ctxObj.ticker].slice();
+    currentBarsSynthetic = false;
+  } else if (tfNow !== '1D' && intra && intra[tfNow]) {
+    currentBars = intra[tfNow].slice();
+    currentBarsSynthetic = false;
+  } else if (tfNow === '15m' && Array.isArray(ctxObj.bars) && ctxObj.bars.length >= 12) {
+    currentBars = ctxObj.bars;
+    currentBarsSynthetic = false;
   } else {
-    currentBars = generateBars(ctxObj, state.timeframe);
-    if (state.timeframe === '1D') ensureHistory(ctxObj.ticker);
+    currentBars = generateBars(ctxObj, tfNow);
+    currentBarsSynthetic = true;
+    if (tfNow === '1D') ensureHistory(ctxObj.ticker);
+  }
+  if (tfNow !== '1D') ensureIntraday(ctxObj.ticker);
+  // A pattern name read off generated bars must not pose as a real
+  // signal pattern either: mark it illustrative wherever bars are fake.
+  if (currentBarsSynthetic) {
+    const pn = document.getElementById('chartPatternName');
+    if (pn && !pn.textContent.includes('示意')) pn.textContent += '（示意 · 非真實數據）';
   }
   hoveredBarIdx = -1;
   renderHeroChart(ctxObj);
