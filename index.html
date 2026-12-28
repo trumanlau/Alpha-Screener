@@ -1974,6 +1974,20 @@
         const lwWrap = document.getElementById('lwChartContainer');
         if (lwWrap && lwWrap.clientWidth > 0) {
           lwChartInstance.applyOptions({ width: lwWrap.clientWidth, height: lwWrap.clientHeight || 295 });
+          // Fallback / short-series mode (packaged or generated bars):
+          // a resize preserves bar spacing, so a window fitted at an
+          // earlier width can end up wider than the data — bars stranded
+          // mid-chart with blanks on both sides. If the visible range
+          // now overflows the bars, re-fit it exactly. A deliberately
+          // zoomed-in window (range inside the data) is left alone.
+          if (!lwFullSeries && typeof currentBars !== 'undefined' && currentBars.length
+              && typeof applyChartWindow === 'function') {
+            const vr = lwChartInstance.timeScale().getVisibleLogicalRange();
+            const n = currentBars.length;
+            if (vr && (vr.from < -0.5 || vr.to > (n - 1) + 0.5)) {
+              applyChartWindow(state.histRange);
+            }
+          }
         }
       }
       const ctxObj = resolveTickerContext(state.selectedId);
@@ -2726,7 +2740,22 @@
       if (!lwChartInstance) return;
       const ts = lwChartInstance.timeScale();
       const n = currentBars.length;
-      if (!lwFullSeries || range === 'ALL' || !n) { cancelWindowAnim(); ts.fitContent(); return; }
+      if (!lwFullSeries || range === 'ALL' || !n) {
+        cancelWindowAnim();
+        if (n) {
+          // Fit by LOGICAL range, not fitContent(): a logical window is
+          // width-independent, while fitContent() bakes in the pixel
+          // width at call time — any later width change (panel layout
+          // settling, window resize, fullscreen exit) preserves the old
+          // bar spacing and strands the bars in the middle of the chart
+          // with blank space on both sides. A logical {from,to} window
+          // survives resizes untouched: the bars always fill the width.
+          ts.setVisibleLogicalRange({ from: -0.5, to: (n - 1) + 0.5 });
+        } else {
+          ts.fitContent();
+        }
+        return;
+      }
       const win = HIST_WINDOW_BARS[range] || 66;
       // 2.5 bars of breathing room after the last bar, TradingView-style.
       const target = { from: Math.max(0, n - win), to: (n - 1) + 2.5 };
@@ -2768,6 +2797,13 @@
         resizeAllCharts();
         if (fsRestoreRange && lwFullSeries && lwChartInstance) {
           lwChartInstance.timeScale().setVisibleLogicalRange(fsRestoreRange);
+        } else if (!lwFullSeries && lwChartInstance
+            && typeof currentBars !== 'undefined' && currentBars.length
+            && typeof applyChartWindow === 'function') {
+          // Fallback mode has no saved range to restore; re-fit the
+          // bars to the (new) width instead of leaving the pre-toggle
+          // bar spacing stranded after entering/leaving fullscreen.
+          applyChartWindow(state.histRange);
         }
         fsRestoreRange = null;
       }, 150);
