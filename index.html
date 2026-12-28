@@ -52,6 +52,12 @@
       --accent-indigo: #d873c9;
     }
     * { box-sizing: border-box; }
+    /* Chart gestures (wheel / drag / pinch) belong to the chart, not page scroll */
+    #lwChartContainer, #lwChartContainer canvas { touch-action: none; }
+    /* Fullscreen chart mode: native Fullscreen API, or fixed-overlay fallback */
+    #heroChartPanel.is-fs { background: #000000; height: 100%; border-radius: 0; }
+    #heroChartPanel.is-fs-fallback { position: fixed; inset: 0; z-index: 9999; height: auto; overflow: hidden; }
+    #heroChartPanel.is-fs #chartWrapper { flex: 1 1 auto; height: auto !important; min-height: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg-base);
@@ -425,7 +431,7 @@
     <section class="xl:col-span-6 flex flex-col gap-3.5">
 
       <!-- TOP RIGHT: Ticker Header + TradingView Lightweight Charts v5 Hero Chart -->
-      <div class="panel rounded-lg p-3.5 flex flex-col">
+      <div id="heroChartPanel" class="panel rounded-lg p-3.5 flex flex-col">
         <!-- Sticky Ticker Header -->
         <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
           <div class="min-w-0">
@@ -471,6 +477,7 @@
 
         <!-- Hero Chart Container (Lightweight Charts v5 Primary + Canvas Fallback) -->
         <div id="chartWrapper" class="relative w-full h-[270px] sm:h-[295px] rounded-md bg-[#000000] hairline-all overflow-hidden">
+          <button id="chartFsBtn" type="button" title="全屏" aria-label="Toggle fullscreen chart" class="absolute top-2 right-2 z-20 w-7 h-7 flex items-center justify-center rounded bg-[#101010]/90 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500 cursor-pointer"></button>
           <div id="lwChartContainer" class="w-full h-full"></div>
           <canvas id="priceCanvas" class="hidden w-full h-full block cursor-crosshair"></canvas>
           <div id="chartTooltip" class="pointer-events-none hidden absolute top-2 left-2 z-10 px-2.5 py-1 rounded bg-[#101010]/95 border border-slate-700/80 text-[10px] font-mono tabular-nums text-slate-200 shadow-xl"></div>
@@ -2661,6 +2668,133 @@
     // =========================================================================
     // 8. HERO PRICE CHART: TRADINGVIEW LIGHTWEIGHT CHARTS v5 + CANVAS FALLBACK
     // =========================================================================
+    // Continuous interaction model: the FULL series is loaded into the chart
+    // once; the range buttons only move the visible window over it (never
+    // re-slice / re-setData), so wheel zoom, drag pan and pinch stay smooth
+    // like TradingView / moomoo.
+    const HIST_WINDOW_BARS = { '1M': 22, '3M': 66, '6M': 132, '1Y': 252 };
+    let lwFullSeries = false; // true while the chart shows full daily history
+    let lwRestReadout = null; // () => show the last bar in the corner readout
+
+    let lwAnimRaf = null;
+    function cancelWindowAnim() {
+      if (lwAnimRaf != null) { cancelAnimationFrame(lwAnimRaf); lwAnimRaf = null; }
+    }
+    function animateWindowTo(target, dur = 260) {
+      if (!lwChartInstance) return;
+      const ts = lwChartInstance.timeScale();
+      const cur = ts.getVisibleLogicalRange();
+      if (!cur) { ts.setVisibleLogicalRange(target); return; }
+      cancelWindowAnim();
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3); // easeOutCubic
+        ts.setVisibleLogicalRange({
+          from: cur.from + (target.from - cur.from) * e,
+          to: cur.to + (target.to - cur.to) * e
+        });
+        lwAnimRaf = k < 1 ? requestAnimationFrame(step) : null;
+      };
+      lwAnimRaf = requestAnimationFrame(step);
+    }
+
+    function applyChartWindow(range, animate) {
+      if (!lwChartInstance) return;
+      const ts = lwChartInstance.timeScale();
+      const n = currentBars.length;
+      if (!lwFullSeries || range === 'ALL' || !n) { cancelWindowAnim(); ts.fitContent(); return; }
+      const win = HIST_WINDOW_BARS[range] || 66;
+      // 2.5 bars of breathing room after the last bar, TradingView-style.
+      const target = { from: Math.max(0, n - win), to: (n - 1) + 2.5 };
+      if (animate) animateWindowTo(target);
+      else { cancelWindowAnim(); ts.setVisibleLogicalRange(target); }
+    }
+
+    // ---- Fullscreen chart mode (Fullscreen API + fixed-overlay fallback) --
+    // The whole hero panel goes fullscreen so the timeframe / range controls
+    // and the crosshair readout stay usable; the chart flexes to fill the
+    // screen height. iPhone Safari has no element fullscreen -> fallback.
+    const FS_ICON_EXPAND = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+    const FS_ICON_COMPRESS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+    let fsFallbackOn = false;
+
+    function chartFsActive() {
+      const panel = document.getElementById('heroChartPanel');
+      return Boolean(panel && (document.fullscreenElement === panel || fsFallbackOn));
+    }
+    function setFsIcon() {
+      const btn = document.getElementById('chartFsBtn');
+      if (btn) btn.innerHTML = chartFsActive() ? FS_ICON_COMPRESS : FS_ICON_EXPAND;
+    }
+    let fsRestoreRange = null;
+    function captureFsRange() {
+      if (!lwChartInstance) return;
+      const r = lwChartInstance.timeScale().getVisibleLogicalRange();
+      if (r) fsRestoreRange = { from: r.from, to: r.to };
+    }
+    function afterFsToggle() {
+      setFsIcon();
+      // Resize now and once more after fullscreen layout settles, then put
+      // back the logical window captured at toggle time: a bare resize
+      // keeps bar spacing, which would silently change how many bars are
+      // visible (e.g. a 1Y window coming back as ~110 bars on exit).
+      resizeAllCharts();
+      requestAnimationFrame(() => resizeAllCharts());
+      setTimeout(() => {
+        resizeAllCharts();
+        if (fsRestoreRange && lwFullSeries && lwChartInstance) {
+          lwChartInstance.timeScale().setVisibleLogicalRange(fsRestoreRange);
+        }
+        fsRestoreRange = null;
+      }, 150);
+    }
+    function enterFsFallback(panel) {
+      fsFallbackOn = true;
+      panel.classList.add('is-fs', 'is-fs-fallback');
+      document.body.style.overflow = 'hidden';
+      afterFsToggle();
+    }
+    function toggleChartFs() {
+      const panel = document.getElementById('heroChartPanel');
+      if (!panel) return;
+      captureFsRange();
+      if (chartFsActive()) {
+        if (fsFallbackOn) {
+          fsFallbackOn = false;
+          panel.classList.remove('is-fs', 'is-fs-fallback');
+          document.body.style.overflow = '';
+          afterFsToggle();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+        return;
+      }
+      if (typeof panel.requestFullscreen === 'function') {
+        try {
+          const p = panel.requestFullscreen();
+          if (p && typeof p.catch === 'function') p.catch(() => enterFsFallback(panel));
+        } catch (e) { enterFsFallback(panel); }
+      } else {
+        enterFsFallback(panel);
+      }
+    }
+    document.addEventListener('fullscreenchange', () => {
+      const panel = document.getElementById('heroChartPanel');
+      if (!panel) return;
+      if (document.fullscreenElement === panel) panel.classList.add('is-fs');
+      else if (!fsFallbackOn) { if (!fsRestoreRange) captureFsRange(); panel.classList.remove('is-fs'); }
+      afterFsToggle();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && fsFallbackOn) toggleChartFs();
+    });
+    const chartFsBtnEl = document.getElementById('chartFsBtn');
+    if (chartFsBtnEl) {
+      setFsIcon();
+      chartFsBtnEl.addEventListener('click', toggleChartFs);
+    }
+
     function renderHeroChart(ctxObj) {
       const lwWrap = document.getElementById('lwChartContainer');
       const canvas = document.getElementById('priceCanvas');
@@ -2691,11 +2825,19 @@
               horzLines: { color: 'rgba(31, 31, 31, 0.4)' }
             },
             crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
+            // Full continuous interaction: wheel zoom centred on the cursor,
+            // drag pan, pinch zoom and touch-drag pan all on.
+            handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
+            handleScale: { axisPressedMouseMove: { time: true, price: true }, mouseWheel: true, pinch: true },
+            kineticScroll: { touch: true, mouse: false },
             rightPriceScale: { borderColor: 'rgba(58, 58, 58, 0.55)' },
             timeScale: {
               borderColor: 'rgba(58, 58, 58, 0.55)',
               timeVisible: state.timeframe !== '1D',
-              secondsVisible: false
+              secondsVisible: false,
+              // Allow zooming right out so "全部" can truly fit a since-IPO
+              // series (default 0.5px min spacing would clamp fitContent).
+              minBarSpacing: 0.1
             }
           });
           lwChartInstance = chart;
@@ -2720,6 +2862,7 @@
           const endSec = Math.floor(Date.now() / 1000);
           const startSec = endSec - (currentBars.length - 1) * stepSec;
           const barByTime = {};
+          const barIndexByTime = {};
 
           // Daily-history bars carry real dates: use them as the time axis
           // instead of synthetic backward-from-now timestamps.
@@ -2750,6 +2893,7 @@
             if (b.ema20 != null) emaData.push({ time: ts, value: b.ema20 });
             if (b.sma50 != null) smaData.push({ time: ts, value: b.sma50 });
             barByTime[ts] = b;
+            barIndexByTime[ts] = i;
           });
 
           candleSeries.setData(candleData);
@@ -2787,16 +2931,81 @@
             }
           }
 
-          chart.timeScale().fitContent();
+          // Full series is in the chart; open on the selected range window
+          // instead of fitting everything.
+          lwFullSeries = useDates;
+          applyChartWindow(state.histRange);
+
+          // Corner readout: date + OHLC + change vs previous close. Follows
+          // the crosshair; when the pointer leaves, it rests on the last bar.
+          const lastIdx = candleData.length - 1;
+          const showReadout = (idx) => {
+            const b = candleData[idx];
+            if (!b) return;
+            const prevClose = idx > 0 ? candleData[idx - 1].close : b.open;
+            const chgPct = prevClose ? ((b.close - prevClose) / prevClose) * 100 : 0;
+            const when = useDates
+              ? b.time
+              : new Date(b.time * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            tooltip.classList.remove('hidden');
+            tooltip.innerHTML = `${when} &nbsp;O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-pos' : 'text-neg'}">${b.close.toFixed(2)}</strong> &nbsp;<span class="${chgPct >= 0 ? 'text-pos' : 'text-neg'}">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</span>`;
+          };
+          showReadout(lastIdx);
+          lwRestReadout = () => showReadout(lastIdx);
           chart.subscribeCrosshairMove((param) => {
-            if (!param || !param.time || !barByTime[param.time]) {
-              tooltip.classList.add('hidden');
+            if (!param || param.time == null || barIndexByTime[param.time] == null) {
+              showReadout(lastIdx);
               return;
             }
-            const b = barByTime[param.time];
-            tooltip.classList.remove('hidden');
-            tooltip.innerHTML = `${b.date ? b.date + ' &nbsp;' : ''}O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-pos' : 'text-neg'}">${b.close.toFixed(2)}</strong> &nbsp;RVol ${(b.vol || 1).toFixed(1)}x`;
+            showReadout(barIndexByTime[param.time]);
           });
+
+          // Pointer leaves the chart: readout rests on the last bar.
+          // Double-click resets to the default window (近3月).
+          if (!lwWrap.dataset.dblBound) {
+            lwWrap.dataset.dblBound = '1';
+            lwWrap.addEventListener('mouseleave', () => { if (lwRestReadout) lwRestReadout(); });
+            lwWrap.addEventListener('dblclick', () => {
+              state.histRange = '3M';
+              if (typeof updateHistControls === 'function' && typeof resolveTickerContext === 'function') {
+                const c = resolveTickerContext(state.selectedId);
+                if (c) updateHistControls(c);
+              }
+              applyChartWindow('3M', true);
+            });
+            // Any direct manipulation cancels a running window animation.
+            lwWrap.addEventListener('mousedown', cancelWindowAnim);
+            lwWrap.addEventListener('touchstart', cancelWindowAnim, { passive: true });
+            // TradingView-feel wheel zoom for the full-history view: fine
+            // continuous steps anchored on the bar under the cursor (the
+            // library's built-in wheel step is coarser). Capture phase so
+            // the library never sees these events; intraday timeframes keep
+            // the library's native wheel handling.
+            lwWrap.addEventListener('wheel', (ev) => {
+              if (!lwFullSeries || !lwChartInstance) return;
+              ev.preventDefault();
+              ev.stopPropagation();
+              cancelWindowAnim();
+              const ts = lwChartInstance.timeScale();
+              const rect = lwWrap.getBoundingClientRect();
+              const anchor = ts.coordinateToLogical(ev.clientX - rect.left);
+              const cur = ts.getVisibleLogicalRange();
+              if (anchor == null || !cur) return;
+              let dy = ev.deltaY;
+              if (ev.deltaMode === 1) dy *= 33;        // lines -> px
+              else if (ev.deltaMode === 2) dy *= 400;  // pages -> px
+              const n = currentBars.length;
+              const curW = cur.to - cur.from;
+              const w = Math.min(n + 5, Math.max(6, curW * Math.exp(dy * 0.0012)));
+              const f = (anchor - cur.from) / curW;
+              let from = anchor - f * w;
+              let to = from + w;
+              const maxTo = (n - 1) + 2.5;
+              if (to > maxTo) { from -= (to - maxTo); to = maxTo; }
+              if (from < -w * 0.6) { from = -w * 0.6; to = from + w; }
+              ts.setVisibleLogicalRange({ from, to });
+            }, { capture: true, passive: false });
+          }
           return;
         } catch (e) {
           // Graceful fallback to HTML5 canvas below
@@ -2805,6 +3014,13 @@
 
       lwWrap.classList.add('hidden');
       canvas.classList.remove('hidden');
+      lwFullSeries = false;
+      lwRestReadout = null;
+      // Canvas fallback keeps its original sliced rendering (it has no
+      // continuous zoom); the full series only feeds the LW chart.
+      if (currentBars.length && typeof currentBars[0].date === 'string' && typeof sliceHistBars === 'function') {
+        currentBars = sliceHistBars(currentBars);
+      }
       drawFallbackCanvasChart(ctxObj);
     }
 
