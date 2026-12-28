@@ -198,6 +198,98 @@ def test_panel_failure_isolated():
     assert payload["panels"]["rotation"]["status"] == "ok"
 
 
+# ------------------------------------------------------ last-good / guard
+
+def _good_fred():
+    return {
+        "DGS10": _series(300, lambda i: 5.02),
+        "DGS2": _series(300, lambda i: 4.85),
+        "BAMLC0A0CM": _series(300, lambda i: 0.96),
+        "BAMLH0A0HYM2": _series(300, lambda i: 3.55),
+        "BAMLH0A3HYC": _series(300, lambda i: 13.32),
+    }
+
+
+def test_last_good_panel_survives_source_outage():
+    good = rp.build_all(fred=_good_fred(), closes=_closes_map())
+    assert good["panels"]["yield_curve"]["status"] == "ok"
+    good_as_of = good["panels"]["yield_curve"]["as_of"]
+    # Next run: FRED dead -> FRED panels fail, price panels still build.
+    empty_fred = {sid: [] for sid in rp.FRED_IDS}
+    payload = rp.build_all(fred=empty_fred, closes=_closes_map(), previous=good)
+    yc = payload["panels"]["yield_curve"]
+    assert yc["status"] == "ok"            # carried, not pending
+    assert yc["as_of"] == good_as_of       # keeps its own (older) date
+    assert yc["carried_over"] is True
+    assert payload["panels"]["credit_spreads"]["carried_over"] is True
+    assert payload["panels"]["breadth"]["status"] == "ok"
+    assert "carried_over" not in payload["panels"]["breadth"]  # freshly built
+
+
+def test_last_good_not_used_without_previous_ok():
+    empty_fred = {sid: [] for sid in rp.FRED_IDS}
+    payload = rp.build_all(fred=empty_fred, closes={}, previous=None)
+    assert payload["panels"]["yield_curve"]["status"] == "pending"
+    prev_pending = {"panels": {"yield_curve": {"status": "pending"}}}
+    payload2 = rp.build_all(fred=empty_fred, closes={}, previous=prev_pending)
+    assert payload2["panels"]["yield_curve"]["status"] == "pending"
+
+
+def test_should_skip_requires_fresh_healthy_file():
+    good = rp.build_all(fred=_good_fred(), closes=_closes_map())
+    day = good["generated_for_ny"]
+    assert rp.should_skip(good, day) is True
+    assert rp.should_skip(good, "1999-01-01") is False   # different NY day
+    assert rp.should_skip(None, day) is False
+    hurt = rp.build_all(fred={sid: [] for sid in rp.FRED_IDS}, closes={},
+                         previous=None)
+    hurt["generated_for_ny"] = day
+    assert rp.should_skip(hurt, day) is False            # pending panels
+    carried = rp.build_all(fred={sid: [] for sid in rp.FRED_IDS},
+                            closes=_closes_map(), previous=good)
+    carried["generated_for_ny"] = day
+    assert rp.all_panels_ok(carried) is True             # displayable…
+    assert rp.should_skip(carried, day) is False         # …but not fresh
+
+
+def test_fetch_fred_retries_with_backoff(monkeypatch=None):
+    import urllib.request
+    import risk_panels
+
+    calls = {"n": 0}
+    sleeps = []
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"observation_date,DGS2\n2026-12-01,4.84\n"
+
+    def flaky(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise TimeoutError("stall")
+        return _Resp()
+
+    orig_urlopen = urllib.request.urlopen
+    orig_sleep = risk_panels.time.sleep
+    urllib.request.urlopen = flaky
+    risk_panels.time.sleep = sleeps.append
+    try:
+        rows = risk_panels.fetch_fred("DGS2")
+    finally:
+        urllib.request.urlopen = orig_urlopen
+        risk_panels.time.sleep = orig_sleep
+    assert rows == [("2026-12-01", 4.84)]
+    assert calls["n"] == 3
+    assert sleeps and all(s > 0 for s in sleeps)         # pauses happened
+    assert sleeps == sorted(sleeps)                      # and they grow
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
