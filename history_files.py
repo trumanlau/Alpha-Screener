@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Full daily history files — since-IPO daily bars per signal ticker.
+"""Full daily history files — since-IPO daily bars per covered ticker.
 
 The dashboard's hero chart only receives the last 50 intraday bars via
 data/signals.json, so its daily view has almost no price history. This
-module writes one static file per current signal ticker —
+module writes one static file per covered ticker —
 data/history/<ticker>.json — holding the FULL daily series since IPO
 (yfinance period="max", interval="1d", same call signature as
 scanner.py's daily download apart from the period, so the price basis
 is identical; verified: max vs 1y closes agree on every overlapping
 date for META / 0700.HK / AAPL). index.html fetches the file on demand
 when the user opens the 1D view and slices it with range buttons.
+
+Coverage is every ticker the UI can open: current signals UNION the
+factors research list (data/factors.json). A name that is research-only
+(0700.HK is the canonical case) still gets a file, so its 1D view never
+404s into the 50-bar fallback. Files are NEVER deleted: a ticker that
+leaves the coverage set keeps its last file on disk (it just stops
+being refreshed), because the UI may still link to it.
 
 Each bar mirrors the signals.json bars shape (idx/open/high/low/close/
 vol/ema20/sma50) plus a "date" (YYYY-MM-DD). EMA20 / SMA50 are computed
@@ -35,6 +42,7 @@ import pytz
 
 ROOT = Path(__file__).resolve().parent
 SIGNALS_PATH = ROOT / "data" / "signals.json"
+FACTORS_PATH = ROOT / "data" / "factors.json"
 HISTORY_DIR = ROOT / "data" / "history"
 
 
@@ -171,6 +179,36 @@ def load_signal_tickers():
     return out
 
 
+def load_factors_tickers():
+    """Research-list tickers from data/factors.json, order-preserved.
+
+    factors.json is the dashboard's 149-stock research universe: every
+    name in it can be opened in the UI, so every name needs a history
+    file even when it is not a live signal."""
+    try:
+        data = json.loads(FACTORS_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out = []
+    for stock in data.get("stocks", []):
+        tk = stock.get("ticker")
+        if tk and tk not in out:
+            out.append(tk)
+    return out
+
+
+def load_coverage_tickers():
+    """Every ticker the UI can open: signals first, then factors-only
+    names, order-preserved and de-duplicated. This is the refresh set;
+    files for tickers outside it are left on disk untouched (never
+    pruned), so a name that drops out of both lists keeps its history."""
+    out = load_signal_tickers()
+    for tk in load_factors_tickers():
+        if tk not in out:
+            out.append(tk)
+    return out
+
+
 def file_is_fresh(path, ny_date):
     """True when the file exists and was generated for this NY date."""
     try:
@@ -207,9 +245,9 @@ def main():
                         help="regenerate even if today's files exist")
     args = parser.parse_args()
     ny_date = ny_today()
-    tickers = load_signal_tickers()
+    tickers = load_coverage_tickers()
     if not tickers:
-        print("[history] no signal tickers found; nothing to do")
+        print("[history] no coverage tickers found; nothing to do")
         return 0
     todo = [
         tk for tk in tickers

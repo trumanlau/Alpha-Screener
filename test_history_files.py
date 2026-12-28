@@ -169,6 +169,82 @@ def test_load_signal_tickers_dedupes_and_preserves_order():
             hf.SIGNALS_PATH = orig
 
 
+# --------------------------------------------------------------- coverage
+
+def test_load_factors_tickers_reads_stocks():
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        orig = hf.FACTORS_PATH
+        p = Path(td) / "factors.json"
+        p.write_text(json.dumps({"stocks": [
+            {"ticker": "0700.HK"}, {"ticker": "AAPL"}, {"ticker": "0700.HK"},
+            {"nope": 1},
+        ]}), encoding="utf-8")
+        hf.FACTORS_PATH = p
+        try:
+            assert hf.load_factors_tickers() == ["0700.HK", "AAPL"]
+        finally:
+            hf.FACTORS_PATH = orig
+
+
+def test_load_coverage_tickers_is_signals_union_factors():
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        orig_s, orig_f = hf.SIGNALS_PATH, hf.FACTORS_PATH
+        sp = Path(td) / "signals.json"
+        sp.write_text(json.dumps({"signals": [{"ticker": "META"},
+                                              {"ticker": "0700.HK"}]}),
+                      encoding="utf-8")
+        fp = Path(td) / "factors.json"
+        fp.write_text(json.dumps({"stocks": [{"ticker": "0700.HK"},
+                                             {"ticker": "AAPL"},
+                                             {"ticker": "9988.HK"}]}),
+                      encoding="utf-8")
+        hf.SIGNALS_PATH, hf.FACTORS_PATH = sp, fp
+        try:
+            # signals first (in order), then factors-only names; the
+            # overlap (0700.HK) appears once.
+            assert hf.load_coverage_tickers() == ["META", "0700.HK",
+                                                  "AAPL", "9988.HK"]
+        finally:
+            hf.SIGNALS_PATH, hf.FACTORS_PATH = orig_s, orig_f
+
+
+def test_main_writes_coverage_and_never_deletes_files():
+    """A history file for a ticker outside the coverage set must survive
+    a main() run byte-for-byte (no pruning), while coverage names —
+    including factors-only ones — get written."""
+    import sys
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        orig_s, orig_f, orig_d = hf.SIGNALS_PATH, hf.FACTORS_PATH, hf.HISTORY_DIR
+        orig_fetch, orig_argv = hf.fetch_daily_max, sys.argv
+        sp = Path(td) / "signals.json"
+        sp.write_text(json.dumps({"signals": [{"ticker": "META"}]}),
+                      encoding="utf-8")
+        fp = Path(td) / "factors.json"
+        fp.write_text(json.dumps({"stocks": [{"ticker": "0700.HK"}]}),
+                      encoding="utf-8")
+        hdir = Path(td) / "history"
+        hdir.mkdir()
+        sentinel = hdir / "OLD.json"
+        sentinel.write_text('{"ticker": "OLD", "keep": true}',
+                            encoding="utf-8")
+        hf.SIGNALS_PATH, hf.FACTORS_PATH, hf.HISTORY_DIR = sp, fp, hdir
+        hf.fetch_daily_max = lambda tickers: {tk: _frame(30)
+                                              for tk in tickers}
+        sys.argv = ["history_files"]
+        try:
+            assert hf.main() == 0
+        finally:
+            hf.SIGNALS_PATH, hf.FACTORS_PATH, hf.HISTORY_DIR = orig_s, orig_f, orig_d
+            hf.fetch_daily_max, sys.argv = orig_fetch, orig_argv
+        assert sentinel.read_text(encoding="utf-8") == \
+            '{"ticker": "OLD", "keep": true}'  # untouched, never pruned
+        assert (hdir / "META.json").exists()
+        assert (hdir / "0700.HK.json").exists()  # factors-only name covered
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
