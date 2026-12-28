@@ -2727,14 +2727,27 @@
       const btn = document.getElementById('chartFsBtn');
       if (btn) btn.innerHTML = chartFsActive() ? FS_ICON_COMPRESS : FS_ICON_EXPAND;
     }
+    let fsRestoreRange = null;
+    function captureFsRange() {
+      if (!lwChartInstance) return;
+      const r = lwChartInstance.timeScale().getVisibleLogicalRange();
+      if (r) fsRestoreRange = { from: r.from, to: r.to };
+    }
     function afterFsToggle() {
       setFsIcon();
-      // Resize now and once more after fullscreen layout settles. The time
-      // scale keeps its bar spacing / right anchor across the resize, so
-      // the window position carries over instead of resetting.
+      // Resize now and once more after fullscreen layout settles, then put
+      // back the logical window captured at toggle time: a bare resize
+      // keeps bar spacing, which would silently change how many bars are
+      // visible (e.g. a 1Y window coming back as ~110 bars on exit).
       resizeAllCharts();
       requestAnimationFrame(() => resizeAllCharts());
-      setTimeout(() => resizeAllCharts(), 150);
+      setTimeout(() => {
+        resizeAllCharts();
+        if (fsRestoreRange && lwFullSeries && lwChartInstance) {
+          lwChartInstance.timeScale().setVisibleLogicalRange(fsRestoreRange);
+        }
+        fsRestoreRange = null;
+      }, 150);
     }
     function enterFsFallback(panel) {
       fsFallbackOn = true;
@@ -2745,6 +2758,7 @@
     function toggleChartFs() {
       const panel = document.getElementById('heroChartPanel');
       if (!panel) return;
+      captureFsRange();
       if (chartFsActive()) {
         if (fsFallbackOn) {
           fsFallbackOn = false;
@@ -2769,7 +2783,7 @@
       const panel = document.getElementById('heroChartPanel');
       if (!panel) return;
       if (document.fullscreenElement === panel) panel.classList.add('is-fs');
-      else if (!fsFallbackOn) panel.classList.remove('is-fs');
+      else if (!fsFallbackOn) { if (!fsRestoreRange) captureFsRange(); panel.classList.remove('is-fs'); }
       afterFsToggle();
     });
     document.addEventListener('keydown', (e) => {
