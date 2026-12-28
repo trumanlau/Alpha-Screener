@@ -41,8 +41,10 @@ SIGNALS_PATH = DATA_DIR / "signals.json"
 FACTORS_PATH = DATA_DIR / "factors.json"
 IV_HISTORY_PATH = DATA_DIR / "iv_history.json"
 OUTPUT_PATH = DATA_DIR / "options_ideas.json"
+GEX_LEVELS_PATH = DATA_DIR / "gex_levels.json"
 
 HKT = pytz.timezone("Asia/Hong_Kong")
+NY = pytz.timezone("America/New_York")
 RISK_FREE_RATE = 0.042
 
 # Core liquid US benchmarks + bellwethers to ensure diverse 4-archetype coverage even in quiet regimes
@@ -509,6 +511,71 @@ def compute_analytics(
 
 
 # =============================================================================
+# 3b. GEX LEVELS PUBLISHING (analytics-only, for every queued ticker)
+# =============================================================================
+def build_level_record(
+    sym: str,
+    name_en: str,
+    name_zh: str,
+    is_etf: bool,
+    spot: float,
+    expiry: Optional[str],
+    dte: int,
+    ana: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Analytics-only dealer-level record for one queued ticker.
+
+    Published to data/gex_levels.json for EVERY ticker whose chain was
+    analysed, including tickers where no strategy could be formed — the
+    GEX tab previously went blank for those names even though the levels
+    (call wall / put wall / zero-gamma flip / net GEX / max pain) had
+    already been computed and were thrown away.
+    """
+    return {
+        "ticker": sym,
+        "name_en": name_en,
+        "name_zh": name_zh,
+        "is_etf": bool(is_etf),
+        "spot": round(float(spot), 2),
+        "expiry": expiry,
+        "dte": int(dte),
+        "call_wall": ana.get("call_wall"),
+        "put_wall": ana.get("put_wall"),
+        "zero_gamma": ana.get("zero_gamma"),
+        "net_gex": ana.get("spot_net_gex"),
+        "gex_positive": ana.get("gex_positive"),
+        "max_pain": ana.get("max_pain"),
+        "iv_pct": ana.get("iv_pct"),
+        "pc_ratio": ana.get("pc_ratio"),
+        "gex_profile": ana.get("gex_profile") or [],
+    }
+
+
+def write_gex_levels(
+    sink: Dict[str, Dict[str, Any]],
+    now_hkt: str,
+    session_date_ny: str,
+    path: Path = GEX_LEVELS_PATH,
+) -> bool:
+    """Write data/gex_levels.json from the collected sink.
+
+    Fail-safe: an empty sink (no live chains fetched this run) preserves
+    the previous file untouched and returns False.
+    """
+    if not sink:
+        return False
+    payload = {
+        "updated_at_hkt": now_hkt,
+        "session_date_ny": session_date_ny,
+        "count": len(sink),
+        "levels": [sink[k] for k in sorted(sink)],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return True
+
+
+# =============================================================================
 # 4. 8-STRATEGY 100% DEFINED-RISK LEG BUILDER
 # =============================================================================
 def pick_by_delta(df: pd.DataFrame, target_delta: float, min_k: Optional[float] = None, max_k: Optional[float] = None) -> Optional[pd.Series]:
@@ -860,6 +927,7 @@ def analyze_ticker(
     us_regime: str,
     iv_hist: Dict[str, List[Dict[str, Any]]],
     forced_strategy: Optional[str] = None,
+    levels_sink: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Optional[Dict[str, Any]]:
     try:
         tk = yf.Ticker(sym)
@@ -944,6 +1012,11 @@ def analyze_ticker(
         iv_hist[sym] = recs
 
         ana = compute_analytics(S, dte, calls, puts, hv30, hv_series, term_structure, recs)
+        # Publish the dealer levels for every analysed chain, even when no
+        # strategy is formed below (or the name is skipped as an anomaly):
+        # the levels come from the real chain and stay valid on their own.
+        if levels_sink is not None:
+            levels_sink[sym] = build_level_record(sym, name_en, name_zh, is_etf, S, exp_str, dte, ana)
         # Skip M&A buyout-pinned anomalies (e.g., IV collapsed < 40% of realized HV)
         if ana["iv_hv_ratio"] < 0.42:
             return None
@@ -1090,9 +1163,10 @@ def main() -> None:
         queue.append((sym, n_en, n_zh, is_etf))
         seen.add(sym)
 
-    # Add live US signals sorted by conviction
+    # Add ALL live US signals sorted by conviction (queue widened so every
+    # live US signal gets a GEX levels record, not just the top 6)
     live_us_sorted = sorted(sig_map.values(), key=lambda x: x.get("conviction", 0), reverse=True)
-    for s in live_us_sorted[:6]:
+    for s in live_us_sorted:
         sym = s["ticker"]
         if sym not in seen:
             queue.append((sym, s.get("name", sym), s.get("name_zh", sym), False))
@@ -1114,6 +1188,7 @@ def main() -> None:
 
     print(f"[options_engine] Scanning {len(queue)} liquid US option chains (Regime={us_regime})...")
     ideas: List[Dict[str, Any]] = []
+    levels_sink: Dict[str, Dict[str, Any]] = {}
     for sym, n_en, n_zh, is_etf in queue:
         idea = analyze_ticker(
             sym=sym,
@@ -1124,6 +1199,7 @@ def main() -> None:
             factor_info=factor_map.get(sym),
             us_regime=us_regime,
             iv_hist=iv_hist,
+            levels_sink=levels_sink,
         )
         if idea is not None:
             ideas.append(idea)
@@ -1133,7 +1209,7 @@ def main() -> None:
     existing_cats = {x["cat"] for x in ideas}
     if "NEUTRAL" not in existing_cats:
         for sym, n_en, n_zh, is_etf in CORE_BENCHMARKS:
-            ic = analyze_ticker(sym, n_en, n_zh, is_etf, None, None, us_regime, iv_hist, forced_strategy="Iron Condor")
+            ic = analyze_ticker(sym, n_en, n_zh, is_etf, None, None, us_regime, iv_hist, forced_strategy="Iron Condor", levels_sink=levels_sink)
             if ic is not None:
                 ic["signal_badge_zh"] = f"雙牆區間收租 • 看跌牆 ${ic['analytics']['put_wall']:g} – 看漲牆 ${ic['analytics']['call_wall']:g}"
                 ic["signal_badge_en"] = f"Wall-to-Wall Range • ${ic['analytics']['put_wall']:g}–${ic['analytics']['call_wall']:g}"
@@ -1152,7 +1228,7 @@ def main() -> None:
             ls = analyze_ticker(
                 sym, vc["name_en"], vc["name_zh"], False,
                 sig_map.get(sym), factor_map.get(sym), us_regime, iv_hist,
-                forced_strategy="Long Strangle",
+                forced_strategy="Long Strangle", levels_sink=levels_sink,
             )
             if ls is not None:
                 ls["signal_badge_zh"] = f"低波壓縮待爆 • IV/HV {ls['analytics']['iv_hv_ratio']}×"
@@ -1160,6 +1236,15 @@ def main() -> None:
                 ideas.append(ls)
                 print(f"  [+VOL] {sym:5s} -> Long Strangle | Exp {ls['expiry']} ({ls['dte']}d) | POP {ls['pop']}%")
                 break
+
+    # Publish GEX levels for every queued ticker whose chain was analysed,
+    # including names with no strategy idea. An empty sink (no live chains
+    # fetched at all) preserves the previous levels file.
+    session_date_ny = datetime.now(NY).strftime("%Y-%m-%d")
+    if write_gex_levels(levels_sink, now_hkt, session_date_ny):
+        print(f"[options_engine] Wrote {len(levels_sink)} GEX level records to {GEX_LEVELS_PATH}")
+    elif GEX_LEVELS_PATH.exists():
+        print("[options_engine] No live chains fetched; preserving previous data/gex_levels.json")
 
     if not ideas and OUTPUT_PATH.exists():
         print("[warn] No live options chains fetched; preserving previous data/options_ideas.json")
