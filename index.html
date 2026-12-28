@@ -480,6 +480,7 @@
           <button id="chartFsBtn" type="button" title="全屏" aria-label="Toggle fullscreen chart" class="absolute top-2 right-2 z-20 w-7 h-7 flex items-center justify-center rounded bg-[#101010]/90 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500 cursor-pointer"></button>
           <div id="lwChartContainer" class="w-full h-full"></div>
           <canvas id="priceCanvas" class="hidden w-full h-full block cursor-crosshair"></canvas>
+          <div id="synthBanner" class="hidden absolute top-0 left-0 right-0 z-20 px-3 py-1.5 bg-amber-500/90 text-black text-[11px] font-bold font-sans text-center tracking-wide">⚠ 示意圖（非真實數據）· 此圖表及形態由前端模擬生成，並非真實 K 線</div>
           <div id="chartTooltip" class="pointer-events-none hidden absolute top-2 left-2 z-10 px-2.5 py-1 rounded bg-[#101010]/95 border border-slate-700/80 text-[10px] font-mono tabular-nums text-slate-200 shadow-xl"></div>
         </div>
 
@@ -1560,6 +1561,10 @@
 
     let autoAlertTimer = null;
     let currentBars = [];
+    // True while currentBars are frontend-generated (generateBars): the
+    // chart must then carry the 「示意圖（非真實數據）」 banner — synthetic
+    // bars must never pose as real market data.
+    let currentBarsSynthetic = false;
     let hoveredBarIdx = -1;
     let lwChartInstance = null;
     let radarAnimFrame = null;
@@ -2795,11 +2800,32 @@
       chartFsBtnEl.addEventListener('click', toggleChartFs);
     }
 
+    // Market timezone for real-timestamp (intraday history) bars: the
+    // axis and readout must show the market's own session times, not
+    // the viewer's or UTC.
+    function marketTz(ctxObj) {
+      return ctxObj && ctxObj.region === 'HK' ? 'Asia/Hong_Kong' : 'America/New_York';
+    }
+    function fmtBarTime(sec, ctxObj, withDate) {
+      try {
+        const opts = withDate
+          ? { timeZone: marketTz(ctxObj), month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }
+          : { timeZone: marketTz(ctxObj), hour: '2-digit', minute: '2-digit', hour12: false };
+        return new Intl.DateTimeFormat('en-GB', opts).format(new Date(sec * 1000));
+      } catch (e) {
+        return new Date(sec * 1000).toISOString();
+      }
+    }
+
     function renderHeroChart(ctxObj) {
       const lwWrap = document.getElementById('lwChartContainer');
       const canvas = document.getElementById('priceCanvas');
       const tooltip = document.getElementById('chartTooltip');
       if (!ctxObj || !currentBars.length) return;
+      // Synthetic (generated) bars must be labelled, never passed off
+      // as real market data.
+      const synthBanner = document.getElementById('synthBanner');
+      if (synthBanner) synthBanner.classList.toggle('hidden', !currentBarsSynthetic);
 
       if (window.LightweightCharts && typeof window.LightweightCharts.createChart === 'function') {
         lwWrap.classList.remove('hidden');
@@ -2811,6 +2837,12 @@
         lwWrap.innerHTML = '';
 
         try {
+          // Real-timestamp intraday bars: format axis + crosshair times
+          // in the market's own timezone (HK vs New York session times).
+          const intraFmt = state.timeframe === '1D' ? null : {
+            timeFormatter: (sec) => (typeof sec === 'number' ? fmtBarTime(sec, ctxObj, true) : ''),
+            tickMarkFormatter: (sec) => (typeof sec === 'number' ? fmtBarTime(sec, ctxObj, false) : '')
+          };
           const chart = window.LightweightCharts.createChart(lwWrap, {
             width: lwWrap.clientWidth || 560,
             height: lwWrap.clientHeight || 295,
@@ -2825,6 +2857,7 @@
               horzLines: { color: 'rgba(31, 31, 31, 0.4)' }
             },
             crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
+            localization: intraFmt ? { timeFormatter: intraFmt.timeFormatter } : {},
             // Full continuous interaction: wheel zoom centred on the cursor,
             // drag pan, pinch zoom and touch-drag pan all on.
             handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
@@ -2835,6 +2868,7 @@
               borderColor: 'rgba(58, 58, 58, 0.55)',
               timeVisible: state.timeframe !== '1D',
               secondsVisible: false,
+              ...(intraFmt ? { tickMarkFormatter: intraFmt.tickMarkFormatter } : {}),
               // Allow zooming right out so "全部" can truly fit a since-IPO
               // series (default 0.5px min spacing would clamp fitContent).
               minBarSpacing: 0.1
@@ -2865,17 +2899,21 @@
           const barIndexByTime = {};
 
           // Daily-history bars carry real dates: use them as the time axis
-          // instead of synthetic backward-from-now timestamps.
+          // instead of synthetic backward-from-now timestamps. Intraday
+          // history bars (and packaged signal bars, since the scanner
+          // started keeping them) carry real epoch timestamps instead —
+          // same treatment: a true time axis, no fabricated one.
           const useDates = currentBars.length > 0 && typeof currentBars[0].date === 'string';
+          const useTs = !useDates && currentBars.length > 0 && typeof currentBars[0].ts === 'number';
           let visMin = Infinity, visMax = -Infinity;
-          if (useDates) {
+          if (useDates || useTs) {
             for (const b of currentBars) {
               if (b.low < visMin) visMin = b.low;
               if (b.high > visMax) visMax = b.high;
             }
           }
           const levelInRange = (p) => {
-            if (!useDates || !isFinite(visMin) || !isFinite(visMax)) return true;
+            if (!(useDates || useTs) || !isFinite(visMin) || !isFinite(visMax)) return true;
             const v = Number(p);
             return isFinite(v) && v >= visMin * 0.75 && v <= visMax * 1.35;
           };
@@ -2886,7 +2924,7 @@
           const smaData = [];
 
           currentBars.forEach((b, i) => {
-            const ts = useDates ? b.date : (startSec + i * stepSec);
+            const ts = useDates ? b.date : (useTs ? b.ts : (startSec + i * stepSec));
             const up = b.close >= b.open;
             candleData.push({ time: ts, open: b.open, high: b.high, low: b.low, close: b.close });
             volData.push({ time: ts, value: b.vol || 1, color: up ? 'rgba(47,191,113,0.42)' : 'rgba(255,77,66,0.42)' });
@@ -2933,7 +2971,7 @@
 
           // Full series is in the chart; open on the selected range window
           // instead of fitting everything.
-          lwFullSeries = useDates;
+          lwFullSeries = useDates || useTs;
           applyChartWindow(state.histRange);
 
           // Corner readout: date + OHLC + change vs previous close. Follows
@@ -2946,7 +2984,9 @@
             const chgPct = prevClose ? ((b.close - prevClose) / prevClose) * 100 : 0;
             const when = useDates
               ? b.time
-              : new Date(b.time * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+              : (useTs
+                ? fmtBarTime(b.time, ctxObj, true)
+                : new Date(b.time * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
             tooltip.classList.remove('hidden');
             tooltip.innerHTML = `${when} &nbsp;O ${b.open.toFixed(2)} &nbsp;H ${b.high.toFixed(2)} &nbsp;L ${b.low.toFixed(2)} &nbsp;C <strong class="${b.close >= b.open ? 'text-pos' : 'text-neg'}">${b.close.toFixed(2)}</strong> &nbsp;<span class="${chgPct >= 0 ? 'text-pos' : 'text-neg'}">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</span>`;
           };
@@ -2976,11 +3016,11 @@
             // Any direct manipulation cancels a running window animation.
             lwWrap.addEventListener('mousedown', cancelWindowAnim);
             lwWrap.addEventListener('touchstart', cancelWindowAnim, { passive: true });
-            // TradingView-feel wheel zoom for the full-history view: fine
-            // continuous steps anchored on the bar under the cursor (the
-            // library's built-in wheel step is coarser). Capture phase so
-            // the library never sees these events; intraday timeframes keep
-            // the library's native wheel handling.
+            // TradingView-feel wheel zoom for full-series views (daily
+            // and intraday history): fine continuous steps anchored on
+            // the bar under the cursor (the library's built-in wheel step
+            // is coarser). Capture phase so the library never sees these
+            // events; short packaged/synthetic series keep native wheel.
             lwWrap.addEventListener('wheel', (ev) => {
               if (!lwFullSeries || !lwChartInstance) return;
               ev.preventDefault();
@@ -3020,6 +3060,9 @@
       // continuous zoom); the full series only feeds the LW chart.
       if (currentBars.length && typeof currentBars[0].date === 'string' && typeof sliceHistBars === 'function') {
         currentBars = sliceHistBars(currentBars);
+      }
+      if (currentBars.length > 120 && typeof currentBars[0].ts === 'number') {
+        currentBars = currentBars.slice(-120);
       }
       drawFallbackCanvasChart(ctxObj);
     }
