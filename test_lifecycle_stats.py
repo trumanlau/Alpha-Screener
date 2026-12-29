@@ -118,11 +118,17 @@ def test_summary_empty_is_null_not_zero():
 def test_provisional_figures_match_python_direction_convention():
     long_rec = {"direction": "LONG", "entry_price": 100.0, "stop": 92.0}
     sell_rec = {"direction": "SELL", "entry_price": 38.52, "stop": 40.22}
+    # The live VKTX SELL Warning (Truman's anchor, 2026-12-29): entry 29.73,
+    # last observed 28.355 — the stock FELL after the warning, so the short
+    # view must show a POSITIVE return (+4.62%), never the raw -4.62%.
+    vktx_rec = {"direction": "SELL", "entry_price": 29.73, "stop": 32.10}
     cases = [
         (long_rec, 110.0),   # LONG up 10%
         (long_rec, 92.0),    # LONG at stop -> -8%, -1R
         (sell_rec, 40.28),   # the real NVO exit: stock rose, signal lost
         (sell_rec, 36.37),   # SELL target zone: stock fell, signal won
+        (vktx_rec, 28.355),  # VKTX anchor: fell -> short view positive
+        (vktx_rec, 28.36),   # same anchor at the rounded display price
     ]
     out = _run_js({"prov": cases})
     if out is None:
@@ -133,6 +139,8 @@ def test_provisional_figures_match_python_direction_convention():
     # And the headline expectations, spelled out:
     assert out["prov"][0] == {"ret": 10.0, "r": 1.25}
     assert out["prov"][2] == {"ret": -4.57, "r": -1.04}
+    assert out["prov"][4] == {"ret": 4.62, "r": 0.58}
+    assert out["prov"][5] == {"ret": 4.61, "r": 0.58}
 
 
 def test_provisional_edge_cases():
