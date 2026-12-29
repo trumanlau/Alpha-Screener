@@ -1,5 +1,5 @@
 """Unit tests for js/lifecycle_stats.js, the pure summary math behind
-history.html (the 過往訊號 page).
+history.html (the 訊號追蹤 page).
 
 The JS functions are exercised through node and cross-checked against
 signal_lifecycle.py's own _return_pct / _r_multiple, so the page can never
@@ -37,6 +37,7 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
   if (req.dist) {
     out.dist = req.dist.map(([record, price]) => LS.distanceToStopPct(record, price));
   }
+  if (req.labels) out.labels = LS.STATUS_LABELS;
   console.log(JSON.stringify(out));
 });
 """
@@ -168,6 +169,20 @@ def test_distance_to_stop_is_direction_aware():
     if out is None:
         return
     assert out["dist"] == [6.49, 0.0, -0.15, 4.41, None]
+
+
+def test_open_status_labels_all_just_tracking():
+    out = _run_js({"labels": True})
+    if out is None:
+        return
+    labels = out["labels"]
+    # From the user's point of view every open setup is simply 跟進中 —
+    # a signal that left the live list has not "disappeared".
+    assert labels["ACTIVE"] == "跟進中"
+    assert labels["FADING"] == "跟進中"
+    assert labels["T1_HIT"] == "跟進中"
+    assert labels["CLOSED"] == "已完結"
+    assert all("已消失" not in v for v in labels.values())
 
 
 def test_count_by_status():

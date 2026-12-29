@@ -113,9 +113,11 @@
     };
   }
 
-  /* Open-record counts by status. ACTIVE = still emitted by the scanner,
-     FADING = disappeared but still followed to an outcome, T1_HIT = first
-     target reached and still followed. */
+  /* Open-record counts by status (data-level split, kept for tests and
+     debugging). ACTIVE = still emitted by the scanner, FADING = no longer
+     emitted but still followed to an outcome, T1_HIT = first target
+     reached and still followed. The UI does not show this split: every
+     open record is simply labelled 跟進中 (see STATUS_LABELS). */
   function countByStatus(open) {
     var counts = { ACTIVE: 0, FADING: 0, T1_HIT: 0, other: 0, total: 0 };
     (Array.isArray(open) ? open : []).forEach(function (r) {
@@ -139,10 +141,15 @@
     DATA_DROPOUT_CONFIRMED: "數據中斷"
   };
 
+  /* Every still-open record is just 跟進中 from the user's point of view:
+     a setup whose signal left the live list has NOT disappeared — its
+     stop and targets are still live and it is followed to an outcome.
+     Only closed records get their own word （已完結， with the exit reason
+     spelled out in EXIT_REASON_LABELS). */
   var STATUS_LABELS = {
-    ACTIVE: "進行中",
-    FADING: "已消失・跟進中",
-    T1_HIT: "已達目標一・跟進中",
+    ACTIVE: "跟進中",
+    FADING: "跟進中",
+    T1_HIT: "跟進中",
     CLOSED: "已完結"
   };
 
