@@ -250,7 +250,9 @@ function renderExecutionTab(sig) {
   const researchBanner = document.getElementById('researchModeBanner');
   if (researchBanner) {
     researchBanner.classList.toggle('hidden', Boolean(sig.isLiveSignal));
-    document.getElementById('researchModeText').textContent = t('researchModeText');
+    document.getElementById('researchModeText').textContent = sig.isLedgerSetup
+      ? (isZh ? '跟進中訊號 — 呢個 setup 喺訊號日期入場，跌出即日名單唔代表失效：入場區、止蝕與目標仍然生效（數據來自訊號台賬）。' : 'Tracked setup — entered on its signal date; leaving the daily list does not void it: entry zone, stop and targets remain in force (ledger data).')
+      : t('researchModeText');
   }
 
   document.getElementById('signalThesis').textContent = sigField(sig, 'thesis') || sig.thesis || '';
@@ -261,7 +263,7 @@ function renderExecutionTab(sig) {
   const scoreEl = document.getElementById('convictionScore');
   scoreEl.textContent = Number(sig.conviction || 5).toFixed(1);
   scoreEl.className = `text-2xl font-extrabold leading-none ${sig.isLiveSignal ? conv.text : 'text-cyan-300'}`;
-  document.getElementById('convictionVerdict').textContent = sig.isLiveSignal ? conv.label : t('convResearch');
+  document.getElementById('convictionVerdict').textContent = sig.isLiveSignal ? conv.label : (sig.isLedgerSetup ? (isZh ? '跟進中 · 入場分數' : 'TRACKED · ENTRY SCORE') : t('convResearch'));
 
   const mlEl = document.getElementById('convictionMlProb');
   if (sig.mlWinProb != null) {

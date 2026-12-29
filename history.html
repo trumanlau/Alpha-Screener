@@ -229,7 +229,7 @@
       <section class="panel rounded-xl overflow-hidden">
         <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70">
           <h2 class="text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="radar" class="w-4 h-4 text-cyan-300"></i>跟進中訊號</h2>
-          <span class="text-[11px] text-slate-400">暫時回報以最後觀察價計算，口徑同已完結訊號一致，未係最終結果；SELL Warning（賣出預警）以沽空視角計 — 股價下跌為正回報。</span>
+          <span class="text-[11px] text-slate-400">暫時回報以最後觀察價計算，口徑同已完結訊號一致，未係最終結果；SELL Warning（賣出預警）以沽空視角計 — 股價下跌為正回報。撳任何一行，會去主頁終端打開嗰個 setup 嘅完整詳情（圖表＋入場區／止蝕／目標＋入場因子）。</span>
         </div>
         <div class="overflow-x-auto">
           <table class="hist-table w-full min-w-[980px]">
@@ -507,10 +507,13 @@
         tr.appendChild(mm);
         tr.appendChild(txt("td", "font-mono text-slate-300", fmtPct(distPct(r.last_price, r.stop), false)));
         tr.appendChild(txt("td", "font-mono text-slate-300", fmtPct(distPct(r.last_price, r.target1), false)));
-        var detail = detailRow(r, 12);
         body.appendChild(tr);
-        body.appendChild(detail);
-        attachExpand(tr, detail);
+        // Same detail experience as the live radar list: jump to the main
+        // terminal with this setup's full detail open (chart + plan).
+        tr.title = "撳入去主頁終端，睇呢個 setup 嘅完整詳情（圖表＋入場區／止蝕／目標＋入場因子）";
+        tr.addEventListener("click", function () {
+          window.location.href = "./index.html?focus=" + encodeURIComponent(r.ticker || "");
+        });
       });
     }
 
