@@ -253,6 +253,7 @@
           <a id="opsHealthBadge" href="https://github.com/trumanlau/Alpha-Screener/issues?q=is%3Aissue+is%3Aopen+label%3Aops-ticket" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono tabular-nums transition"></a>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <span id="topStatChips" class="inline-flex flex-wrap items-center gap-1.5 font-mono tabular-nums text-[11px]"></span>
           <span id="lastScanBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900/90 border border-slate-800 text-slate-300 font-mono tabular-nums" title="Latest cloud scan timestamp">
             <i data-lucide="history" class="w-3 h-3 text-slate-400 shrink-0"></i>
             <span id="lblLastScan" class="font-sans font-medium text-slate-400">Last Scan:</span>
@@ -296,13 +297,16 @@
     </div>
   </div>
 
-  <!-- Brand Mascot Band （監督定案 D-3): four zones on one grid —
+  <!-- Brand Mascot Band （監督定案 D-3, Truman 14:22 修正): four zones —
        A host identity | B sector heat tiles (the ONLY sector tiles on
        this page; the breadth panel below no longer repeats them, and
-       the metric switch lives here in zone B) | C market headlines
-       (data/headlines.json, built by news_fetch.py) | D stop/target
-       radar + 2x2 stats. Every figure comes from data the page loads;
-       nothing is placeholder or fabricated. -->
+       the metric switch lives here in zone B) | C market headlines box
+       (data/headlines.json, built by news_fetch.py) as the band's main
+       filler | D stop/target radar only. The market-status chips that
+       used to sit here moved UP into the header telemetry strip
+       (#topStatChips) — they exist exactly once, at the top bar.
+       Every figure comes from data the page loads; nothing is
+       placeholder or fabricated. -->
   <section class="border-b border-[#262626] bg-[#000000]">
     <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-3">
       <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-[350px_470px_minmax(0,1fr)_300px] gap-x-5 gap-y-3 items-stretch">
@@ -323,16 +327,15 @@
         </div>
         <div class="flex flex-col gap-1 min-w-0 h-full">
           <div class="flex items-baseline justify-between gap-2">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500">市場快訊 News</span>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500">市場快訊 · 重大新聞 News</span>
             <span id="newsUpdated" class="font-mono tabular-nums text-[10px] text-slate-500"></span>
           </div>
           <ul id="newsList" class="flex-1 flex flex-col justify-between gap-1 min-h-0">
             <li class="text-[11px] text-slate-500">載入中…</li>
           </ul>
         </div>
-        <div class="flex flex-col gap-2 min-w-0 h-full">
-          <div id="stopRadar" class="flex flex-col gap-1"></div>
-          <div id="mascotStats" class="grid grid-cols-2 gap-1.5 flex-1"></div>
+        <div class="flex flex-col min-w-0 h-full">
+          <div id="stopRadar" class="flex flex-col gap-1.5 flex-1"></div>
         </div>
       </div>
     </div>
@@ -2028,36 +2031,38 @@
       if (state.activeLens === 'radar') drawSpatialRadar();
     }
 
-    // Mascot band zone D: stop/target radar (top) + 2x2 stat cells
-    // (bottom). Every figure comes from data the page has already
-    // loaded (signals.json market_risk / signal list and the lifecycle
-    // ledger) — no placeholder or derived numbers. (The old floating
-    // chips row, including its duplicate LAST SCAN chip and the
-    // breadth % tails on the risk chips, was removed by design
-    // directive D-5.)
-    function statCell(label, value, valueCls) {
-      return `<div class="rounded border border-[#262626] bg-[#0a0a0a] px-2 py-1.5 flex flex-col justify-center min-w-0"><span class="text-[9px] uppercase tracking-wider text-slate-500">${label}</span><span class="font-mono tabular-nums text-[13px] font-bold leading-tight ${valueCls || 'text-slate-200'}">${value}</span></div>`;
+    // Market-status chips (Truman 14:22: "these info should stay at
+    // the top bar"): US / HK Correction Risk with breadth, today's
+    // 7.0+ signal count and the tracked-setup count render into the
+    // header telemetry strip (#topStatChips) — exactly one copy, at
+    // the top. (The strip's own Last Scan badge already covers the
+    // scan timestamp, so no second copy is rendered.) Every figure
+    // comes from data the page has already loaded.
+    function topStatChip(label, value, valueCls) {
+      return `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-[#262626] bg-[#0a0a0a] whitespace-nowrap"><span class="text-slate-500 text-[10px] uppercase tracking-wider">${label}</span><span class="font-bold ${valueCls || 'text-slate-200'}">${value}</span></span>`;
     }
 
     function renderMascotChips() {
-      const wrap = document.getElementById('mascotStats');
+      const wrap = document.getElementById('topStatChips');
       if (wrap) {
         const isZh = state.lang === 'zh';
-        const cells = [];
+        const chips = [];
         const mr = state.marketRisk;
-        const lvlCls = { GREEN: 'text-pos', AMBER: 'text-amber-400', RED: 'text-neg' };
-        [['US', isZh ? 'US 風險' : 'US RISK'], ['HK', isZh ? 'HK 風險' : 'HK RISK']].forEach(([key, label]) => {
-          const r = mr ? mr[key] : null;
-          if (r && r.score != null) {
-            cells.push(statCell(label, `${escHtml(String(r.level || ''))} ${r.score}/100`, lvlCls[r.level] || 'text-slate-200'));
-          } else {
-            cells.push(statCell(label, '—', 'text-slate-500'));
-          }
-        });
+        if (mr) {
+          const lvlCls = { GREEN: 'text-pos', AMBER: 'text-amber-400', RED: 'text-neg' };
+          [['US', isZh ? 'US 風險' : 'US RISK'], ['HK', isZh ? 'HK 風險' : 'HK RISK']].forEach(([key, label]) => {
+            const r = mr[key];
+            if (r && r.score != null) {
+              chips.push(topStatChip(label, `${escHtml(String(r.level || ''))} ${r.score}/100 · ${isZh ? '市寬' : 'BREADTH'} ${r.breadth50 ?? '--'}%`, lvlCls[r.level] || 'text-slate-200'));
+            }
+          });
+        }
         const strong = state.signals.filter(s => (Number(s.conviction) || 0) >= 7 && s.strategy !== 'Watch Radar').length;
-        cells.push(statCell(isZh ? '今日 7.0+ 訊號' : 'SIGNALS ≥7.0 TODAY', String(strong), strong > 0 ? 'text-amber-400' : 'text-slate-200'));
-        cells.push(statCell(isZh ? '跟進中' : 'TRACKING', state.ledgerLoaded ? String(state.ledgerOpenCount) : '—', 'text-cyan-300'));
-        wrap.innerHTML = cells.join('');
+        chips.push(topStatChip(isZh ? '今日 7.0+ 訊號' : 'SIGNALS ≥7.0 TODAY', String(strong), strong > 0 ? 'text-amber-400' : 'text-slate-200'));
+        if (state.ledgerOpenCount > 0) {
+          chips.push(topStatChip(isZh ? '跟進中' : 'TRACKING', String(state.ledgerOpenCount), 'text-cyan-300'));
+        }
+        wrap.innerHTML = chips.join('');
       }
       renderStopRadar();
     }
@@ -2095,9 +2100,9 @@
       });
       function row(label, hit, valueCls) {
         if (!hit) {
-          return `<div class="flex items-baseline gap-2 rounded border border-[#262626] bg-[#0a0a0a] px-2 py-1.5"><span class="text-[9px] uppercase tracking-wider text-slate-500 shrink-0">${label}</span><span class="text-[11px] text-slate-500">暫無跟進中 setup</span></div>`;
+          return `<div class="flex-1 flex items-center gap-2 rounded border border-[#262626] bg-[#0a0a0a] px-2 py-1.5"><span class="text-[9px] uppercase tracking-wider text-slate-500 shrink-0">${label}</span><span class="text-[11px] text-slate-500">暫無跟進中 setup</span></div>`;
         }
-        return `<button type="button" data-radar-ticker="${escHtml(String(hit.rec.ticker || ''))}" title="撳入去睇完整詳情" class="w-full flex items-baseline gap-2 rounded border border-[#262626] bg-[#0a0a0a] px-2 py-1.5 text-left cursor-pointer hover:border-[#f7a600]/60 transition min-w-0"><span class="text-[9px] uppercase tracking-wider text-slate-500 shrink-0">${label}</span><span class="font-mono text-[11px] font-bold text-white shrink-0">${escHtml(String(hit.rec.ticker || ''))}</span><span class="text-[10px] text-slate-400 truncate">${escHtml(String(hit.rec.strategy || ''))}</span><span class="ml-auto font-mono tabular-nums text-[12px] font-bold shrink-0 ${valueCls}">${hit.dist.toFixed(2)}%</span></button>`;
+        return `<button type="button" data-radar-ticker="${escHtml(String(hit.rec.ticker || ''))}" title="撳入去睇完整詳情" class="w-full flex-1 flex items-center gap-2 rounded border border-[#262626] bg-[#0a0a0a] px-2 py-1.5 text-left cursor-pointer hover:border-[#f7a600]/60 transition min-w-0"><span class="text-[9px] uppercase tracking-wider text-slate-500 shrink-0">${label}</span><span class="font-mono text-[11px] font-bold text-white shrink-0">${escHtml(String(hit.rec.ticker || ''))}</span><span class="text-[10px] text-slate-400 truncate">${escHtml(String(hit.rec.strategy || ''))}</span><span class="ml-auto font-mono tabular-nums text-[12px] font-bold shrink-0 ${valueCls}">${hit.dist.toFixed(2)}%</span></button>`;
       }
       const stopCls = bestStop && bestStop.dist < 5 ? 'text-neg' : 'text-slate-200';
       wrap.innerHTML =
@@ -4289,13 +4294,14 @@
   </script>
 
   <script>
-  /* Mascot band zone C: market headlines from data/headlines.json
-     (built by news_fetch.py at the tail of every scan: SEC EDGAR
-     filings for watched tickers first, then ticker-matched CNBC /
-     RTHK headlines, then general market headlines). Renders five
-     items — time · source · title, click opens the original in a new
-     tab. Missing or stale (>3h) data degrades to 快訊待更新;
-     headlines are never fabricated client-side. */
+  /* Mascot band zone C: the band's main filler — a proper market
+     headlines box fed by data/headlines.json (built by news_fetch.py
+     at the tail of every scan: SEC EDGAR filings for watched tickers
+     first, then ticker-matched CNBC / RTHK headlines, then general
+     market headlines). Renders eight items — time · source · title,
+     click opens the original in a new tab. Missing or stale (>3h)
+     data degrades to 快訊待更新; headlines are never fabricated
+     client-side. */
   (function () {
     "use strict";
     var list = document.getElementById("newsList");
@@ -4314,7 +4320,7 @@
     }
 
     function render(data) {
-      var items = (data && Array.isArray(data.items)) ? data.items.slice(0, 5) : [];
+      var items = (data && Array.isArray(data.items)) ? data.items.slice(0, 8) : [];
       var gen = data && data.generated_at ? new Date(data.generated_at) : null;
       var stale = !gen || isNaN(gen.getTime()) || (Date.now() - gen.getTime() > 3 * 3600 * 1000);
       if (upd) upd.textContent = stale ? "快訊待更新" : ("更新：" + (data.generated_at_hkt || ""));
@@ -4348,7 +4354,7 @@
           a.appendChild(tag);
         }
         var title = document.createElement("span");
-        title.className = "text-[11px] leading-snug text-slate-200 group-hover:text-amber-300";
+        title.className = "text-xs leading-snug text-slate-200 group-hover:text-amber-300";
         title.textContent = it.title || "";
         a.appendChild(title);
         li.appendChild(a);
