@@ -7,9 +7,14 @@ data/risk_panels.json for index.html to render. It NEVER feeds the ML
 score, signal selection, the composite Correction Risk score, or emails.
 
 Data sources (all free, no API key):
-  - FRED fredgraph CSV: DGS10, DGS2, BAMLC0A0CM (IG OAS), BAMLH0A0HYM2
-    (HY OAS), BAMLH0A3HYC (CCC OAS). FRED lags ~2 business days; every
-    panel carries its own as-of date and the UI labels it.
+  - FRED series DGS10, DGS2, BAMLC0A0CM (IG OAS), BAMLH0A0HYM2 (HY OAS),
+    BAMLH0A3HYC (CCC OAS), fetched mirror-first: fredgraph does not
+    answer datacenter IPs (GitHub Actions and this VM both time out), so
+    the primary route is the public fred-cache mirror on GitHub (the
+    same auto-updated cache the AI credit monitor reads daily, cross-
+    checked against govspending exports), with fredgraph as fallback.
+    FRED lags ~2 business days; every panel carries its own as-of date
+    and the UI labels it.
   - yfinance daily closes (same source as scanner.py): the 11 XL sector
     ETFs + SPY / QQQ / VTI / IWM / RSP.
 
@@ -76,28 +81,56 @@ def parse_fred_csv(text, series_id):
     return rows
 
 
-def fetch_fred(series_id, days=900):
-    """Return [(date_str, float)] ascending from FRED fredgraph CSV."""
-    cosd = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
-    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series_id + "&cosd=" + cosd
+FREDGRAPH_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={cosd}"
+# Public fred-cache mirror (auto-updated; the same cache the AI credit
+# monitor's daily job reads, cross-checked there against govspending
+# exports). The files are byte-format identical to fredgraph CSV
+# ("observation_date,<SERIES>" header), so parse_fred_csv handles both.
+MIRROR_CSV_URL = ("https://raw.githubusercontent.com/vincizh/"
+                  "market-fragility-dashboard/main/data/fred-cache/{sid}.csv")
+
+
+def _fetch_series(url, series_id, backoff=(0, 5, 15)):
+    """Fetch one CSV from url and parse it into [(date_str, float)].
+
+    Retries with growing pauses (back-to-back retries against a stalling
+    proxy just repeat the same failure inside the same stall). Raises the
+    last error when every attempt fails or the body parses to no rows.
+    """
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    text = None
     last_exc = None
-    # Retry with growing pauses: back-to-back retries against a stalling
-    # proxy/FRED just repeat the same failure inside the same stall.
-    backoff = (0, 5, 15)
-    for attempt in range(3):
+    for attempt in range(len(backoff)):
         if backoff[attempt]:
             time.sleep(backoff[attempt])
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 text = resp.read().decode("utf-8")
-            break
+            rows = parse_fred_csv(text, series_id)
+            if rows:
+                return rows
+            last_exc = ValueError("no rows parsed from " + url)
         except Exception as exc:  # transient network/proxy stalls: retry
             last_exc = exc
-    if text is None:
-        raise last_exc
-    return parse_fred_csv(text, series_id)
+    raise last_exc
+
+
+def fetch_fred(series_id, days=900):
+    """Return [(date_str, float)] ascending for one FRED series.
+
+    Mirror first: fredgraph does not answer datacenter IPs (GitHub
+    Actions runners and this VM both stall to a 65s timeout), which left
+    the two FRED panels living on last-good data. The mirror serves the
+    same FRED series in the same CSV format; fredgraph stays as the
+    fallback for networks where it does answer.
+    """
+    try:
+        return _fetch_series(MIRROR_CSV_URL.format(sid=series_id), series_id)
+    except Exception as exc:
+        print("[risk_panels] mirror failed for " + series_id + ": " +
+              repr(exc) + "; falling back to fredgraph", file=sys.stderr)
+    cosd = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+    return _fetch_series(FREDGRAPH_URL.format(sid=series_id, cosd=cosd),
+                         series_id)
 
 
 def fetch_closes(tickers, period="2y"):
