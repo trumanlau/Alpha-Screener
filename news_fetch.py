@@ -14,8 +14,8 @@ Relevance order (highest first):
   3. General CNBC market headlines as filler.
 
 Only title + source + time + original link are stored — never full
-text, images, or summaries. At most 10 items are stored (the page shows
-5). Sources are deduped and each tier is time-descending.
+text, images, or summaries. At most 14 items are stored (the page shows
+10). Sources are deduped and each tier is time-descending.
 
 Failure behaviour mirrors risk_panels.py: every source is fetched
 inside its own try/except, and if a run produces no items at all, the
@@ -48,7 +48,7 @@ EDGAR_FORMS = {"8-K", "10-Q", "10-K", "8-K/A", "10-Q/A", "10-K/A"}
 EDGAR_MAX_TICKERS = 15
 EDGAR_LOOKBACK_DAYS = 14
 EDGAR_PAUSE_S = 0.12  # ~8 req/s worst case, under EDGAR's 10 req/s cap
-MAX_ITEMS = 10
+MAX_ITEMS = 14
 
 CNBC_FEEDS = [
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
