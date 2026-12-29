@@ -290,6 +290,82 @@ def test_fetch_fred_retries_with_backoff(monkeypatch=None):
     assert sleeps == sorted(sleeps)                      # and they grow
 
 
+class _FakeResp:
+    def __init__(self, body):
+        self._body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return self._body
+
+
+def _patched_urlopen(handler):
+    """Swap urllib.request.urlopen + risk_panels sleep; return a restore fn."""
+    import urllib.request
+    import risk_panels
+
+    orig_urlopen = urllib.request.urlopen
+    orig_sleep = risk_panels.time.sleep
+    urllib.request.urlopen = handler
+    risk_panels.time.sleep = lambda s: None  # keep the test fast
+
+    def restore():
+        urllib.request.urlopen = orig_urlopen
+        risk_panels.time.sleep = orig_sleep
+
+    return restore
+
+
+def test_fetch_fred_prefers_mirror():
+    seen_urls = []
+
+    def handler(req, timeout=None):
+        seen_urls.append(req.full_url)
+        return _FakeResp(b"observation_date,DGS10\n2026-12-23,5.03\n2026-12-24,5.04\n")
+
+    restore = _patched_urlopen(handler)
+    try:
+        rows = rp.fetch_fred("DGS10")
+    finally:
+        restore()
+    assert rows == [("2026-12-23", 5.03), ("2026-12-24", 5.04)]
+    assert len(seen_urls) == 1
+    assert "fred-cache" in seen_urls[0] and "DGS10" in seen_urls[0]
+    assert "fred.stlouisfed.org" not in seen_urls[0]
+
+
+def test_fetch_fred_falls_back_to_fredgraph():
+    seen_urls = []
+
+    def handler(req, timeout=None):
+        seen_urls.append(req.full_url)
+        if "fred-cache" in req.full_url:
+            raise TimeoutError("mirror stall")
+        return _FakeResp(b"observation_date,BAMLC0A0CM\n2026-12-24,0.96\n")
+
+    restore = _patched_urlopen(handler)
+    try:
+        rows = rp.fetch_fred("BAMLC0A0CM")
+    finally:
+        restore()
+    assert rows == [("2026-12-24", 0.96)]
+    assert any("fred-cache" in u for u in seen_urls)          # mirror tried
+    assert "fred.stlouisfed.org" in seen_urls[-1]             # then fredgraph
+
+
+def test_parse_mirror_fixture_format():
+    # The mirror files are fredgraph-format CSV (same header, "." blanks).
+    text = ("observation_date,BAMLH0A3HYC\n2026-12-22,13.40\n"
+            "2026-12-23,.\n2026-12-24,13.36\n")
+    rows = rp.parse_fred_csv(text, "BAMLH0A3HYC")
+    assert rows == [("2026-12-22", 13.40), ("2026-12-24", 13.36)]
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
