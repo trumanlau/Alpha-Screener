@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>過往訊號 — HK &amp; US Alpha Screener</title>
+  <title>訊號追蹤 — HK &amp; US Alpha Screener</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
@@ -80,7 +80,7 @@
         </a>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold text-white">過往訊號</h1>
+            <h1 class="text-sm sm:text-base font-bold text-white">訊號追蹤</h1>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/35">SIGNAL LEDGER</span>
           </div>
           <p class="text-[11px] text-slate-400">每一條出過嘅訊號都記低入場、跟進同結局 — 賺定虧，照直列出嚟</p>
@@ -127,7 +127,7 @@
     <div id="content" class="hidden space-y-5">
 
       <!-- Summary cards -->
-      <section class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
+      <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
         <div class="subcard rounded-xl p-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">已完結訊號</p>
           <p id="sumClosed" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
@@ -154,14 +154,9 @@
           <p class="text-[10px] text-slate-500">全部已完結訊號合計</p>
         </div>
         <div class="subcard rounded-xl p-3">
-          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">進行中</p>
-          <p id="sumActive" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
-          <p class="text-[10px] text-slate-500">掃描跟進中（含已達目標一）</p>
-        </div>
-        <div class="subcard rounded-xl p-3">
-          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">已消失・跟進中</p>
-          <p id="sumFading" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
-          <p class="text-[10px] text-slate-500">訊號消失後繼續跟到有結局</p>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">跟進中</p>
+          <p id="sumTracking" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">所有未完結訊號，系統追蹤到有結局為止</p>
         </div>
       </section>
 
@@ -485,8 +480,7 @@
       el("sumAvgR").className = "mt-1 text-2xl font-bold font-mono " + pnlClass(s.avgR);
       el("sumTotalR").textContent = fmtR(s.totalR);
       el("sumTotalR").className = "mt-1 text-2xl font-bold font-mono " + pnlClass(s.totalR);
-      el("sumActive").textContent = String(counts.ACTIVE + counts.T1_HIT);
-      el("sumFading").textContent = String(counts.FADING);
+      el("sumTracking").textContent = String(counts.total);
 
       renderClosed(closed);
       renderOpen(open);
