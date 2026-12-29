@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T07:20:16+08:00",
- "latest_session": "2026-12-28",
+ "generated_at": "2026-12-30T06:27:39+08:00",
+ "latest_session": "2026-12-29",
  "sessions_included": [
-  "2026-12-22",
   "2026-12-23",
   "2026-12-24",
-  "2026-12-28"
+  "2026-12-28",
+  "2026-12-29"
  ],
  "source": "Whale Flow Scanner primary signals from the frozen validation ledger; Nasdaq chain-level delayed data, scanned after each US close",
  "covered_symbols": [
@@ -533,633 +533,6 @@
   "ZTS"
  ],
  "records": [
-  {
-   "signal_id": "02d7238d97aa0a3df7c9",
-   "session_date": "2026-12-22",
-   "symbol": "AMD",
-   "signal_type": "high_score_single",
-   "predicted_sign": -1,
-   "score": 8.9,
-   "premium_est": 12521275,
-   "contracts": 17550,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    472.5,
-    475.0
-   ],
-   "spot_at_signal": 475.64,
-   "direction_read": "bearish-lean (written calls)",
-   "direction_confidence": "medium",
-   "direction_basis": "contract_lean_plus_view_fallback",
-   "verified_two_reads": true,
-   "view_headline": "寫 call",
-   "oi_status": "oi_partial",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "partial-opening",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 472.5,
-     "type": "C",
-     "volume": 5530,
-     "open_interest": 46,
-     "premium_est": 4437825,
-     "score": 8.4,
-     "direction_read": "unclear"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 475.0,
-     "type": "C",
-     "volume": 12020,
-     "open_interest": 74,
-     "premium_est": 8083450,
-     "score": 8.9,
-     "direction_read": "bearish-lean (written calls)"
-    }
-   ]
-  },
-  {
-   "signal_id": "dc86391885450e7bb0f3",
-   "session_date": "2026-12-22",
-   "symbol": "AMD",
-   "signal_type": "rr_collar_unclear",
-   "predicted_sign": 0,
-   "score": 5.4,
-   "premium_est": 6662928,
-   "contracts": 15913,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    470.0,
-    480.0
-   ],
-   "spot_at_signal": 475.64,
-   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "寫 call",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 470.0,
-     "type": "P",
-     "volume": 7970,
-     "open_interest": 772,
-     "premium_est": 3148150,
-     "score": 5.1,
-     "direction_read": "bearish/hedge-lean"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 480.0,
-     "type": "C",
-     "volume": 7943,
-     "open_interest": 498,
-     "premium_est": 3514778,
-     "score": 5.4,
-     "direction_read": "unclear"
-    }
-   ]
-  },
-  {
-   "signal_id": "190581db06163c500b25",
-   "session_date": "2026-12-22",
-   "symbol": "GOOGL",
-   "signal_type": "rr_collar_unclear",
-   "predicted_sign": 0,
-   "score": 2.7,
-   "premium_est": 1637380,
-   "contracts": 9067,
-   "expiries": [
-    "2026-12-24"
-   ],
-   "strikes": [
-    285.0,
-    290.0
-   ],
-   "spot_at_signal": 289.92,
-   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "買 call 睇升",
-   "oi_status": "oi_partial",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "partial-opening"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-24",
-     "strike": 285.0,
-     "type": "P",
-     "volume": 4595,
-     "open_interest": 1656,
-     "premium_est": 441120,
-     "score": 1.5,
-     "direction_read": "unclear"
-    },
-    {
-     "expiry": "2026-12-24",
-     "strike": 290.0,
-     "type": "C",
-     "volume": 4472,
-     "open_interest": 2957,
-     "premium_est": 1196260,
-     "score": 2.7,
-     "direction_read": "unclear"
-    }
-   ]
-  },
-  {
-   "signal_id": "57efe67c30a0d6114f62",
-   "session_date": "2026-12-22",
-   "symbol": "GOOGL",
-   "signal_type": "rr_collar_unclear",
-   "predicted_sign": 0,
-   "score": 3.1,
-   "premium_est": 1444500,
-   "contracts": 13604,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    287.5,
-    292.5
-   ],
-   "spot_at_signal": 289.92,
-   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "買 call 睇升",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 287.5,
-     "type": "P",
-     "volume": 6432,
-     "open_interest": 2139,
-     "premium_est": 691440,
-     "score": 2.7,
-     "direction_read": "bearish/hedge-lean"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 292.5,
-     "type": "C",
-     "volume": 7172,
-     "open_interest": 1250,
-     "premium_est": 753060,
-     "score": 3.1,
-     "direction_read": "unclear"
-    }
-   ]
-  },
-  {
-   "signal_id": "e4b3bb5071a078b2e1ea",
-   "session_date": "2026-12-22",
-   "symbol": "LRCX",
-   "signal_type": "high_score_single",
-   "predicted_sign": 1,
-   "score": 7.2,
-   "premium_est": 1701450,
-   "contracts": 3420,
-   "expiries": [
-    "2026-12-31"
-   ],
-   "strikes": [
-    182.5
-   ],
-   "spot_at_signal": 179.41,
-   "direction_read": "買 call 睇升",
-   "direction_confidence": "low",
-   "direction_basis": "reported_view_fallback",
-   "verified_two_reads": true,
-   "view_headline": "買 call 睇升",
-   "oi_status": "oi_confirmed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "opening-confirmed"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-31",
-     "strike": 182.5,
-     "type": "C",
-     "volume": 3420,
-     "open_interest": 13,
-     "premium_est": 1701450,
-     "score": 7.2,
-     "direction_read": "unclear"
-    }
-   ]
-  },
-  {
-   "signal_id": "cbdf7676f0baa5c4c191",
-   "session_date": "2026-12-22",
-   "symbol": "META",
-   "signal_type": "collar",
-   "predicted_sign": -1,
-   "score": 5.4,
-   "premium_est": 8058793,
-   "contracts": 18185,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    730.0,
-    735.0
-   ],
-   "spot_at_signal": 732.04,
-   "direction_read": "bearish/collar read (write calls + buy puts), provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "collar 對沖，驚跌",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 730.0,
-     "type": "P",
-     "volume": 9689,
-     "open_interest": 738,
-     "premium_est": 4384273,
-     "score": 5.4,
-     "direction_read": "bearish/hedge-lean"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 735.0,
-     "type": "C",
-     "volume": 8496,
-     "open_interest": 593,
-     "premium_est": 3674520,
-     "score": 5.3,
-     "direction_read": "bearish-lean (written calls)"
-    }
-   ]
-  },
-  {
-   "signal_id": "bb6735d64f7429a3611c",
-   "session_date": "2026-12-22",
-   "symbol": "MSFT",
-   "signal_type": "rr_collar_unclear",
-   "predicted_sign": 0,
-   "score": 2.9,
-   "premium_est": 1518714,
-   "contracts": 8871,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    457.5,
-    462.5
-   ],
-   "spot_at_signal": 458.91,
-   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "買 call 睇升",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 457.5,
-     "type": "P",
-     "volume": 4099,
-     "open_interest": 234,
-     "premium_est": 893582,
-     "score": 2.9,
-     "direction_read": "unclear"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 462.5,
-     "type": "C",
-     "volume": 4772,
-     "open_interest": 1223,
-     "premium_est": 625132,
-     "score": 1.8,
-     "direction_read": "bullish-lean"
-    }
-   ]
-  },
-  {
-   "signal_id": "a9568bf62bbf737c8679",
-   "session_date": "2026-12-22",
-   "symbol": "MU",
-   "signal_type": "high_score_single",
-   "predicted_sign": 1,
-   "score": 7.3,
-   "premium_est": 58699085,
-   "contracts": 49377,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    770.0,
-    775.0
-   ],
-   "spot_at_signal": 773.915,
-   "direction_read": "bullish-lean",
-   "direction_confidence": "medium",
-   "direction_basis": "contract_lean",
-   "verified_two_reads": true,
-   "view_headline": "買 call 睇升",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 770.0,
-     "type": "C",
-     "volume": 30929,
-     "open_interest": 485,
-     "premium_est": 39743765,
-     "score": 7.2,
-     "direction_read": "bullish-lean"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 775.0,
-     "type": "C",
-     "volume": 18448,
-     "open_interest": 150,
-     "premium_est": 18955320,
-     "score": 7.3,
-     "direction_read": "bullish-lean"
-    }
-   ]
-  },
-  {
-   "signal_id": "a8ba816b845a4553b45a",
-   "session_date": "2026-12-22",
-   "symbol": "PLTR",
-   "signal_type": "risk_reversal",
-   "predicted_sign": 1,
-   "score": 1.5,
-   "premium_est": 1341795,
-   "contracts": 3366,
-   "expiries": [
-    "2026-12-31"
-   ],
-   "strikes": [
-    205.0,
-    210.0
-   ],
-   "spot_at_signal": 205.75,
-   "direction_read": "bullish risk-reversal read (buy calls + write puts), provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "risk reversal，睇升",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-31",
-     "strike": 205.0,
-     "type": "P",
-     "volume": 1590,
-     "open_interest": 958,
-     "premium_est": 751275,
-     "score": 1.5,
-     "direction_read": "bullish-lean (written puts)"
-    },
-    {
-     "expiry": "2026-12-31",
-     "strike": 210.0,
-     "type": "C",
-     "volume": 1776,
-     "open_interest": 3213,
-     "premium_est": 590520,
-     "score": 1.1,
-     "direction_read": "bullish-lean"
-    }
-   ]
-  },
-  {
-   "signal_id": "37fe5609075fa29aef66",
-   "session_date": "2026-12-22",
-   "symbol": "PLTR",
-   "signal_type": "rr_collar_unclear",
-   "predicted_sign": 0,
-   "score": 2.8,
-   "premium_est": 2018631,
-   "contracts": 9733,
-   "expiries": [
-    "2026-12-24"
-   ],
-   "strikes": [
-    205.0,
-    207.5
-   ],
-   "spot_at_signal": 205.75,
-   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "risk reversal，睇升",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-24",
-     "strike": 205.0,
-     "type": "P",
-     "volume": 4599,
-     "open_interest": 1948,
-     "premium_est": 1050872,
-     "score": 2.8,
-     "direction_read": "bullish-lean (written puts)"
-    },
-    {
-     "expiry": "2026-12-24",
-     "strike": 207.5,
-     "type": "C",
-     "volume": 5134,
-     "open_interest": 6669,
-     "premium_est": 967759,
-     "score": 2.4,
-     "direction_read": "unclear"
-    }
-   ]
-  },
-  {
-   "signal_id": "efbfdc2f9cb78ebda50a",
-   "session_date": "2026-12-22",
-   "symbol": "SNDK",
-   "signal_type": "high_score_single",
-   "predicted_sign": 1,
-   "score": 8.1,
-   "premium_est": 1747500,
-   "contracts": 5825,
-   "expiries": [
-    "2026-12-31"
-   ],
-   "strikes": [
-    84.0
-   ],
-   "spot_at_signal": 86.34,
-   "direction_read": "bullish-lean (written puts)",
-   "direction_confidence": "medium",
-   "direction_basis": "contract_lean",
-   "verified_two_reads": true,
-   "view_headline": "寫 put，肯接貨",
-   "oi_status": "oi_confirmed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "opening-confirmed"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-31",
-     "strike": 84.0,
-     "type": "P",
-     "volume": 5825,
-     "open_interest": 79,
-     "premium_est": 1747500,
-     "score": 8.1,
-     "direction_read": "bullish-lean (written puts)"
-    }
-   ]
-  },
-  {
-   "signal_id": "26a80836e445b3707206",
-   "session_date": "2026-12-22",
-   "symbol": "SNDK",
-   "signal_type": "high_score_single",
-   "predicted_sign": -1,
-   "score": 7.9,
-   "premium_est": 1413600,
-   "contracts": 6080,
-   "expiries": [
-    "2026-12-24"
-   ],
-   "strikes": [
-    86.0
-   ],
-   "spot_at_signal": 86.34,
-   "direction_read": "bearish-lean (written calls)",
-   "direction_confidence": "medium",
-   "direction_basis": "contract_lean",
-   "verified_two_reads": true,
-   "view_headline": "寫 put，肯接貨",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-24",
-     "strike": 86.0,
-     "type": "C",
-     "volume": 6080,
-     "open_interest": 86,
-     "premium_est": 1413600,
-     "score": 7.9,
-     "direction_read": "bearish-lean (written calls)"
-    }
-   ]
-  },
-  {
-   "signal_id": "32754d6c07578c128c44",
-   "session_date": "2026-12-22",
-   "symbol": "TSLA",
-   "signal_type": "rr_collar_unclear",
-   "predicted_sign": 0,
-   "score": 5.9,
-   "premium_est": 19670415,
-   "contracts": 85953,
-   "expiries": [
-    "2026-12-23"
-   ],
-   "strikes": [
-    390.0,
-    395.0
-   ],
-   "spot_at_signal": 392.16,
-   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
-   "direction_confidence": "low",
-   "direction_basis": null,
-   "verified_two_reads": true,
-   "view_headline": "買 put 對沖",
-   "oi_status": "oi_reversed",
-   "oi_check_session": "2026-12-23",
-   "oi_verdicts": [
-    "reversed-churn",
-    "reversed-churn"
-   ],
-   "legs": [
-    {
-     "expiry": "2026-12-23",
-     "strike": 390.0,
-     "type": "P",
-     "volume": 39771,
-     "open_interest": 2014,
-     "premium_est": 9187101,
-     "score": 5.9,
-     "direction_read": "bearish/hedge-lean"
-    },
-    {
-     "expiry": "2026-12-23",
-     "strike": 395.0,
-     "type": "C",
-     "volume": 46182,
-     "open_interest": 2651,
-     "premium_est": 10483314,
-     "score": 5.9,
-     "direction_read": "bullish-lean"
-    }
-   ]
-  },
   {
    "signal_id": "6a221ed42d41e23d9c1b",
    "session_date": "2026-12-23",
@@ -2232,9 +1605,12 @@
    "direction_basis": null,
    "verified_two_reads": true,
    "view_headline": "買 call 睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_partial",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "partial-opening",
+    "reversed-churn"
+   ],
    "legs": [
     {
      "expiry": "2026-12-30",
@@ -2280,9 +1656,12 @@
    "direction_basis": null,
    "verified_two_reads": true,
    "view_headline": "寫 call",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_reversed",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "reversed-churn",
+    "reversed-churn"
+   ],
    "legs": [
     {
      "expiry": "2026-12-31",
@@ -2328,9 +1707,12 @@
    "direction_basis": null,
    "verified_two_reads": true,
    "view_headline": "買 call 睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_reversed",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "reversed-churn",
+    "reversed-churn"
+   ],
    "legs": [
     {
      "expiry": "2026-12-31",
@@ -2376,9 +1758,12 @@
    "direction_basis": null,
    "verified_two_reads": true,
    "view_headline": "risk reversal，睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_reversed",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "reversed-churn",
+    "closing-confirmed"
+   ],
    "legs": [
     {
      "expiry": "2026-12-31",
@@ -2427,9 +1812,15 @@
    "direction_basis": "contract_lean_plus_view_fallback",
    "verified_two_reads": true,
    "view_headline": "買 call 睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_reversed",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "reversed-churn",
+    "reversed-churn",
+    "reversed-churn",
+    "reversed-churn",
+    "reversed-churn"
+   ],
    "legs": [
     {
      "expiry": "2026-12-30",
@@ -2505,9 +1896,12 @@
    "direction_basis": null,
    "verified_two_reads": true,
    "view_headline": "買 call 睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_reversed",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "reversed-churn",
+    "reversed-churn"
+   ],
    "legs": [
     {
      "expiry": "2026-12-31",
@@ -2553,9 +1947,12 @@
    "direction_basis": null,
    "verified_two_reads": true,
    "view_headline": "買 call 睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_partial",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "partial-opening",
+    "partial-opening"
+   ],
    "legs": [
     {
      "expiry": "2026-12-31",
@@ -2600,9 +1997,11 @@
    "direction_basis": "contract_lean",
    "verified_two_reads": true,
    "view_headline": "買 call 睇升",
-   "oi_status": "provisional",
-   "oi_check_session": null,
-   "oi_verdicts": [],
+   "oi_status": "oi_reversed",
+   "oi_check_session": "2026-12-29",
+   "oi_verdicts": [
+    "reversed-churn"
+   ],
    "legs": [
     {
      "expiry": "2026-12-30",
@@ -2613,6 +2012,601 @@
      "premium_est": 4003522,
      "score": 8.0,
      "direction_read": "bullish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "ec96429a7d39750c7bb2",
+   "session_date": "2026-12-29",
+   "symbol": "GOOG",
+   "signal_type": "risk_reversal",
+   "predicted_sign": 1,
+   "score": 2.8,
+   "premium_est": 1598950,
+   "contracts": 10454,
+   "expiries": [
+    "2026-12-31"
+   ],
+   "strikes": [
+    280.0,
+    285.0
+   ],
+   "spot_at_signal": 281.75,
+   "direction_read": "bullish risk-reversal read (buy calls + write puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": false,
+   "view_headline": "risk reversal，睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-31",
+     "strike": 280.0,
+     "type": "P",
+     "volume": 5537,
+     "open_interest": 2232,
+     "premium_est": 952364,
+     "score": 2.8,
+     "direction_read": "bullish-lean (written puts)"
+    },
+    {
+     "expiry": "2026-12-31",
+     "strike": 285.0,
+     "type": "C",
+     "volume": 4917,
+     "open_interest": 2390,
+     "premium_est": 646586,
+     "score": 1.5,
+     "direction_read": "bullish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "3fe47fd3beacf8ee8fbd",
+   "session_date": "2026-12-29",
+   "symbol": "MRNA",
+   "signal_type": "collar",
+   "predicted_sign": -1,
+   "score": 3.4,
+   "premium_est": 2397802,
+   "contracts": 4823,
+   "expiries": [
+    "2026-12-31"
+   ],
+   "strikes": [
+    250.0,
+    255.0
+   ],
+   "spot_at_signal": 251.0,
+   "direction_read": "bearish/collar read (write calls + buy puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": false,
+   "view_headline": "collar 對沖，驚跌",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-31",
+     "strike": 250.0,
+     "type": "P",
+     "volume": 2228,
+     "open_interest": 328,
+     "premium_est": 1236540,
+     "score": 3.4,
+     "direction_read": "bearish/hedge-lean"
+    },
+    {
+     "expiry": "2026-12-31",
+     "strike": 255.0,
+     "type": "C",
+     "volume": 2595,
+     "open_interest": 8912,
+     "premium_est": 1161262,
+     "score": 2.2,
+     "direction_read": "bearish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "afb47211ee090dc5fdb3",
+   "session_date": "2026-12-29",
+   "symbol": "MSFT",
+   "signal_type": "risk_reversal",
+   "predicted_sign": 1,
+   "score": 4.9,
+   "premium_est": 1450439,
+   "contracts": 14782,
+   "expiries": [
+    "2026-12-30"
+   ],
+   "strikes": [
+    460.0,
+    470.0
+   ],
+   "spot_at_signal": 461.84,
+   "direction_read": "bullish risk-reversal read (buy calls + write puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": false,
+   "view_headline": "risk reversal，睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 460.0,
+     "type": "P",
+     "volume": 7709,
+     "open_interest": 559,
+     "premium_est": 1248858,
+     "score": 4.9,
+     "direction_read": "bullish-lean (written puts)"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 470.0,
+     "type": "C",
+     "volume": 7073,
+     "open_interest": 1203,
+     "premium_est": 201581,
+     "score": 2.6,
+     "direction_read": "bullish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "c516cf1a6d9be682e899",
+   "session_date": "2026-12-29",
+   "symbol": "MSFT",
+   "signal_type": "risk_reversal",
+   "predicted_sign": 1,
+   "score": 2.7,
+   "premium_est": 1370676,
+   "contracts": 9573,
+   "expiries": [
+    "2026-12-30"
+   ],
+   "strikes": [
+    457.5,
+    462.5
+   ],
+   "spot_at_signal": 461.84,
+   "direction_read": "bullish risk-reversal read (buy calls + write puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": false,
+   "view_headline": "risk reversal，睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 457.5,
+     "type": "P",
+     "volume": 4815,
+     "open_interest": 348,
+     "premium_est": 433350,
+     "score": 2.4,
+     "direction_read": "bullish-lean (written puts)"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 462.5,
+     "type": "C",
+     "volume": 4758,
+     "open_interest": 389,
+     "premium_est": 937326,
+     "score": 2.7,
+     "direction_read": "bullish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "243439e15f2f52135d5e",
+   "session_date": "2026-12-29",
+   "symbol": "MSFT",
+   "signal_type": "rr_collar_unclear",
+   "predicted_sign": 0,
+   "score": 3.6,
+   "premium_est": 1183919,
+   "contracts": 14816,
+   "expiries": [
+    "2026-12-30"
+   ],
+   "strikes": [
+    455.0,
+    465.0
+   ],
+   "spot_at_signal": 461.84,
+   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": false,
+   "view_headline": "risk reversal，睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 455.0,
+     "type": "P",
+     "volume": 7690,
+     "open_interest": 339,
+     "premium_est": 353740,
+     "score": 3.6,
+     "direction_read": "bearish/hedge-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 465.0,
+     "type": "C",
+     "volume": 7126,
+     "open_interest": 1221,
+     "premium_est": 830179,
+     "score": 3.2,
+     "direction_read": "unclear"
+    }
+   ]
+  },
+  {
+   "signal_id": "f249c516147179d293d3",
+   "session_date": "2026-12-29",
+   "symbol": "MU",
+   "signal_type": "high_score_single",
+   "predicted_sign": 1,
+   "score": 9.0,
+   "premium_est": 31947755,
+   "contracts": 65967,
+   "expiries": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "strikes": [
+    712.5,
+    717.5,
+    717.5,
+    720.0,
+    722.5,
+    725.0,
+    727.5,
+    732.5,
+    712.5
+   ],
+   "spot_at_signal": 712.35,
+   "direction_read": "bullish-lean",
+   "direction_confidence": "medium",
+   "direction_basis": "contract_lean_plus_view_fallback",
+   "verified_two_reads": true,
+   "view_headline": "買 call 睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 712.5,
+     "type": "C",
+     "volume": 5373,
+     "open_interest": 1,
+     "premium_est": 4217805,
+     "score": 8.6,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 717.5,
+     "type": "C",
+     "volume": 3915,
+     "open_interest": 4,
+     "premium_est": 2211975,
+     "score": 7.3,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 717.5,
+     "type": "P",
+     "volume": 5334,
+     "open_interest": 85,
+     "premium_est": 5734050,
+     "score": 8.2,
+     "direction_read": "unclear"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 720.0,
+     "type": "C",
+     "volume": 18929,
+     "open_interest": 57,
+     "premium_est": 8991275,
+     "score": 9.0,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 722.5,
+     "type": "C",
+     "volume": 4809,
+     "open_interest": 44,
+     "premium_est": 1899555,
+     "score": 7.3,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 725.0,
+     "type": "C",
+     "volume": 11062,
+     "open_interest": 49,
+     "premium_est": 3567495,
+     "score": 8.6,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 727.5,
+     "type": "C",
+     "volume": 7121,
+     "open_interest": 41,
+     "premium_est": 1840778,
+     "score": 8.3,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 732.5,
+     "type": "C",
+     "volume": 7589,
+     "open_interest": 64,
+     "premium_est": 1347047,
+     "score": 8.1,
+     "direction_read": "bullish-lean"
+    },
+    {
+     "expiry": "2026-12-31",
+     "strike": 712.5,
+     "type": "C",
+     "volume": 1835,
+     "open_interest": 20,
+     "premium_est": 2137775,
+     "score": 7.3,
+     "direction_read": "unclear"
+    }
+   ]
+  },
+  {
+   "signal_id": "b59136bfc1a694422c8c",
+   "session_date": "2026-12-29",
+   "symbol": "MU",
+   "signal_type": "high_score_single",
+   "predicted_sign": -1,
+   "score": 8.6,
+   "premium_est": 5327923,
+   "contracts": 5807,
+   "expiries": [
+    "2026-12-30"
+   ],
+   "strikes": [
+    710.0
+   ],
+   "spot_at_signal": 712.35,
+   "direction_read": "bearish-lean (written calls)",
+   "direction_confidence": "medium",
+   "direction_basis": "contract_lean",
+   "verified_two_reads": true,
+   "view_headline": "買 call 睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 710.0,
+     "type": "C",
+     "volume": 5807,
+     "open_interest": 56,
+     "premium_est": 5327923,
+     "score": 8.6,
+     "direction_read": "bearish-lean (written calls)"
+    }
+   ]
+  },
+  {
+   "signal_id": "73a5c459165d424cb2f0",
+   "session_date": "2026-12-29",
+   "symbol": "NVDA",
+   "signal_type": "risk_reversal",
+   "predicted_sign": 1,
+   "score": 5.5,
+   "premium_est": 14170145,
+   "contracts": 147224,
+   "expiries": [
+    "2026-12-30"
+   ],
+   "strikes": [
+    140.0,
+    141.0
+   ],
+   "spot_at_signal": 140.11,
+   "direction_read": "bullish risk-reversal read (buy calls + write puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": true,
+   "view_headline": "risk reversal，睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 140.0,
+     "type": "P",
+     "volume": 76953,
+     "open_interest": 7551,
+     "premium_est": 8618736,
+     "score": 5.5,
+     "direction_read": "bullish-lean (written puts)"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 141.0,
+     "type": "C",
+     "volume": 70271,
+     "open_interest": 5758,
+     "premium_est": 5551409,
+     "score": 5.4,
+     "direction_read": "bullish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "a85345e6fb1d858b1c21",
+   "session_date": "2026-12-29",
+   "symbol": "PLTR",
+   "signal_type": "rr_collar_unclear",
+   "predicted_sign": 0,
+   "score": 4.5,
+   "premium_est": 2033415,
+   "contracts": 14928,
+   "expiries": [
+    "2026-12-31"
+   ],
+   "strikes": [
+    207.5,
+    212.5
+   ],
+   "spot_at_signal": 208.53,
+   "direction_read": "risk-reversal shape; leg direction mixed, provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": false,
+   "view_headline": "買 call 睇升",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-31",
+     "strike": 207.5,
+     "type": "P",
+     "volume": 7421,
+     "open_interest": 1042,
+     "premium_est": 1380306,
+     "score": 4.5,
+     "direction_read": "unclear"
+    },
+    {
+     "expiry": "2026-12-31",
+     "strike": 212.5,
+     "type": "C",
+     "volume": 7507,
+     "open_interest": 3475,
+     "premium_est": 653109,
+     "score": 2.6,
+     "direction_read": "bullish-lean"
+    }
+   ]
+  },
+  {
+   "signal_id": "1d2c62209d582793be70",
+   "session_date": "2026-12-29",
+   "symbol": "SPCX",
+   "signal_type": "collar",
+   "predicted_sign": -1,
+   "score": 5.4,
+   "premium_est": 9699451,
+   "contracts": 101971,
+   "expiries": [
+    "2026-12-31"
+   ],
+   "strikes": [
+    152.5,
+    157.5
+   ],
+   "spot_at_signal": 154.5,
+   "direction_read": "bearish/collar read (write calls + buy puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": true,
+   "view_headline": "collar 對沖，驚跌",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-31",
+     "strike": 152.5,
+     "type": "P",
+     "volume": 54927,
+     "open_interest": 4899,
+     "premium_est": 5794799,
+     "score": 5.4,
+     "direction_read": "bearish/hedge-lean"
+    },
+    {
+     "expiry": "2026-12-31",
+     "strike": 157.5,
+     "type": "C",
+     "volume": 47044,
+     "open_interest": 9685,
+     "premium_est": 3904652,
+     "score": 4.7,
+     "direction_read": "bearish-lean (written calls)"
+    }
+   ]
+  },
+  {
+   "signal_id": "d0d7b0b714b802cbf711",
+   "session_date": "2026-12-29",
+   "symbol": "SPY",
+   "signal_type": "collar",
+   "predicted_sign": -1,
+   "score": 6.5,
+   "premium_est": 27065451,
+   "contracts": 204665,
+   "expiries": [
+    "2026-12-30"
+   ],
+   "strikes": [
+    735.0,
+    737.0
+   ],
+   "spot_at_signal": 736.27,
+   "direction_read": "bearish/collar read (write calls + buy puts), provisional",
+   "direction_confidence": "low",
+   "direction_basis": null,
+   "verified_two_reads": true,
+   "view_headline": "collar 對沖，驚跌",
+   "oi_status": "provisional",
+   "oi_check_session": null,
+   "oi_verdicts": [],
+   "legs": [
+    {
+     "expiry": "2026-12-30",
+     "strike": 735.0,
+     "type": "P",
+     "volume": 101336,
+     "open_interest": 2533,
+     "premium_est": 13477688,
+     "score": 6.5,
+     "direction_read": "bearish/hedge-lean"
+    },
+    {
+     "expiry": "2026-12-30",
+     "strike": 737.0,
+     "type": "C",
+     "volume": 103329,
+     "open_interest": 7177,
+     "premium_est": 13587763,
+     "score": 5.9,
+     "direction_read": "bearish-lean (written calls)"
     }
    ]
   }
