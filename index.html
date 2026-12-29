@@ -200,6 +200,11 @@
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           <span id="lblGuideBtn" class="hidden md:inline">Guide</span>
         </a>
+
+        <a href="./history.html" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium bg-violet-500/10 text-violet-300 border border-violet-500/30 hover:bg-violet-500/20 transition duration-150" title="Signal History">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">過往訊號</span>
+        </a>
       </div>
     </div>
 
@@ -791,6 +796,45 @@
       </div>
     </section>
   </main>
+
+  <!-- Tracking: open setups whose signal left the live list — their stops and
+       targets are still live and the lifecycle ledger keeps following them
+       (display-only, data/signal_lifecycle.json) -->
+  <section id="trackingSection" class="max-w-[1680px] w-full mx-auto px-3 sm:px-5 pb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-1 px-0.5">
+      <h2 class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
+        <i data-lucide="crosshair" class="w-4 h-4 text-violet-400"></i>
+        跟進中 <span class="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">Tracking &bull; Stops &amp; Targets Still Live</span>
+      </h2>
+      <span id="trkUpdated" class="text-[10px] font-mono tabular-nums text-slate-500"></span>
+    </div>
+    <p class="text-[11px] leading-relaxed text-slate-400 mb-2 px-0.5">
+      訊號跌出名單 ≠ 失效：以下 setup 嘅止蝕與目標仍然生效，系統會繼續追蹤到止蝕／達標／到期為止，結局會記入<a href="./history.html" class="text-violet-300 underline decoration-violet-500/40 underline-offset-2 hover:text-violet-200">「過往訊號」</a>頁。
+    </p>
+    <div class="panel rounded-lg overflow-hidden">
+      <div class="overflow-x-auto scrollbar-thin">
+        <table class="w-full text-left border-collapse min-w-[1020px]">
+          <thead>
+            <tr class="hairline-b text-[10px] uppercase tracking-wider text-slate-400 bg-[#000000]">
+              <th class="py-2 pl-3 pr-2 font-semibold">股票</th>
+              <th class="py-2 px-2 font-semibold">策略</th>
+              <th class="py-2 px-2 font-semibold">狀態</th>
+              <th class="py-2 px-2 font-semibold text-right">入場價</th>
+              <th class="py-2 px-2 font-semibold text-right">現價</th>
+              <th class="py-2 px-2 font-semibold text-right">暫時回報</th>
+              <th class="py-2 px-2 font-semibold text-right">止蝕</th>
+              <th class="py-2 px-2 font-semibold text-right">目標一</th>
+              <th class="py-2 px-2 font-semibold text-right">目標二</th>
+              <th class="py-2 pl-2 pr-3 font-semibold text-right">距止蝕</th>
+            </tr>
+          </thead>
+          <tbody id="trackingBody" class="divide-y divide-slate-800/50 text-xs">
+            <tr><td colspan="10" class="py-4 px-3 text-slate-500">載入中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <!-- Risk Panels: daily macro / sector layer (display-only, data/risk_panels.json) -->
   <section id="riskPanels" class="max-w-[1680px] w-full mx-auto px-3 sm:px-5 pb-4">
@@ -3234,6 +3278,7 @@
 
   </script>
   <script src="./js/sniper_tabs.js"></script>
+  <script src="./js/lifecycle_stats.js"></script>
 
   <script>
   /* Risk Panels renderer — reads data/risk_panels.json (built daily by
@@ -3675,6 +3720,131 @@
     }
     setAllConclusions("載入中…");
     fetchRiskPanels(0);
+  })();
+  </script>
+
+  <script>
+  /* Tracking section: render every still-open lifecycle record (ACTIVE /
+     T1_HIT / FADING) so a setup that dropped off the live signal list keeps
+     showing its live stop and targets. Math comes from js/lifecycle_stats.js
+     (same direction convention as the ledger). Load with retry (after 2s,
+     then 4s; 3 attempts max), mirroring the risk-panels loader. */
+  (function () {
+    "use strict";
+    var LS = window.LifecycleStats;
+    var body = document.getElementById("trackingBody");
+    if (!body || !LS) return;
+
+    function fmtPrice(v) {
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPct(v, signed) {
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      var s = Number(v).toFixed(2) + "%";
+      return signed && v > 0 ? "+" + s : s;
+    }
+    function pnlClass(v) {
+      if (v === null || v === undefined || !isFinite(v) || v === 0) return "text-slate-300";
+      return v > 0 ? "text-pos" : "text-neg";
+    }
+    function cell(text, cls) {
+      var td = document.createElement("td");
+      td.className = cls || "py-2 px-2";
+      td.textContent = text === null || text === undefined ? "—" : String(text);
+      return td;
+    }
+    var STATUS = {
+      ACTIVE: { label: "跟進中", cls: "bg-pos/10 text-pos border-pos/30" },
+      T1_HIT: { label: "已達目標一・跟進中", cls: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30" },
+      FADING: { label: "已消失・跟進中", cls: "bg-amber-500/10 text-amber-300 border-amber-500/35" }
+    };
+
+    function render(data) {
+      var open = (Array.isArray(data.open) ? data.open : []).filter(function (r) {
+        return r && STATUS[r.status];
+      });
+      var upd = document.getElementById("trkUpdated");
+      if (upd && data.last_scan_at) {
+        var d = new Date(data.last_scan_at);
+        if (!isNaN(d.getTime())) {
+          upd.textContent = "最後掃描：" + d.toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+        }
+      }
+      body.textContent = "";
+      if (!open.length) {
+        var tr = document.createElement("tr");
+        var td = cell("暫無跟進中訊號。", "py-4 px-3 text-slate-500");
+        td.colSpan = 10;
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+      }
+      var order = { ACTIVE: 0, T1_HIT: 1, FADING: 2 };
+      open.sort(function (a, b) {
+        if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+        return String(b.entered_at || "").localeCompare(String(a.entered_at || ""));
+      });
+      open.forEach(function (r) {
+        var tr = document.createElement("tr");
+        var tick = document.createElement("td");
+        tick.className = "py-2 pl-3 pr-2";
+        var t1 = document.createElement("span");
+        t1.className = "font-mono font-bold text-white";
+        t1.textContent = r.ticker || "—";
+        tick.appendChild(t1);
+        if (r.name) {
+          var t2 = document.createElement("span");
+          t2.className = "block text-[10px] text-slate-500";
+          t2.textContent = r.name;
+          tick.appendChild(t2);
+        }
+        tr.appendChild(tick);
+        tr.appendChild(cell(r.strategy, "py-2 px-2 text-slate-300"));
+        var st = document.createElement("td");
+        st.className = "py-2 px-2";
+        var badge = document.createElement("span");
+        badge.className = "text-[10px] font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap " + STATUS[r.status].cls;
+        badge.textContent = STATUS[r.status].label;
+        st.appendChild(badge);
+        tr.appendChild(st);
+        tr.appendChild(cell(fmtPrice(r.entry_price), "py-2 px-2 text-right font-mono text-slate-200"));
+        var priceTd = cell(fmtPrice(r.last_price), "py-2 px-2 text-right font-mono text-slate-200");
+        tr.appendChild(priceTd);
+        var prov = LS.returnPctAt(r, r.last_price);
+        tr.appendChild(cell(fmtPct(prov, true), "py-2 px-2 text-right font-mono font-bold " + pnlClass(prov)));
+        tr.appendChild(cell(fmtPrice(r.stop), "py-2 px-2 text-right font-mono text-slate-300"));
+        tr.appendChild(cell(fmtPrice(r.target1), "py-2 px-2 text-right font-mono text-slate-300"));
+        tr.appendChild(cell(fmtPrice(r.target2), "py-2 px-2 text-right font-mono text-slate-300"));
+        var dist = LS.distanceToStopPct(r, r.last_price);
+        tr.appendChild(cell(fmtPct(dist, false), "py-2 pl-2 pr-3 text-right font-mono " + (dist !== null && dist < 0 ? "text-neg" : "text-slate-300")));
+        body.appendChild(tr);
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function fail() {
+      body.textContent = "";
+      var tr = document.createElement("tr");
+      var td = cell("數據待更新 — 跟進名單暫時載入失敗。", "py-4 px-3 text-slate-500");
+      td.colSpan = 10;
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+
+    function fetchLedger(attempt) {
+      fetch("./data/signal_lifecycle.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (data) { render(data || {}); })
+        .catch(function () {
+          if (attempt < 2) {
+            setTimeout(function () { fetchLedger(attempt + 1); }, attempt === 0 ? 2000 : 4000);
+          } else {
+            fail();
+          }
+        });
+    }
+    fetchLedger(0);
   })();
   </script>
 

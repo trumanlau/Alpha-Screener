@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>過往訊號 — HK &amp; US Alpha Screener</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {50:'#f4f4f4',100:'#e7e7e7',200:'#d1d1d1',300:'#b0b0b0',400:'#8f8f8f',500:'#6f6f6f',600:'#4d4d4d',700:'#333333',800:'#1f1f1f',900:'#121212',950:'#0a0a0a'},
+            emerald: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            amber: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            orange: {50:'#fff8eb',100:'#feefc7',200:'#fdde8a',300:'#fbcd4d',400:'#f9b71f',500:'#f7a600',600:'#d98e00',700:'#b47100',800:'#8f5a00',900:'#6e4500',950:'#422a00'},
+            cyan: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            sky: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            blue: {50:'#ecfbfe',100:'#d9f4fd',200:'#b0e7fa',300:'#6fd3f7',400:'#2ec2f0',500:'#00b7eb',600:'#0096c7',700:'#00779e',800:'#005e7d',900:'#00455c',950:'#002b3a'},
+            rose: {50:'#fff1f0',100:'#ffdcd8',200:'#ffb3ab',300:'#ffa79e',400:'#ff7a6e',500:'#ff4d42',600:'#e53224',700:'#c22418',800:'#9c1d13',900:'#7a170f',950:'#420b06'},
+            red: {50:'#fff1f0',100:'#ffdcd8',200:'#ffb3ab',300:'#ffa79e',400:'#ff7a6e',500:'#ff4d42',600:'#e53224',700:'#c22418',800:'#9c1d13',900:'#7a170f',950:'#420b06'},
+            yellow: {50:'#fffbe6',100:'#fff3bf',200:'#ffec8a',300:'#ffe27a',400:'#ffcf3f',500:'#f5b921',600:'#d99a06',700:'#b47c05',800:'#8a5f04',900:'#664503',950:'#3a2702'},
+            indigo: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            violet: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            purple: {50:'#fdf0fa',100:'#fbdff5',200:'#f6bcec',300:'#eda6e2',400:'#e385d4',500:'#d873c9',600:'#c04faf',700:'#9c3d8c',800:'#7c3170',900:'#5f2656',950:'#380f31'},
+            green: {50:'#ecfdf3',100:'#d1fadf',200:'#a6f4c5',300:'#6ce9a6',400:'#32d583',500:'#2fbf71',600:'#25a75f',700:'#1d8a4e',800:'#186e3f',900:'#14532d',950:'#052e16'},
+            pos: '#2fbf71',
+            neg: '#ff4d42'
+          },
+          fontFamily: {
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 15% 6%, rgba(0, 183, 235, 0.11), transparent 34%),
+                  radial-gradient(circle at 86% 10%, rgba(247, 166, 0, 0.11), transparent 36%),
+                  #000000;
+      color: #ededed;
+      font-family: Inter, "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(27, 27, 27, 0.94), rgba(16, 16, 16, 0.97));
+      border: 1px solid rgba(58, 58, 58, 0.72);
+    }
+    .subcard {
+      background: rgba(20, 20, 20, 0.9);
+      border: 1px solid rgba(58, 58, 58, 0.75);
+    }
+    input[type="range"] {
+      accent-color: #2fbf71;
+    }
+    input[type="range"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .tabular-nums, .tabular { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
+    .hist-table th { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8f8f8f; font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(58,58,58,0.72); white-space: nowrap; }
+    .hist-table td { padding: 9px 10px; border-bottom: 1px solid rgba(58,58,58,0.4); font-size: 12px; vertical-align: top; }
+    .hist-table tbody tr.signal-row { cursor: pointer; }
+    .hist-table tbody tr.signal-row:hover { background: rgba(0,183,235,0.05); }
+    .hist-table tr.detail-row td { background: rgba(16,16,16,0.85); cursor: default; }
+    .factor-bar { height: 5px; border-radius: 9999px; background: rgba(58,58,58,0.8); overflow: hidden; }
+    .factor-bar > div { height: 100%; background: #00b7eb; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#000000]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-500/40 flex items-center justify-center text-violet-300">
+          <i data-lucide="history" class="w-4 h-4"></i>
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-white">過往訊號</h1>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/35">SIGNAL LEDGER</span>
+          </div>
+          <p class="text-[11px] text-slate-400">每一條出過嘅訊號都記低入場、跟進同結局 — 賺定虧，照直列出嚟</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="./factors.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+          <span>Factor Lab</span>
+        </a>
+        <a href="./options.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/12 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>Options Lab</span>
+        </a>
+        <a href="./guide.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>使用手冊</span>
+        </a>
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>返回儀表板</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+
+    <!-- Coverage / honesty note -->
+    <section class="panel rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+      <span class="inline-flex items-center gap-1.5 text-slate-300 font-semibold"><i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i>記錄範圍</span>
+      <span>訊號台賬由 <span class="text-slate-200 font-mono">2026-12-22</span> 起記錄，此前發出嘅訊號冇回補。</span>
+      <span>最後掃描：<span id="lastScanAt" class="font-mono text-slate-300">—</span></span>
+      <span class="text-amber-300/90">樣本尚細，摘要數字只係記錄，唔代表統計顯著。</span>
+    </section>
+
+    <!-- Loading / error state -->
+    <section id="loadState" class="panel rounded-xl p-6 text-center">
+      <p id="loadStateText" class="text-sm text-slate-300">載入中…</p>
+      <button id="btnRetry" type="button" class="hidden mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition cursor-pointer">重試</button>
+    </section>
+
+    <div id="content" class="hidden space-y-5">
+
+      <!-- Summary cards -->
+      <section class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">已完結訊號</p>
+          <p id="sumClosed" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">有回報記錄 <span id="sumScored" class="font-mono">—</span> 條</p>
+        </div>
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">勝率</p>
+          <p id="sumWinRate" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">勝 <span id="sumWins" class="font-mono">—</span> / <span id="sumScored2" class="font-mono">—</span> 條（樣本數）</p>
+        </div>
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">平均回報</p>
+          <p id="sumAvgReturn" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">每條已完結訊號計</p>
+        </div>
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">平均 R</p>
+          <p id="sumAvgR" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">以入場至止蝕距離為 1R</p>
+        </div>
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">累計 R</p>
+          <p id="sumTotalR" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">全部已完結訊號合計</p>
+        </div>
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">進行中</p>
+          <p id="sumActive" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">掃描跟進中（含已達目標一）</p>
+        </div>
+        <div class="subcard rounded-xl p-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">已消失・跟進中</p>
+          <p id="sumFading" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
+          <p class="text-[10px] text-slate-500">訊號消失後繼續跟到有結局</p>
+        </div>
+      </section>
+
+      <!-- Closed signals -->
+      <section class="panel rounded-xl overflow-hidden">
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70">
+          <h2 class="text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4 text-violet-300"></i>已完結訊號</h2>
+          <span class="text-[11px] text-slate-400">回報與 R 均為方向調整後嘅訊號表現：賣出預警喺股價上升嗰陣回報為負。撳任何一行睇入場因子。</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="hist-table w-full min-w-[880px]">
+            <thead>
+              <tr>
+                <th>股票</th><th>策略</th><th>方向</th>
+                <th>入場日期</th><th>入場價</th><th>入場分數</th>
+                <th>離場日期</th><th>離場價</th><th>離場原因</th>
+                <th>回報</th><th>R 倍數</th>
+              </tr>
+            </thead>
+            <tbody id="closedBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Open / tracked signals -->
+      <section class="panel rounded-xl overflow-hidden">
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70">
+          <h2 class="text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="radar" class="w-4 h-4 text-cyan-300"></i>跟進中訊號</h2>
+          <span class="text-[11px] text-slate-400">暫時回報以最後觀察價計算，口徑同已完結訊號一致，未係最終結果。</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="hist-table w-full min-w-[980px]">
+            <thead>
+              <tr>
+                <th>股票</th><th>策略</th><th>方向</th><th>狀態</th>
+                <th>入場日期</th><th>入場價</th><th>入場分數</th>
+                <th>現價（最後觀察）</th><th>暫時回報</th>
+                <th>最大有利 / 不利</th><th>距止蝕</th><th>距目標一</th>
+              </tr>
+            </thead>
+            <tbody id="openBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="./js/lifecycle_stats.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var LS = window.LifecycleStats;
+
+    function el(id) { return document.getElementById(id); }
+    function txt(tag, className, text) {
+      var n = document.createElement(tag);
+      if (className) n.className = className;
+      n.textContent = text === null || text === undefined ? "—" : String(text);
+      return n;
+    }
+    function fmtNum(v, digits) {
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      return Number(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+    function fmtPrice(v) {
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPct(v, signed) {
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      var s = fmtNum(v, 2) + "%";
+      return signed && v > 0 ? "+" + s : s;
+    }
+    function fmtR(v) {
+      if (v === null || v === undefined || !isFinite(v)) return "—";
+      return (v > 0 ? "+" : "") + fmtNum(v, 2) + "R";
+    }
+    function pnlClass(v) {
+      if (v === null || v === undefined || !isFinite(v) || v === 0) return "text-slate-300";
+      return v > 0 ? "text-pos" : "text-neg";
+    }
+    function fmtDateTime(iso) {
+      if (!iso) return "—";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleDateString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" });
+    }
+
+    function detailRow(record, colspan) {
+      var tr = document.createElement("tr");
+      tr.className = "detail-row hidden";
+      var td = document.createElement("td");
+      td.colSpan = colspan;
+      var wrap = document.createElement("div");
+      wrap.className = "grid md:grid-cols-3 gap-4 py-1";
+
+      // Levels block
+      var levels = document.createElement("div");
+      levels.appendChild(txt("p", "text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5", "入場水平"));
+      var lines = [
+        ["入場區間", (record.entry_zone && record.entry_zone[0] != null ? fmtPrice(record.entry_zone[0]) : "—") + " – " + (record.entry_zone && record.entry_zone[1] != null ? fmtPrice(record.entry_zone[1]) : "—")],
+        ["止蝕", fmtPrice(record.stop)],
+        ["目標一", fmtPrice(record.target1)],
+        ["目標二", fmtPrice(record.target2)],
+        ["出現次數", record.seen_count != null ? String(record.seen_count) : "—"]
+      ];
+      if (record.t1_hit_at) lines.push(["達目標一時間", fmtDateTime(record.t1_hit_at)]);
+      lines.forEach(function (pair) {
+        var p = document.createElement("p");
+        p.className = "text-[11px] text-slate-400 flex justify-between gap-3";
+        p.appendChild(txt("span", "", pair[0]));
+        p.appendChild(txt("span", "font-mono text-slate-200", pair[1]));
+        levels.appendChild(p);
+      });
+      wrap.appendChild(levels);
+
+      // Factors block
+      var fac = document.createElement("div");
+      fac.appendChild(txt("p", "text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5", "入場四因子"));
+      var factors = Array.isArray(record.factors_at_entry) ? record.factors_at_entry : [];
+      if (!factors.length) {
+        fac.appendChild(txt("p", "text-[11px] text-slate-500", "冇記錄"));
+      }
+      factors.forEach(function (f) {
+        var row = document.createElement("div");
+        row.className = "mb-1.5";
+        var top = document.createElement("p");
+        top.className = "text-[11px] text-slate-400 flex justify-between gap-3";
+        top.appendChild(txt("span", "", f.label || ""));
+        top.appendChild(txt("span", "font-mono text-slate-200", f.score != null ? fmtNum(f.score, 1) : "—"));
+        row.appendChild(top);
+        var bar = document.createElement("div");
+        bar.className = "factor-bar";
+        var fill = document.createElement("div");
+        var pct = f.score != null && isFinite(f.score) ? Math.max(0, Math.min(100, Number(f.score) * 10)) : 0;
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+        row.appendChild(bar);
+        fac.appendChild(row);
+      });
+      wrap.appendChild(fac);
+
+      // ML + extremes block
+      var misc = document.createElement("div");
+      misc.appendChild(txt("p", "text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5", "模型與極值"));
+      var ml = document.createElement("p");
+      ml.className = "text-[11px] text-slate-400 flex justify-between gap-3";
+      ml.appendChild(txt("span", "", "ML 勝率（入場時）"));
+      ml.appendChild(txt("span", "font-mono text-slate-200", record.ml_win_prob_at_entry != null ? fmtNum(record.ml_win_prob_at_entry, 1) + "%" : "—"));
+      misc.appendChild(ml);
+      var mf = document.createElement("p");
+      mf.className = "text-[11px] text-slate-400 flex justify-between gap-3";
+      mf.appendChild(txt("span", "", "最大有利幅度"));
+      mf.appendChild(txt("span", "font-mono " + pnlClass(record.max_favourable_pct), fmtPct(record.max_favourable_pct, true)));
+      misc.appendChild(mf);
+      var ma = document.createElement("p");
+      ma.className = "text-[11px] text-slate-400 flex justify-between gap-3";
+      ma.appendChild(txt("span", "", "最大不利幅度"));
+      ma.appendChild(txt("span", "font-mono " + pnlClass(record.max_adverse_pct), fmtPct(record.max_adverse_pct, true)));
+      misc.appendChild(ma);
+      if (record.status !== "CLOSED" && record.last_seen_at) {
+        var ls = document.createElement("p");
+        ls.className = "text-[11px] text-slate-400 flex justify-between gap-3";
+        ls.appendChild(txt("span", "", "最後出現於掃描"));
+        ls.appendChild(txt("span", "font-mono text-slate-200", fmtDateTime(record.last_seen_at)));
+        misc.appendChild(ls);
+      }
+      wrap.appendChild(misc);
+
+      td.appendChild(wrap);
+      tr.appendChild(td);
+      return tr;
+    }
+
+    function attachExpand(row, detail) {
+      row.addEventListener("click", function () {
+        detail.classList.toggle("hidden");
+      });
+    }
+
+    function tickerCell(record) {
+      var td = document.createElement("td");
+      var p = document.createElement("p");
+      p.appendChild(txt("span", "font-mono font-bold text-white", record.ticker || "—"));
+      p.appendChild(txt("span", "ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700", record.region || ""));
+      td.appendChild(p);
+      if (record.name) td.appendChild(txt("p", "text-[11px] text-slate-500", record.name));
+      return td;
+    }
+
+    function directionCell(record) {
+      var td = document.createElement("td");
+      var short = LS.isShort(record.direction);
+      var badge = txt("span", "text-[10px] font-semibold px-1.5 py-0.5 rounded border " + (short ? "bg-neg/10 text-neg border-neg/30" : "bg-pos/10 text-pos border-pos/30"), LS.directionLabel(record.direction));
+      td.appendChild(badge);
+      return td;
+    }
+
+    function renderClosed(closed) {
+      var body = el("closedBody");
+      body.textContent = "";
+      if (!closed.length) {
+        var tr = document.createElement("tr");
+        var td = txt("td", "text-center text-slate-500 py-6", "尚無已完結訊號 — 訊號完結後會自動入列。");
+        td.colSpan = 11;
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+      }
+      var sorted = closed.slice().sort(function (a, b) {
+        return String(b.closed_at || "").localeCompare(String(a.closed_at || ""));
+      });
+      sorted.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.className = "signal-row";
+        tr.appendChild(tickerCell(r));
+        tr.appendChild(txt("td", "text-slate-300", r.strategy));
+        tr.appendChild(directionCell(r));
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.entered_at)));
+        tr.appendChild(txt("td", "font-mono text-slate-200", fmtPrice(r.entry_price)));
+        tr.appendChild(txt("td", "font-mono text-slate-300", r.entry_score != null ? fmtNum(r.entry_score, 1) : "—"));
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.closed_at)));
+        tr.appendChild(txt("td", "font-mono text-slate-200", fmtPrice(r.exit_price)));
+        tr.appendChild(txt("td", "text-slate-300", LS.EXIT_REASON_LABELS[r.exit_reason] || r.exit_reason || "—"));
+        var ret = txt("td", "font-mono font-bold " + pnlClass(r.return_pct), fmtPct(r.return_pct, true));
+        tr.appendChild(ret);
+        tr.appendChild(txt("td", "font-mono font-bold " + pnlClass(r.r_multiple), fmtR(r.r_multiple)));
+        var detail = detailRow(r, 11);
+        body.appendChild(tr);
+        body.appendChild(detail);
+        attachExpand(tr, detail);
+      });
+    }
+
+    function statusBadge(status) {
+      var styles = {
+        ACTIVE: "bg-pos/10 text-pos border-pos/30",
+        FADING: "bg-amber-500/10 text-amber-300 border-amber-500/35",
+        T1_HIT: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30"
+      };
+      return txt("span", "text-[10px] font-semibold px-1.5 py-0.5 rounded border " + (styles[status] || "bg-slate-800 text-slate-300 border-slate-700"), LS.STATUS_LABELS[status] || status || "—");
+    }
+
+    function distPct(from, to) {
+      if (from == null || to == null || !isFinite(from) || !isFinite(to) || !from) return null;
+      return Math.abs((Number(to) / Number(from) - 1) * 100);
+    }
+
+    function renderOpen(open) {
+      var body = el("openBody");
+      body.textContent = "";
+      if (!open.length) {
+        var tr = document.createElement("tr");
+        var td = txt("td", "text-center text-slate-500 py-6", "暫無跟進中訊號。");
+        td.colSpan = 12;
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+      }
+      var order = { ACTIVE: 0, T1_HIT: 1, FADING: 2 };
+      var sorted = open.slice().sort(function (a, b) {
+        var oa = order[a.status] != null ? order[a.status] : 3;
+        var ob = order[b.status] != null ? order[b.status] : 3;
+        if (oa !== ob) return oa - ob;
+        return String(b.entered_at || "").localeCompare(String(a.entered_at || ""));
+      });
+      sorted.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.className = "signal-row";
+        tr.appendChild(tickerCell(r));
+        tr.appendChild(txt("td", "text-slate-300", r.strategy));
+        tr.appendChild(directionCell(r));
+        var st = document.createElement("td");
+        st.appendChild(statusBadge(r.status));
+        tr.appendChild(st);
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.entered_at)));
+        tr.appendChild(txt("td", "font-mono text-slate-200", fmtPrice(r.entry_price)));
+        tr.appendChild(txt("td", "font-mono text-slate-300", r.entry_score != null ? fmtNum(r.entry_score, 1) : "—"));
+        var priceTd = document.createElement("td");
+        priceTd.appendChild(txt("p", "font-mono text-slate-200", fmtPrice(r.last_price)));
+        priceTd.appendChild(txt("p", "text-[10px] text-slate-500 font-mono", fmtDateTime(r.last_price_at)));
+        tr.appendChild(priceTd);
+        var prov = LS.returnPctAt(r, r.last_price);
+        tr.appendChild(txt("td", "font-mono font-bold " + pnlClass(prov), fmtPct(prov, true)));
+        var mm = document.createElement("td");
+        mm.appendChild(txt("p", "font-mono " + pnlClass(r.max_favourable_pct), fmtPct(r.max_favourable_pct, true)));
+        mm.appendChild(txt("p", "font-mono " + pnlClass(r.max_adverse_pct), fmtPct(r.max_adverse_pct, true)));
+        tr.appendChild(mm);
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtPct(distPct(r.last_price, r.stop), false)));
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtPct(distPct(r.last_price, r.target1), false)));
+        var detail = detailRow(r, 12);
+        body.appendChild(tr);
+        body.appendChild(detail);
+        attachExpand(tr, detail);
+      });
+    }
+
+    function render(data) {
+      var open = Array.isArray(data.open) ? data.open : [];
+      var closed = Array.isArray(data.closed) ? data.closed : [];
+      var s = LS.summarise(closed);
+      var counts = LS.countByStatus(open);
+
+      el("lastScanAt").textContent = fmtDateTime(data.last_scan_at);
+      el("sumClosed").textContent = String(s.closedCount);
+      el("sumScored").textContent = String(s.scoredCount);
+      el("sumWinRate").textContent = s.winRate === null ? "—" : fmtNum(s.winRate, 1) + "%";
+      el("sumWinRate").className = "mt-1 text-2xl font-bold font-mono " + (s.winRate === null ? "text-white" : (s.winRate >= 50 ? "text-pos" : "text-neg"));
+      el("sumWins").textContent = String(s.wins);
+      el("sumScored2").textContent = String(s.scoredCount);
+      el("sumAvgReturn").textContent = fmtPct(s.avgReturn, true);
+      el("sumAvgReturn").className = "mt-1 text-2xl font-bold font-mono " + pnlClass(s.avgReturn);
+      el("sumAvgR").textContent = fmtR(s.avgR);
+      el("sumAvgR").className = "mt-1 text-2xl font-bold font-mono " + pnlClass(s.avgR);
+      el("sumTotalR").textContent = fmtR(s.totalR);
+      el("sumTotalR").className = "mt-1 text-2xl font-bold font-mono " + pnlClass(s.totalR);
+      el("sumActive").textContent = String(counts.ACTIVE + counts.T1_HIT);
+      el("sumFading").textContent = String(counts.FADING);
+
+      renderClosed(closed);
+      renderOpen(open);
+
+      el("loadState").classList.add("hidden");
+      el("content").classList.remove("hidden");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    /* Load with retry (after 2s, then 4s; 3 attempts max), mirroring the
+       main dashboard loader's cache-busted fetch style. */
+    function fetchLedger(attempt) {
+      fetch("./data/signal_lifecycle.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (data) { render(data || {}); })
+        .catch(function () {
+          if (attempt < 2) {
+            el("loadStateText").textContent = "載入中…";
+            setTimeout(function () { fetchLedger(attempt + 1); }, attempt === 0 ? 2000 : 4000);
+          } else {
+            el("loadStateText").textContent = "數據待更新 — 台賬暫時載入失敗，請稍後重試。";
+            el("btnRetry").classList.remove("hidden");
+          }
+        });
+    }
+    el("btnRetry").addEventListener("click", function () {
+      el("btnRetry").classList.add("hidden");
+      el("loadStateText").textContent = "載入中…";
+      fetchLedger(0);
+    });
+
+    if (window.lucide) window.lucide.createIcons();
+    fetchLedger(0);
+  })();
+  </script>
+</body>
+</html>
