@@ -862,12 +862,13 @@
     </p>
     <div class="panel rounded-lg overflow-hidden">
       <div class="overflow-x-auto scrollbar-thin">
-        <table class="w-full text-left border-collapse min-w-[1020px]">
+        <table class="w-full text-left border-collapse min-w-[1120px]">
           <thead>
             <tr class="hairline-b text-[10px] uppercase tracking-wider text-slate-400 bg-[#000000]">
               <th class="py-2 pl-3 pr-2 font-semibold">股票</th>
               <th class="py-2 px-2 font-semibold">策略</th>
               <th class="py-2 px-2 font-semibold">狀態</th>
+              <th class="py-2 px-2 font-semibold">訊號日期</th>
               <th class="py-2 px-2 font-semibold text-right">入場價</th>
               <th class="py-2 px-2 font-semibold text-right">現價</th>
               <th class="py-2 px-2 font-semibold text-right">暫時回報</th>
@@ -878,11 +879,12 @@
             </tr>
           </thead>
           <tbody id="trackingBody" class="divide-y divide-slate-800/50 text-xs">
-            <tr><td colspan="10" class="py-4 px-3 text-slate-500">載入中…</td></tr>
+            <tr><td colspan="11" class="py-4 px-3 text-slate-500">載入中…</td></tr>
           </tbody>
         </table>
       </div>
     </div>
+    <p class="text-[10px] text-slate-500 mt-1.5 px-0.5">註：SELL Warning（賣出預警）嘅回報以沽空視角計 — 股價下跌為正回報、上升為負回報；其餘訊號為做多視角。</p>
   </section>
 
   <!-- Risk Panels: daily macro / sector layer (display-only, data/risk_panels.json) -->
@@ -3863,6 +3865,13 @@
       FADING: { label: "跟進中", cls: "bg-amber-500/10 text-amber-300 border-amber-500/35" }
     };
 
+    // Signal date + time from the ISO entered_at ("2026-12-29 04:32").
+    function fmtSignalDate(iso) {
+      if (!iso) return "—";
+      var s = String(iso);
+      return s.slice(0, 10) + (s.length >= 16 ? " " + s.slice(11, 16) : "");
+    }
+
     function render(data) {
       var open = (Array.isArray(data.open) ? data.open : []).filter(function (r) {
         return r && STATUS[r.status];
@@ -3878,7 +3887,7 @@
       if (!open.length) {
         var tr = document.createElement("tr");
         var td = cell("暫無跟進中訊號。", "py-4 px-3 text-slate-500");
-        td.colSpan = 10;
+        td.colSpan = 11;
         tr.appendChild(td);
         body.appendChild(tr);
         return;
@@ -3922,6 +3931,7 @@
         badge.textContent = STATUS[r.status].label;
         st.appendChild(badge);
         tr.appendChild(st);
+        tr.appendChild(cell(fmtSignalDate(r.entered_at), "py-2 px-2 font-mono text-slate-400 whitespace-nowrap"));
         tr.appendChild(cell(fmtPrice(r.entry_price), "py-2 px-2 text-right font-mono text-slate-200"));
         var priceTd = cell(fmtPrice(r.last_price), "py-2 px-2 text-right font-mono text-slate-200");
         tr.appendChild(priceTd);
@@ -3941,7 +3951,7 @@
       body.textContent = "";
       var tr = document.createElement("tr");
       var td = cell("數據待更新 — 跟進名單暫時載入失敗。", "py-4 px-3 text-slate-500");
-      td.colSpan = 10;
+      td.colSpan = 11;
       tr.appendChild(td);
       body.appendChild(tr);
     }

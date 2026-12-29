@@ -208,14 +208,14 @@
       <section class="panel rounded-xl overflow-hidden">
         <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70">
           <h2 class="text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4 text-violet-300"></i>已完結訊號</h2>
-          <span class="text-[11px] text-slate-400">回報與 R 均為方向調整後嘅訊號表現：賣出預警喺股價上升嗰陣回報為負。撳任何一行睇入場因子。</span>
+          <span class="text-[11px] text-slate-400">回報與 R 均為方向調整後嘅訊號表現：SELL Warning（賣出預警）一律以沽空視角計 — 股價下跌為正回報、上升為負回報。撳任何一行睇入場因子。</span>
         </div>
         <div class="overflow-x-auto">
           <table class="hist-table w-full min-w-[880px]">
             <thead>
               <tr>
                 <th>股票</th><th>策略</th><th>方向</th>
-                <th>入場日期</th><th>入場價</th><th>入場分數</th>
+                <th>訊號日期</th><th>入場價</th><th>入場分數</th>
                 <th>離場日期</th><th>離場價</th><th>離場原因</th>
                 <th class="sticky-r2">回報</th><th class="sticky-r">R 倍數</th>
               </tr>
@@ -229,14 +229,14 @@
       <section class="panel rounded-xl overflow-hidden">
         <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70">
           <h2 class="text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="radar" class="w-4 h-4 text-cyan-300"></i>跟進中訊號</h2>
-          <span class="text-[11px] text-slate-400">暫時回報以最後觀察價計算，口徑同已完結訊號一致，未係最終結果。</span>
+          <span class="text-[11px] text-slate-400">暫時回報以最後觀察價計算，口徑同已完結訊號一致，未係最終結果；SELL Warning（賣出預警）以沽空視角計 — 股價下跌為正回報。</span>
         </div>
         <div class="overflow-x-auto">
           <table class="hist-table w-full min-w-[980px]">
             <thead>
               <tr>
                 <th>股票</th><th>策略</th><th>方向</th><th>狀態</th>
-                <th>入場日期</th><th>入場價</th><th>入場分數</th>
+                <th>訊號日期</th><th>入場價</th><th>入場分數</th>
                 <th>現價（最後觀察）</th><th class="sticky-r">暫時回報</th>
                 <th>最大有利 / 不利</th><th>距止蝕</th><th>距目標一</th>
               </tr>
@@ -432,7 +432,7 @@
         tr.appendChild(tickerCell(r));
         tr.appendChild(txt("td", "text-slate-300", r.strategy));
         tr.appendChild(directionCell(r));
-        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.entered_at)));
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDateTime(r.entered_at)));
         tr.appendChild(txt("td", "font-mono text-slate-200", fmtPrice(r.entry_price)));
         tr.appendChild(txt("td", "font-mono text-slate-300", r.entry_score != null ? fmtNum(r.entry_score, 1) : "—"));
         tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.closed_at)));
@@ -492,7 +492,7 @@
         var st = document.createElement("td");
         st.appendChild(statusBadge(r.status));
         tr.appendChild(st);
-        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.entered_at)));
+        tr.appendChild(txt("td", "font-mono text-slate-300", fmtDateTime(r.entered_at)));
         tr.appendChild(txt("td", "font-mono text-slate-200", fmtPrice(r.entry_price)));
         tr.appendChild(txt("td", "font-mono text-slate-300", r.entry_score != null ? fmtNum(r.entry_score, 1) : "—"));
         var priceTd = document.createElement("td");
