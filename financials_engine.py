@@ -3,7 +3,7 @@
 Deep Financials Data Engine (0 AI Tokens, 100% Free yfinance, 7-Day Smart Cache).
 
 Produces `data/financials_deep.json` strictly conforming to the Canonical JSON Data Contract
-for Alpha Quant OS v2 (Sniper Terminal Tabs 2-5 & Valuation/Treemap enrichment).
+for Alpha Terminal v2 (Sniper Terminal Tabs 2-5 & Valuation/Treemap enrichment).
 
 Usage:
     python financials_engine.py

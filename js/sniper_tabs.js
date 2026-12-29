@@ -1,5 +1,5 @@
 // =========================================================================
-// ALPHA QUANT OS v2 — RIGHT SNIPER TERMINAL TABS, MODALS & BOOTSTRAP
+// ALPHA TERMINAL v2 — RIGHT SNIPER TERMINAL TABS, MODALS & BOOTSTRAP
 // Loaded after index.html core script; shares global lexical scope cleanly.
 // =========================================================================
 
@@ -1441,7 +1441,7 @@ function triggerSimulatedAlert() {
 function copySelectedTradePlan() {
   const sig = resolveTickerContext(state.selectedId);
   if (!sig) return;
-  const text = `[YT Alpha Quant OS 量化終端] ${sig.ticker} (${sig.strategy}) | Spot ${fmtCurrency(sig.price, sig.currency)} | Entry ${fmtCurrency(sig.entryLow, sig.currency)}-${fmtCurrency(sig.entryHigh, sig.currency)} | SL ${fmtCurrency(sig.stopLoss, sig.currency)} | T1 ${fmtCurrency(sig.target1, sig.currency)} | T2 ${fmtCurrency(sig.target2, sig.currency)} | R:R ${calcRR(sig).toFixed(1)}R`;
+  const text = `[YT Alpha Terminal 量化終端] ${sig.ticker} (${sig.strategy}) | Spot ${fmtCurrency(sig.price, sig.currency)} | Entry ${fmtCurrency(sig.entryLow, sig.currency)}-${fmtCurrency(sig.entryHigh, sig.currency)} | SL ${fmtCurrency(sig.stopLoss, sig.currency)} | T1 ${fmtCurrency(sig.target1, sig.currency)} | T2 ${fmtCurrency(sig.target2, sig.currency)} | R:R ${calcRR(sig).toFixed(1)}R`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).catch(() => {});
   }

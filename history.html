@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>訊號追蹤 — YT Alpha Quant OS 量化終端</title>
+  <title>訊號追蹤 — YT Alpha Terminal 量化終端</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
@@ -72,6 +74,30 @@
       .hist-table th.sticky-r2, .hist-table td.sticky-r2 { position: sticky; right: 74px; background: #0d0d0d; z-index: 2; }
     }
     .factor-bar > div { height: 100%; background: #00b7eb; }
+  
+    /* === Bloomberg terminal skin (2026-12-29): pure-black surfaces, squared
+       panels with hairline borders, mono data type (IBM Plex Mono first),
+       amber-led panel headers, tighter density. Presentation only. === */
+    :root { --bb-amber: #f7a600; --bb-line: #262626; --bb-panel: #0a0a0a; }
+    html { font-size: 15px; }
+    body {
+      background: #000000 !important;
+      background-image: none !important;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang TC", "Microsoft JhengHei", monospace !important;
+    }
+    .panel, .subcard {
+      background: var(--bb-panel) !important;
+      border: 1px solid var(--bb-line) !important;
+      border-radius: 3px !important;
+      box-shadow: none !important;
+    }
+    .rounded-xl, .rounded-2xl, .rounded-lg { border-radius: 3px !important; }
+    .rounded-md { border-radius: 2px !important; }
+    .hairline-b { border-bottom: 1px solid var(--bb-line) !important; }
+    .hairline-t { border-top: 1px solid var(--bb-line) !important; }
+    h2 { color: var(--bb-amber) !important; text-transform: uppercase; letter-spacing: 0.08em; }
+    table thead th { background: #161616 !important; letter-spacing: 0.05em; }
+    table tbody td { line-height: 1.3 !important; padding-top: 0.32rem !important; padding-bottom: 0.32rem !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -80,9 +106,9 @@
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#000000]/95 backdrop-blur-md">
     <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="data:image/webp;base64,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" alt="YT Alpha Quant OS" class="h-9 w-auto shrink-0" />
+        <img src="data:image/webp;base64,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" alt="YT Alpha Terminal" class="h-9 w-auto shrink-0" />
         <div>
-          <div class="text-[13px] font-extrabold tracking-tight text-amber-400">YT Alpha Quant OS 量化終端</div>
+          <div class="text-[13px] font-extrabold tracking-tight text-amber-400">YT Alpha Terminal 量化終端</div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white">訊號追蹤</h1>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/35">SIGNAL LEDGER</span>
@@ -112,6 +138,18 @@
       </div>
     </div>
   </header>
+  <!-- Terminal function strip: real page links only -->
+  <nav class="bg-black border-b border-[#262626]">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[10px] uppercase tracking-wider">
+      <span class="text-[#f7a600] font-bold">YT &lt;GO&gt;</span>
+      <a href="./index.html" class="text-slate-400 hover:text-[#f7a600] transition">主頁 Home</a>
+      <a href="./history.html" class="text-[#f7a600] font-bold">訊號追蹤 Ledger</a>
+      <a href="./factors.html" class="text-slate-400 hover:text-[#f7a600] transition">因子實驗室 Factor</a>
+      <a href="./options.html" class="text-slate-400 hover:text-[#f7a600] transition">期權實驗室 Options</a>
+      <a href="./guide.html" class="text-slate-400 hover:text-[#f7a600] transition">使用手冊 Guide</a>
+    </div>
+  </nav>
+
 
   <main class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
 
@@ -142,7 +180,7 @@
         <div class="subcard rounded-xl p-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">勝率</p>
           <p id="sumWinRate" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
-          <p id="sumWinSub" class="text-[10px] text-slate-500">勝 <span id="sumWins" class="font-mono">—</span> / <span id="sumScored2" class="font-mono">—</span> 條（樣本數）</p>
+          <p id="sumWinSub" class="text-[10px] text-slate-500">勝 <span id="sumWins" class="font-mono">—</span> / <span id="sumScored2" class="font-mono">—</span><span id="sumWinNote"> 條（樣本數）</span></p>
         </div>
         <div class="subcard rounded-xl p-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">平均回報</p>
@@ -354,12 +392,13 @@
       });
     }
 
-    function tickerCell(record) {
+    function tickerCell(record, isNew) {
       var td = document.createElement("td");
       td.className = "sticky-l";
       var p = document.createElement("p");
       p.appendChild(txt("span", "font-mono font-bold text-white", record.ticker || "—"));
       p.appendChild(txt("span", "ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700", record.region || ""));
+      if (isNew) p.appendChild(txt("span", "ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40", "今日新訊號"));
       td.appendChild(p);
       if (record.name) td.appendChild(txt("p", "text-[11px] text-slate-500", record.name));
       return td;
@@ -423,7 +462,11 @@
       return Math.abs((Number(to) / Number(from) - 1) * 100);
     }
 
-    function renderOpen(open) {
+    function isTodayNew(record, scanDate) {
+      return !!scanDate && String(record.entered_at || "").slice(0, 10) === scanDate;
+    }
+
+    function renderOpen(open, scanDate) {
       var body = el("openBody");
       body.textContent = "";
       if (!open.length) {
@@ -434,17 +477,16 @@
         body.appendChild(tr);
         return;
       }
-      var order = { ACTIVE: 0, T1_HIT: 1, FADING: 2 };
       var sorted = open.slice().sort(function (a, b) {
-        var oa = order[a.status] != null ? order[a.status] : 3;
-        var ob = order[b.status] != null ? order[b.status] : 3;
-        if (oa !== ob) return oa - ob;
+        var na = isTodayNew(a, scanDate) ? 0 : 1;
+        var nb = isTodayNew(b, scanDate) ? 0 : 1;
+        if (na !== nb) return na - nb;
         return String(b.entered_at || "").localeCompare(String(a.entered_at || ""));
       });
       sorted.forEach(function (r) {
         var tr = document.createElement("tr");
         tr.className = "signal-row";
-        tr.appendChild(tickerCell(r));
+        tr.appendChild(tickerCell(r, isTodayNew(r, scanDate)));
         tr.appendChild(txt("td", "text-slate-300", r.strategy));
         tr.appendChild(directionCell(r));
         var st = document.createElement("td");
@@ -484,7 +526,7 @@
       if (s.scoredCount < 20) {
         el("sumWinRate").textContent = "累積中";
         el("sumWinRate").className = "mt-1 text-2xl font-bold font-mono text-white";
-        el("sumWinSub").textContent = "已完結 " + s.closedCount + " 條（樣本累積中，滿 20 條先計勝率）";
+        el("sumWinNote").textContent = " 條 · 樣本累積中（已完結 " + s.closedCount + " 條，滿 20 條先計勝率）";
       } else {
         el("sumWinRate").textContent = s.winRate === null ? "—" : fmtNum(s.winRate, 1) + "%";
         el("sumWinRate").className = "mt-1 text-2xl font-bold font-mono " + (s.winRate === null ? "text-white" : (s.winRate >= 50 ? "text-pos" : "text-neg"));
@@ -500,7 +542,7 @@
       el("sumTracking").textContent = String(counts.total);
 
       renderClosed(closed);
-      renderOpen(open);
+      renderOpen(open, String(data.last_scan_at || "").slice(0, 10));
 
       el("loadState").classList.add("hidden");
       el("content").classList.remove("hidden");
@@ -512,7 +554,15 @@
     function fetchLedger(attempt) {
       fetch("./data/signal_lifecycle.json?t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-        .then(function (data) { render(data || {}); })
+        .then(function (data) {
+          try {
+            render(data || {});
+          } catch (err) {
+            if (window.console) console.error(err);
+            el("loadStateText").textContent = "頁面渲染出錯 — 請重新整理頁面再試。";
+            el("btnRetry").classList.remove("hidden");
+          }
+        })
         .catch(function () {
           if (attempt < 2) {
             el("loadStateText").textContent = "載入中…";
