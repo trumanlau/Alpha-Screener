@@ -1786,6 +1786,22 @@ def run_scan(force_region: Optional[str] = None) -> None:
     except (Exception, SystemExit) as exc:
         print(f"[WARN] risk_panels refresh skipped: {exc}")
 
+    # Market headlines (data/headlines.json) for the dashboard band's
+    # news box: same fail-safe tail pattern as risk_panels — SEC EDGAR
+    # filings for watched US tickers plus CNBC / RTHK RSS, relevance
+    # ordered, last-good carried over when every source fails. Any
+    # failure is logged and swallowed so the scan never breaks.
+    try:
+        import news_fetch
+
+        _scanner_argv, sys.argv = sys.argv, ["news_fetch"]
+        try:
+            news_fetch.main()
+        finally:
+            sys.argv = _scanner_argv
+    except (Exception, SystemExit) as exc:
+        print(f"[WARN] news_fetch refresh skipped: {exc}")
+
     # Full daily history files (data/history/<ticker>.json): same
     # fail-safe tail pattern as risk_panels — the files ride along with
     # the scan's data/ commit, history_files.main() keeps its own
