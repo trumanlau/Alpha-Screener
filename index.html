@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alpha Quant OS v2 — HK &amp; US Precision Terminal</title>
+  <title>YT Alpha Quant OS 量化終端</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
@@ -125,15 +125,14 @@
     <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand + Live HKT Feed Clock -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-md bg-gradient-to-br from-emerald-500/20 to-cyan-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-          <i data-lucide="radar" class="w-4 h-4"></i>
-        </div>
+        <div class="w-9 h-9 rounded-md border border-dashed border-slate-700 bg-[#0a0a0a] shrink-0" title="Logo（待定）" aria-label="Logo placeholder"></div>
+        <img src="./assets/yt-avatar.webp" alt="YT" class="h-9 w-9 rounded-md object-cover border border-slate-700/80 shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="appTitle" class="text-sm font-bold tracking-tight text-white">Alpha Quant OS v2</h1>
+            <h1 id="appTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-amber-400 whitespace-nowrap">YT Alpha Quant OS 量化終端</h1>
             <span id="feedBadge" class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono tabular-nums" title="Live Hong Kong Time (UTC+8)">
               <span id="feedBadgeDot" class="w-1.5 h-1.5 rounded-full bg-cyan-400 live-dot shrink-0"></span>
-              <span id="feedBadgeText">Simulated Feed</span>
+              <span id="feedBadgeText">載入中…</span>
             </span>
           </div>
           <p id="appSubtitle" class="text-[11px] text-slate-400 truncate">HK &amp; US Quant Terminal &bull; 149-Stock Fundamentals, Spatial Radar &amp; Competition Guardrails</p>
@@ -223,6 +222,7 @@
             <span id="lblUsSessionHours" class="font-mono text-[10px]">22:30–05:00 HKT (No Pre/After-Hours)</span>
           </span>
           <span id="regimeStripBadge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono tabular-nums text-slate-300"></span>
+          <span id="regimeNote" class="hidden text-[10px] text-slate-500"></span>
           <span id="rule16Badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono tabular-nums cursor-help"></span>
           <span id="leadingBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono tabular-nums cursor-help"></span>
           <a id="opsHealthBadge" href="https://github.com/trumanlau/Alpha-Screener/issues?q=is%3Aissue+is%3Aopen+label%3Aops-ticket" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono tabular-nums transition"></a>
@@ -791,6 +791,7 @@
 
         <!-- TAB 6: Options Flow & GEX Payoff -->
         <div id="tabPanelOptions" class="hidden p-3.5 flex-1 flex flex-col gap-3">
+          <p class="text-[11px] text-slate-400 leading-relaxed">呢個分頁只睇個股嘅期權莊家對沖位（看漲牆／看跌牆／零 Gamma 翻轉點），唔出策略組合；完整期權策略（選約、盈虧圖）請去 <a href="./options.html" class="text-amber-300 underline">期權實驗室</a>。</p>
           <div id="optionsContent" class="flex-1 flex flex-col gap-3"></div>
         </div>
       </div>
@@ -850,6 +851,7 @@
       <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-1 xl:col-span-2" data-rp="yield_curve">
         <header class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold text-white">利率曲線 <span class="font-mono text-[10px] text-slate-500">2s10s</span></h3>
+          <span class="rp-asof-title font-mono text-[10px] text-slate-500"></span>
           <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
         </header>
         <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
@@ -863,6 +865,7 @@
       <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-1 xl:col-span-2" data-rp="credit_spreads">
         <header class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold text-white">信貸利差 <span class="font-mono text-[10px] text-slate-500">OAS</span></h3>
+          <span class="rp-asof-title font-mono text-[10px] text-slate-500"></span>
           <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
         </header>
         <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
@@ -876,6 +879,7 @@
       <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-2 xl:col-span-2" data-rp="breadth">
         <header class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold text-white">市寬 <span class="font-mono text-[10px] text-slate-500">BREADTH</span></h3>
+          <span class="rp-asof-title font-mono text-[10px] text-slate-500" title="市寬 = 企喺 50／200 日均線之上嘅股份比例"></span>
           <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
         </header>
         <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
@@ -889,6 +893,7 @@
       <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-2 xl:col-span-4" data-rp="rotation">
         <header class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold text-white">板塊輪動 <span class="font-mono text-[10px] text-slate-500">RRG vs SPY</span></h3>
+          <span class="rp-asof-title font-mono text-[10px] text-slate-500"></span>
           <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
         </header>
         <p class="rp-conclusion text-[15px] font-bold leading-snug text-amber-400">數據待更新</p>
@@ -902,6 +907,7 @@
       <article class="panel rounded-lg p-3 flex flex-col gap-2 md:col-span-2 xl:col-span-2" data-rp="momentum">
         <header class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold text-white">指數動量 <span class="font-mono text-[10px] text-slate-500">MOMENTUM</span></h3>
+          <span class="rp-asof-title font-mono text-[10px] text-slate-500"></span>
           <span class="rp-lamp w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
         </header>
         <p class="rp-conclusion text-[13px] font-semibold leading-snug text-slate-200">數據待更新</p>
@@ -913,6 +919,10 @@
 
     </div>
   </section>
+
+  <footer class="max-w-[1680px] w-full mx-auto px-3 sm:px-5 pb-5 text-[11px] text-slate-500">
+    資料只供參考，不構成投資建議；報價或有延遲。
+  </footer>
 
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
@@ -1117,8 +1127,8 @@
 
     const I18N = {
       en: {
-        appTitle: 'Alpha Quant OS v2',
-        feedBadge: 'Simulated Feed',
+        appTitle: 'YT Alpha Quant OS 量化終端',
+        feedBadge: 'Loading',
         appSubtitle: 'HK & US Quant Terminal • 149-Stock Fundamentals, Spatial Radar & Competition Guardrails',
         cmdK: 'Search 149+',
         autoOn: 'Auto-Alerts: ON',
@@ -1133,7 +1143,7 @@
         hkSession: 'HKEX Regular:',
         usSession: 'US Regular:',
         usSessionHours: '22:30–05:00 HKT (No Pre/After-Hours)',
-        alertThresh: 'Alert:',
+        alertThresh: 'Email Alert:',
         interval: 'Interval:',
         liveCloudPrefix: 'LIVE CLOUD',
         lastScan: 'Last Scan:',
@@ -1169,7 +1179,7 @@
         thRvol: 'RVol',
         thConv: 'Conviction',
         thRR: 'R:R',
-        thMaxBuy: 'Max Buy',
+        thMaxBuy: 'Max Buy (NAV %)',
         footerCapHtml: 'All max sizes auto-capped at <strong class="text-slate-200">20% of NAV</strong>',
         chartRvol: 'Rel Vol:',
         chartPattern: 'Pattern:',
@@ -1221,7 +1231,7 @@
         clearHistory: 'Clear History',
         fireTestAlert: 'Fire Test Alert',
         modalTitle: 'Competition Portfolio & Rule Guardrails',
-        modalSub: 'Update your actual competition numbers to recalculate all 20% max buy sizes & rule checks',
+        modalSub: 'Simulated portfolio (practice) defaults — enter your actual competition numbers to recalculate all 20% max buy sizes & rule checks',
         inputNav: 'Current NAV (HKD)',
         inputCash: 'Cash Ratio (%)',
         inputStocks: 'Individual Stocks Held (≥ 3)',
@@ -1240,7 +1250,7 @@
         violLbl: 'Violations',
         wkPrefix: 'Wk ',
         showing: (a, b) => `Showing ${a} of ${b} active setups`,
-        sizing: (cost, shares, risk, navPct) => `Max Buy: ${cost} (~${shares} sh) • Risk at SL: -${risk} (-${navPct}% NAV)`,
+        sizing: (cost, shares, risk, navPct) => `Max Buy (sim portfolio): ${cost} (~${shares} sh) • Risk at SL: -${risk} (-${navPct}% NAV)`,
         ruleDQ: 'RULE CHECK: DISQUALIFIED',
         ruleDQReason: '3/3 violations reached',
         ruleClosed: 'RULE CHECK: BLOCKED',
@@ -1289,8 +1299,8 @@
         }
       },
       zh: {
-        appTitle: 'Alpha Quant OS v2 量化終端',
-        feedBadge: '模擬行情數據',
+        appTitle: 'YT Alpha Quant OS 量化終端',
+        feedBadge: '載入中',
         appSubtitle: '港美股機構級終端 • 149 隻基本面財報、空間訊號雷達與大賽合規風控',
         cmdK: '搜尋 149+ 標的',
         autoOn: '自動預警: 開啟',
@@ -1305,7 +1315,7 @@
         hkSession: '港股盤中:',
         usSession: '美股盤中:',
         usSessionHours: '22:30–05:00 HKT (不支援盤前盤後)',
-        alertThresh: '預警門檻:',
+        alertThresh: '電郵買入提示門檻:',
         interval: '掃描頻率:',
         liveCloudPrefix: '實時雲端',
         lastScan: '上次掃描:',
@@ -1340,8 +1350,8 @@
         thPrice: '現價',
         thRvol: '量比',
         thConv: '信心評分',
-        thRR: '盈虧比',
-        thMaxBuy: '買入上限',
+        thRR: '盈虧比 R:R',
+        thMaxBuy: '買入上限 (NAV %)',
         footerCapHtml: '單一買入上限自動鎖定於<strong class="text-slate-200">總資產 20%</strong>',
         chartRvol: '量比:',
         chartPattern: '形態:',
@@ -1393,7 +1403,7 @@
         clearHistory: '清除記錄',
         fireTestAlert: '發送模擬預警',
         modalTitle: '大賽持倉狀態與合規風控',
-        modalSub: '輸入你的真實比賽數據，即時重算所有 20% 買入上限與規則檢查',
+        modalSub: '預設數字屬模擬組合（練習用）；輸入你的真實比賽數據，即時重算所有 20% 買入上限與規則檢查',
         inputNav: '目前總資產 (HKD)',
         inputCash: '現金比例 (%)',
         inputStocks: '持倉個股數量 (≥ 3 隻)',
@@ -1412,7 +1422,7 @@
         violLbl: '違規',
         wkPrefix: '第',
         showing: (a, b) => `顯示 ${a} / ${b} 個活躍買入信號`,
-        sizing: (cost, shares, risk, navPct) => `買入上限: ${cost} (約 ${shares} 股) • 止損最大風險: -${risk} (-${navPct}% 總資產)`,
+        sizing: (cost, shares, risk, navPct) => `買入上限（模擬組合）: ${cost} (約 ${shares} 股) • 止損最大風險: -${risk} (-${navPct}% 總資產)`,
         ruleDQ: '合規檢查: 已取消資格',
         ruleDQReason: '累計違規已達 3/3 次',
         ruleClosed: '合規檢查: 禁止交易',
@@ -1528,6 +1538,7 @@
     // =========================================================================
     // 2. APPLICATION STATE & STORAGE
     // =========================================================================
+    // Simulated practice-portfolio defaults — labelled 模擬組合（練習用）in the UI.
     const DEFAULT_PORTFOLIO = {
       nav: 1042500,
       cashPct: 28,
@@ -1542,7 +1553,7 @@
         const l = localStorage.getItem('alpha_comp_lang_v1');
         if (l === 'zh' || l === 'en') return l;
       } catch (e) {}
-      return 'en';
+      return 'zh';
     }
     function saveLang(l) {
       try { localStorage.setItem('alpha_comp_lang_v1', l); } catch (e) {}
@@ -1915,6 +1926,13 @@
           const vixStr = mr.vix ? ` • VIX ${mr.vix}` : '';
           regBadge.textContent = `US: ${mr.US || '--'} • HK: ${mr.HK || '--'}${vixStr}`;
           regBadge.classList.remove('hidden');
+          const regNote = document.getElementById('regimeNote');
+          if (regNote) {
+            regNote.textContent = state.lang === 'zh'
+              ? '（左邊係趨勢方向，同上方橫額嘅調整風險分數係兩回事）'
+              : '(trend direction — not the correction-risk score in the banner above)';
+            regNote.classList.remove('hidden');
+          }
         }
       }
 
@@ -2127,7 +2145,9 @@
       };
 
       const wkLabel = state.lang === 'zh' ? `第${p.week}週` : `Wk ${p.week}`;
+      const simTag = `<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-semibold bg-slate-800/70 text-slate-300 border-slate-600/70"><i data-lucide="flask-conical" class="w-3.5 h-3.5 shrink-0"></i><span>${state.lang === 'zh' ? '模擬組合（練習用）' : 'SIMULATED PORTFOLIO (PRACTICE)'}</span></div>`;
       document.getElementById('guardrailBar').innerHTML = [
+        simTag,
         badge('trending-up', `${t('navLbl')}: ${fmtHKDInt(p.nav)} (${retSign}${retPct.toFixed(2)}%)`, retPct >= 0 ? 'emerald' : 'rose'),
         badge(cashOk ? 'check-circle-2' : 'alert-triangle', `${t('cashLbl')}: ${p.cashPct}% (${p.week > 2 ? '≤50%' : wkLabel})`, cashOk ? 'emerald' : 'rose'),
         badge(stocksOk ? 'check-circle-2' : 'alert-triangle', `${t('stocksLbl')}: ${p.stockCount}${state.lang === 'zh' ? '隻' : ''} (≥3)`, stocksOk ? 'emerald' : 'rose'),
@@ -2160,12 +2180,11 @@
     function renderTable() {
       const list = getFilteredSignals();
       const tbody = document.getElementById('signalsTableBody');
-      const { cap20 } = getMaxBuyHKD();
 
       if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">${t('noSignals')}</td></tr>`;
       } else {
-        tbody.innerHTML = list.map(sig => {
+        const rowHtml = sig => {
           const isSelected = sig.id === state.selectedId || sig.ticker === state.selectedId;
           const conv = convictionStyle(sig.conviction);
           const rr = calcRR(sig).toFixed(1);
@@ -2220,9 +2239,24 @@
               </span>
             </td>
             <td class="py-2 px-1.5 text-right font-mono tabular-nums text-[11px] font-semibold text-cyan-300 whitespace-nowrap">${rr}R</td>
-            <td class="py-2 pl-1.5 pr-3 text-right font-mono tabular-nums text-[11px] text-slate-200 font-semibold whitespace-nowrap">${fmtHKDInt(cap20)}</td>
+            <td class="py-2 pl-1.5 pr-3 text-right font-mono tabular-nums text-[11px] text-slate-200 font-semibold whitespace-nowrap">NAV 20%</td>
           </tr>`;
-        }).join('');
+        };
+        const isSellRow = s => s.strategy === 'SELL Warning' || s.strategy === 'HK Bear CBBC';
+        const isWatchRow = s => s.strategy === 'Watch Radar';
+        const groupHeader = (label, cls) => `<tr><td colspan="7" class="py-1.5 pl-3 pr-3 text-[10px] font-bold uppercase tracking-wider ${cls}">${label}</td></tr>`;
+        if (state.filterStrategy === 'ALL') {
+          const full = list.filter(s => !isSellRow(s) && !isWatchRow(s));
+          const watch = list.filter(isWatchRow);
+          const sells = list.filter(isSellRow);
+          const parts = [];
+          if (full.length) parts.push(groupHeader(state.lang === 'zh' ? '正式訊號（已過入場線）' : 'SIGNALS (ABOVE ENTRY LINE)', 'text-emerald-300 bg-emerald-500/5'), full.map(rowHtml).join(''));
+          if (watch.length) parts.push(groupHeader(state.lang === 'zh' ? '觀察名單 · 未達入場標準（Watch Radar）' : 'WATCHLIST · BELOW ENTRY STANDARD (WATCH RADAR)', 'text-slate-300 bg-slate-500/5'), watch.map(rowHtml).join(''));
+          if (sells.length) parts.push(groupHeader(state.lang === 'zh' ? '賣出預警（方向相反：減倉／避險，唔係買入訊號）' : 'SELL WARNINGS (OPPOSITE DIRECTION: TRIM / HEDGE — NOT BUY SIGNALS)', 'text-rose-300 bg-rose-500/5'), sells.map(rowHtml).join(''));
+          tbody.innerHTML = parts.join('');
+        } else {
+          tbody.innerHTML = list.map(rowHtml).join('');
+        }
       }
 
       document.getElementById('tableSummary').textContent = t('showing')(list.length, state.signals.length);
@@ -3350,6 +3384,20 @@
       b.style.background = active ? "rgba(247,166,0,0.10)" : "transparent";
       return b;
     }
+    function bizDaysOld(dateStr) {
+      var d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return 0;
+      var now = new Date();
+      now.setHours(0, 0, 0, 0);
+      var days = 0;
+      var cur = new Date(d.getTime());
+      while (cur < now) {
+        cur.setDate(cur.getDate() + 1);
+        var dow = cur.getDay();
+        if (dow !== 0 && dow !== 6) days++;
+      }
+      return days;
+    }
     function setPanel(key, panel) {
       var card = document.querySelector('[data-rp="' + key + '"]');
       if (!card) return null;
@@ -3365,6 +3413,13 @@
       if (panel.conclusion) conc.textContent = panel.conclusion;
       if (panel.source) src.textContent = panel.source;
       if (panel.as_of) asof.textContent = "截至 " + panel.as_of;
+      var titleAsof = card.querySelector(".rp-asof-title");
+      if (titleAsof && panel.as_of) {
+        var stale = bizDaysOld(panel.as_of) > 3;
+        titleAsof.textContent = (stale ? "⚠ " : "") + panel.as_of;
+        titleAsof.style.color = stale ? "#f7a600" : "";
+        titleAsof.style.fontWeight = stale ? "700" : "";
+      }
       return card.querySelector(".rp-body");
     }
     function bigValue(body, value, unit, sub) {

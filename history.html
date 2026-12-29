@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>訊號追蹤 — HK &amp; US Alpha Screener</title>
+  <title>訊號追蹤 — YT Alpha Quant OS 量化終端</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
@@ -66,6 +66,11 @@
     .hist-table tbody tr.signal-row:hover { background: rgba(0,183,235,0.05); }
     .hist-table tr.detail-row td { background: rgba(16,16,16,0.85); cursor: default; }
     .factor-bar { height: 5px; border-radius: 9999px; background: rgba(58,58,58,0.8); overflow: hidden; }
+    @media (max-width: 768px) {
+      .hist-table th.sticky-l, .hist-table td.sticky-l { position: sticky; left: 0; background: #0d0d0d; z-index: 2; }
+      .hist-table th.sticky-r, .hist-table td.sticky-r { position: sticky; right: 0; background: #0d0d0d; z-index: 2; }
+      .hist-table th.sticky-r2, .hist-table td.sticky-r2 { position: sticky; right: 74px; background: #0d0d0d; z-index: 2; }
+    }
     .factor-bar > div { height: 100%; background: #00b7eb; }
   </style>
 </head>
@@ -75,10 +80,10 @@
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#000000]/95 backdrop-blur-md">
     <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="./index.html" class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-500/40 flex items-center justify-center text-violet-300">
-          <i data-lucide="history" class="w-4 h-4"></i>
-        </a>
+        <div class="w-9 h-9 rounded-md border border-dashed border-slate-700 bg-[#0a0a0a] shrink-0" title="Logo（待定）"></div>
+        <img src="./assets/yt-avatar.webp" alt="YT" class="h-9 w-9 rounded-md object-cover border border-slate-700/80 shrink-0" />
         <div>
+          <div class="text-[13px] font-extrabold tracking-tight text-amber-400">YT Alpha Quant OS 量化終端</div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white">訊號追蹤</h1>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/35">SIGNAL LEDGER</span>
@@ -114,6 +119,7 @@
     <section class="panel rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
       <span class="inline-flex items-center gap-1.5 text-slate-300 font-semibold"><i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i>記錄範圍</span>
       <span>訊號台賬由 <span class="text-slate-200 font-mono">2026-12-22</span> 起記錄，此前發出嘅訊號冇回補。</span>
+      <span class="text-slate-300">所有訊號記錄永久保留，只會增加，不會刪除。</span>
       <span>最後掃描：<span id="lastScanAt" class="font-mono text-slate-300">—</span></span>
       <span class="text-amber-300/90">樣本尚細，摘要數字只係記錄，唔代表統計顯著。</span>
     </section>
@@ -136,7 +142,7 @@
         <div class="subcard rounded-xl p-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">勝率</p>
           <p id="sumWinRate" class="mt-1 text-2xl font-bold font-mono text-white">—</p>
-          <p class="text-[10px] text-slate-500">勝 <span id="sumWins" class="font-mono">—</span> / <span id="sumScored2" class="font-mono">—</span> 條（樣本數）</p>
+          <p id="sumWinSub" class="text-[10px] text-slate-500">勝 <span id="sumWins" class="font-mono">—</span> / <span id="sumScored2" class="font-mono">—</span> 條（樣本數）</p>
         </div>
         <div class="subcard rounded-xl p-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">平均回報</p>
@@ -173,7 +179,7 @@
                 <th>股票</th><th>策略</th><th>方向</th>
                 <th>入場日期</th><th>入場價</th><th>入場分數</th>
                 <th>離場日期</th><th>離場價</th><th>離場原因</th>
-                <th>回報</th><th>R 倍數</th>
+                <th class="sticky-r2">回報</th><th class="sticky-r">R 倍數</th>
               </tr>
             </thead>
             <tbody id="closedBody"></tbody>
@@ -193,7 +199,7 @@
               <tr>
                 <th>股票</th><th>策略</th><th>方向</th><th>狀態</th>
                 <th>入場日期</th><th>入場價</th><th>入場分數</th>
-                <th>現價（最後觀察）</th><th>暫時回報</th>
+                <th>現價（最後觀察）</th><th class="sticky-r">暫時回報</th>
                 <th>最大有利 / 不利</th><th>距止蝕</th><th>距目標一</th>
               </tr>
             </thead>
@@ -204,6 +210,10 @@
 
     </div>
   </main>
+
+  <footer class="max-w-[1440px] mx-auto px-4 pb-6 text-[11px] text-slate-500">
+    資料只供參考，不構成投資建議；報價或有延遲。
+  </footer>
 
   <script src="./js/lifecycle_stats.js"></script>
   <script>
@@ -346,6 +356,7 @@
 
     function tickerCell(record) {
       var td = document.createElement("td");
+      td.className = "sticky-l";
       var p = document.createElement("p");
       p.appendChild(txt("span", "font-mono font-bold text-white", record.ticker || "—"));
       p.appendChild(txt("span", "ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700", record.region || ""));
@@ -388,9 +399,9 @@
         tr.appendChild(txt("td", "font-mono text-slate-300", fmtDate(r.closed_at)));
         tr.appendChild(txt("td", "font-mono text-slate-200", fmtPrice(r.exit_price)));
         tr.appendChild(txt("td", "text-slate-300", LS.EXIT_REASON_LABELS[r.exit_reason] || r.exit_reason || "—"));
-        var ret = txt("td", "font-mono font-bold " + pnlClass(r.return_pct), fmtPct(r.return_pct, true));
+        var ret = txt("td", "font-mono font-bold sticky-r2 " + pnlClass(r.return_pct), fmtPct(r.return_pct, true));
         tr.appendChild(ret);
-        tr.appendChild(txt("td", "font-mono font-bold " + pnlClass(r.r_multiple), fmtR(r.r_multiple)));
+        tr.appendChild(txt("td", "font-mono font-bold sticky-r " + pnlClass(r.r_multiple), fmtR(r.r_multiple)));
         var detail = detailRow(r, 11);
         body.appendChild(tr);
         body.appendChild(detail);
@@ -447,7 +458,7 @@
         priceTd.appendChild(txt("p", "text-[10px] text-slate-500 font-mono", fmtDateTime(r.last_price_at)));
         tr.appendChild(priceTd);
         var prov = LS.returnPctAt(r, r.last_price);
-        tr.appendChild(txt("td", "font-mono font-bold " + pnlClass(prov), fmtPct(prov, true)));
+        tr.appendChild(txt("td", "font-mono font-bold sticky-r " + pnlClass(prov), fmtPct(prov, true)));
         var mm = document.createElement("td");
         mm.appendChild(txt("p", "font-mono " + pnlClass(r.max_favourable_pct), fmtPct(r.max_favourable_pct, true)));
         mm.appendChild(txt("p", "font-mono " + pnlClass(r.max_adverse_pct), fmtPct(r.max_adverse_pct, true)));
@@ -470,8 +481,14 @@
       el("lastScanAt").textContent = fmtDateTime(data.last_scan_at);
       el("sumClosed").textContent = String(s.closedCount);
       el("sumScored").textContent = String(s.scoredCount);
-      el("sumWinRate").textContent = s.winRate === null ? "—" : fmtNum(s.winRate, 1) + "%";
-      el("sumWinRate").className = "mt-1 text-2xl font-bold font-mono " + (s.winRate === null ? "text-white" : (s.winRate >= 50 ? "text-pos" : "text-neg"));
+      if (s.scoredCount < 20) {
+        el("sumWinRate").textContent = "累積中";
+        el("sumWinRate").className = "mt-1 text-2xl font-bold font-mono text-white";
+        el("sumWinSub").textContent = "已完結 " + s.closedCount + " 條（樣本累積中，滿 20 條先計勝率）";
+      } else {
+        el("sumWinRate").textContent = s.winRate === null ? "—" : fmtNum(s.winRate, 1) + "%";
+        el("sumWinRate").className = "mt-1 text-2xl font-bold font-mono " + (s.winRate === null ? "text-white" : (s.winRate >= 50 ? "text-pos" : "text-neg"));
+      }
       el("sumWins").textContent = String(s.wins);
       el("sumScored2").textContent = String(s.scoredCount);
       el("sumAvgReturn").textContent = fmtPct(s.avgReturn, true);

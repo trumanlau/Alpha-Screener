@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Factor Lab — HK &amp; US Alpha Screener</title>
+  <title>因子實驗室 — YT Alpha Quant OS 量化終端</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
@@ -68,10 +68,10 @@
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#000000]/95 backdrop-blur-md">
     <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="./index.html" class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
-          <i data-lucide="flask-conical" class="w-4 h-4"></i>
-        </a>
+        <div class="w-9 h-9 rounded-md border border-dashed border-slate-700 bg-[#0a0a0a] shrink-0" title="Logo（待定）"></div>
+        <img src="./assets/yt-avatar.webp" alt="YT" class="h-9 w-9 rounded-md object-cover border border-slate-700/80 shrink-0" />
         <div>
+          <div class="text-[13px] font-extrabold tracking-tight text-amber-400">YT Alpha Quant OS 量化終端</div>
           <div class="flex items-center gap-2">
             <h1 id="pageTitle" class="text-sm sm:text-base font-bold text-white">多因子量化選股實驗室</h1>
             <span id="updatedBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">DAILY AUTO</span>
@@ -85,6 +85,10 @@
           <button id="btnZh" type="button" class="px-2 py-1 rounded-md bg-emerald-600 text-white cursor-pointer">繁中</button>
           <button id="btnEn" type="button" class="px-2 py-1 rounded-md text-slate-400 hover:text-white cursor-pointer">EN</button>
         </div>
+        <a href="./history.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 border border-violet-500/30 transition">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          <span>訊號追蹤</span>
+        </a>
         <a href="./options.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/12 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition">
           <i data-lucide="zap" class="w-3.5 h-3.5"></i>
           <span>期權實驗室</span>
@@ -102,6 +106,11 @@
   </header>
 
   <main class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+
+    <!-- Sandbox notice (E1) -->
+    <section class="rounded-xl px-4 py-3 border border-amber-500/35 bg-amber-500/5 text-xs text-amber-200 leading-relaxed">
+      🧪 <strong>沙盒工具：</strong>呢度嘅綜合分同排名係因子實驗室自己嘅計算（AI 自動配比或你自訂權重嘅結果），同主頁訊號嘅 ML 信心評分無關，亦唔會影響主頁訊號。
+    </section>
 
     <!-- Mode Switch + AI Auto-Pilot Explanation Banner -->
     <section class="panel rounded-xl p-4 sm:p-5 space-y-4">
@@ -203,15 +212,19 @@
 
   </main>
 
+  <footer class="max-w-[1440px] mx-auto px-4 pb-6 text-[11px] text-slate-500">
+    資料只供參考，不構成投資建議；報價或有延遲。
+  </footer>
+
   <script>
     const FACTOR_KEYS = ['momentum', 'trend', 'low_vol', 'volume', 'quality', 'value'];
     const FACTOR_META = {
-      momentum: { zh: '動能 Momentum', en: 'Momentum', color: 'text-emerald-300' },
-      trend:    { zh: '趨勢 Trend',    en: 'Trend',    color: 'text-cyan-300' },
-      low_vol:  { zh: '低波動 Low-Vol',en: 'Low-Vol',  color: 'text-amber-300' },
-      volume:   { zh: '量能 Volume',   en: 'Volume',   color: 'text-sky-300' },
-      quality:  { zh: '基本面體質 Quality', en: 'Quality & Growth', color: 'text-indigo-300' },
-      value:    { zh: '估值便宜度 Value',   en: 'Valuation',        color: 'text-purple-300' }
+      momentum: { zh: '動能 Momentum', en: 'Momentum', color: 'text-emerald-300', dzh: '近期股價升勢強弱 — 高分 = 升勢強', den: 'Recent price strength — high = strong uptrend' },
+      trend:    { zh: '趨勢 Trend',    en: 'Trend',    color: 'text-cyan-300', dzh: '股價企喺中長線均線之上嘅程度 — 高分 = 趨勢向上', den: 'Price vs medium/long-term averages — high = uptrend intact' },
+      low_vol:  { zh: '低波動 Low-Vol',en: 'Low-Vol',  color: 'text-amber-300', dzh: '股價波動大小 — 高分 = 波動細、走勢穩', den: 'Price volatility — high = calmer, steadier moves' },
+      volume:   { zh: '量能 Volume',   en: 'Volume',   color: 'text-sky-300', dzh: '成交量相對平時嘅放大程度 — 高分 = 量能活躍', den: 'Trading volume vs its norm — high = active volume' },
+      quality:  { zh: '基本面體質 Quality', en: 'Quality & Growth', color: 'text-indigo-300', dzh: '盈利、成長、ROE 等基本面 — 高分 = 體質好', den: 'Earnings, growth, ROE — high = stronger fundamentals' },
+      value:    { zh: '估值便宜度 Value',   en: 'Valuation',        color: 'text-purple-300', dzh: '相對估值平貴 — 高分 = 估值偏平', den: 'Relative valuation — high = cheaper vs peers' }
     };
     const PRESETS = {
       balanced:  { momentum: 20, trend: 20, low_vol: 15, volume: 10, quality: 25, value: 10 },
@@ -266,6 +279,7 @@
             <span class="font-mono font-bold text-white">${pct}%</span>
           </div>
           <input type="range" min="0" max="50" step="5" value="${raw}" data-fkey="${k}" ${disabled ? 'disabled' : ''} class="factor-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+          <p class="text-[10px] text-slate-500 leading-snug mt-1">${st.lang === 'zh' ? FACTOR_META[k].dzh : FACTOR_META[k].den}</p>
         </div>`;
       }).join('');
 
@@ -357,7 +371,7 @@
 
       document.getElementById('countBadge').textContent = `(${scored.length} stocks)`;
       if (scored.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" class="py-10 text-center text-slate-400">${st.lang === 'zh' ? '沒有符合條件的標的' : 'No matching stocks'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-10 text-center text-slate-400">${st.lang === 'zh' ? '沒有符合目前篩選條件的標的 — 試下放寬地區、搜尋字或取消「僅顯示今日有訊號」。' : 'No stocks match the current filters — try widening the region/search or turning off Live Signals Only.'}</td></tr>`;
         return;
       }
 

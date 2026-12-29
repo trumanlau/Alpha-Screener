@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alpha Options Lab — HK &amp; US Alpha Screener</title>
+  <title>期權實驗室 — YT Alpha Quant OS 量化終端</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* Bloomberg terminal theme — palette remap only (presentation, no logic) */
@@ -132,12 +132,10 @@
   <header class="sticky top-0 z-30 glass-header">
     <div class="max-w-[1540px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="./index.html" class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/20 via-cyan-500/20 to-emerald-500/20 border border-cyan-500/45 flex items-center justify-center text-cyan-300 shrink-0 shadow-[0_0_16px_rgba(0,183,235,0.22)]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
-          </svg>
-        </a>
+        <div class="w-9 h-9 rounded-md border border-dashed border-slate-700 bg-[#0a0a0a] shrink-0" title="Logo（待定）"></div>
+        <img src="./assets/yt-avatar.webp" alt="YT" class="h-9 w-9 rounded-md object-cover border border-slate-700/80 shrink-0" />
         <div>
+          <div class="text-[13px] font-extrabold tracking-tight text-amber-400">YT Alpha Quant OS 量化終端</div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="hdrTitle" class="text-sm sm:text-base font-bold tracking-tight text-white">Alpha 期權策略實驗室</h1>
             <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-mono tabular">
@@ -146,6 +144,7 @@
             </span>
           </div>
           <p id="hdrSub" class="text-xs text-slate-400 mt-0.5">美股機構級期權分析（GEX 看漲跌牆 / 最大痛點 / IV-HV / ±1σ 機率錐）× 100% 有限風險自動選約</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">定位：本頁係期權<strong class="text-slate-300">策略</strong>實驗室 — 睇策略組合、選約同盈虧圖；主頁個股分頁嘅「期權 GEX」只睇莊家對沖位（看漲牆／看跌牆／零 Gamma），唔出策略組合，兩者唔同。</p>
         </div>
       </div>
 
@@ -170,6 +169,9 @@
         <a href="./factors.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v6l-4 9a1 1 0 00.9 1.5h10.2a1 1 0 00.9-1.5l-4-9V3"/></svg>
           <span id="navFactors">因子實驗室</span>
+        </a>
+        <a href="./history.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 border border-violet-500/35 transition">
+          <span>訊號追蹤</span>
         </a>
         <a href="./guide.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
@@ -249,6 +251,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <h2 id="pnlTitle" class="text-sm font-bold text-white">互動式盈虧結構圖（P&amp;L Payoff Studio）</h2>
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">互動計算器，自行輸入參數</span>
               </div>
               <p id="pnlSub" class="text-xs text-slate-400 mt-0.5">滑鼠移動查看任意到期價盈虧 • 拖動時間軸觀察「今日 T+0 理論曲線」隨時間價值 (Theta) 的變化</p>
             </div>
@@ -316,6 +319,10 @@
       <span class="font-mono text-slate-500">0 Token • Automated Daily Chain Engine</span>
     </footer>
   </main>
+
+  <footer class="max-w-[1540px] mx-auto px-3 sm:px-5 pb-6 text-[11px] text-slate-500">
+    資料只供參考，不構成投資建議；報價或有延遲。
+  </footer>
 
   <script>
     // =========================================================================

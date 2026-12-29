@@ -1383,6 +1383,7 @@ function renderAlertFeed() {
     <div class="subcard rounded-md p-2.5 space-y-1.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
+          ${(a.test || /TEST|\(Sim\)/.test(a.channel || '')) ? '<span class="px-1 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] font-bold">TEST</span>' : ''}
           <span class="font-bold font-mono text-xs text-white">${escHtml(a.ticker)}</span>
           <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${strategyBadgeClass(a.strategy)}">${escHtml(t('strategies')[a.strategy] || a.strategy)}</span>
         </div>
@@ -1408,6 +1409,12 @@ function renderAlertFeed() {
 function triggerSimulatedAlert() {
   const item = LIVE_ALERT_POOL[state.simIndex % LIVE_ALERT_POOL.length];
   state.simIndex += 1;
+  // TEST alerts must look like tests and quote today's live price when the
+  // ticker has a live signal — never the pool's stale sample price.
+  const live = (state.signals || []).find(x => x.ticker === item.ticker);
+  const px = live ? live.price : item.price;
+  const sl = live ? live.stopLoss : item.stopLoss;
+  const t1 = live ? live.target1 : item.target1;
   const nowStr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Hong_Kong', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' HKT';
   const alertObj = {
     id: `sim-${Date.now()}`,
@@ -1415,25 +1422,26 @@ function triggerSimulatedAlert() {
     ticker: item.ticker,
     strategy: item.strategy,
     conviction: item.conviction,
-    price: fmtCurrency(item.price, item.currency),
-    stop: fmtCurrency(item.stopLoss, item.currency),
-    target: fmtCurrency(item.target1, item.currency),
-    channel: 'Telegram + Discord (Sim)',
+    price: fmtCurrency(px, item.currency),
+    stop: fmtCurrency(sl, item.currency),
+    target: fmtCurrency(t1, item.currency),
+    channel: 'TEST · Dashboard (Sim)',
+    test: true,
     unread: true
   };
   state.alerts.unshift(alertObj);
   renderAlertFeed();
   showToast(
-    `${item.ticker} • ${t('strategies')[item.strategy] || item.strategy} (${item.conviction}/10)`,
+    `TEST ${item.ticker} • ${t('strategies')[item.strategy] || item.strategy} (${item.conviction}/10)`,
     `${alertObj.price} | SL ${alertObj.stop} | T1 ${alertObj.target}`,
-    'emerald'
+    'amber'
   );
 }
 
 function copySelectedTradePlan() {
   const sig = resolveTickerContext(state.selectedId);
   if (!sig) return;
-  const text = `[Alpha Quant OS v2] ${sig.ticker} (${sig.strategy}) | Spot ${fmtCurrency(sig.price, sig.currency)} | Entry ${fmtCurrency(sig.entryLow, sig.currency)}-${fmtCurrency(sig.entryHigh, sig.currency)} | SL ${fmtCurrency(sig.stopLoss, sig.currency)} | T1 ${fmtCurrency(sig.target1, sig.currency)} | T2 ${fmtCurrency(sig.target2, sig.currency)} | R:R ${calcRR(sig).toFixed(1)}R`;
+  const text = `[YT Alpha Quant OS 量化終端] ${sig.ticker} (${sig.strategy}) | Spot ${fmtCurrency(sig.price, sig.currency)} | Entry ${fmtCurrency(sig.entryLow, sig.currency)}-${fmtCurrency(sig.entryHigh, sig.currency)} | SL ${fmtCurrency(sig.stopLoss, sig.currency)} | T1 ${fmtCurrency(sig.target1, sig.currency)} | T2 ${fmtCurrency(sig.target2, sig.currency)} | R:R ${calcRR(sig).toFixed(1)}R`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).catch(() => {});
   }
