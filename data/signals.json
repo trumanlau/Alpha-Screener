@@ -1,5 +1,5 @@
 {
-  "updated_at_hkt": "2026-12-31 22:45 HKT",
+  "updated_at_hkt": "2026-12-31 23:01 HKT",
   "active_regions": [
     "HK",
     "US"
@@ -9,25 +9,25 @@
   "market_regime": {
     "US": "DEEP BEAR",
     "HK": "DEEP BEAR",
-    "vix": 17.62
+    "vix": 18.17
   },
   "market_risk": {
     "US": {
-      "score": 70,
-      "level": "RED",
-      "breadth50": 41.2,
+      "score": 53,
+      "level": "AMBER",
+      "breadth50": 42.3,
       "reasons_en": [
-        "Index < 20-EMA",
         "Index < 50-SMA",
-        "Weak breadth (41% > 50-SMA)"
+        "Weak breadth (42% > 50-SMA)",
+        "Rising VIX (18.2)"
       ],
       "reasons_zh": [
-        "指數跌穿 20-EMA",
         "指數跌穿 50 日線",
-        "市寬轉弱 (41% 高於50日線)"
+        "市寬轉弱 (42% 高於50日線)",
+        "VIX 偏高 (18.2)"
       ],
-      "action_en": "CORRECTION WARNING — Trim weak longs, tighten stops, hold defensive cash (40-50%)",
-      "action_zh": "大市調整預警 — 減持弱勢多單、收緊止損，保持防禦性現金 (40-50%)"
+      "action_en": "CAUTION — Pullback risk rising; lock profits on extended winners & avoid chasing",
+      "action_zh": "警戒信號 — 回調風險升溫；逢高鎖定利潤，切勿追高"
     },
     "HK": {
       "score": 35,
@@ -48,8 +48,8 @@
   "rule_of_16": {
     "prev_vix": 16.82,
     "exp_move_pct": 1.05,
-    "spy_ret1_pct": -0.56,
-    "z_sigma": -0.53,
+    "spy_ret1_pct": -0.36,
+    "z_sigma": -0.35,
     "state": "NOISE",
     "direction": "DOWN",
     "hint_en": "Inside priced-in 1-day options range (VIX/16) — normal intraday noise, stick to your plan.",
@@ -57,14 +57,14 @@
   },
   "leading_indicators": {
     "level": "CALM",
-    "vix_ratio": 0.922,
-    "vix_ratio_chg5": 0.103,
-    "vix3m": 19.12,
+    "vix_ratio": 0.912,
+    "vix_ratio_chg5": 0.094,
+    "vix3m": 19.92,
     "vix_inverted": false,
     "vix_early_spike": false,
     "credit_stress": false,
     "credit_below50": false,
-    "credit_ret10_pct": 1.95,
+    "credit_ret10_pct": 1.98,
     "triggers_en": [],
     "triggers_zh": [],
     "hint_en": "Options term structure (VIX/VIX3M) and high-yield credit (HYG/IEF) are both calm.",
@@ -88,15 +88,15 @@
       "instrumentType": "STOCK",
       "sector": "Megacap Tech",
       "strategy": "RS Pullback",
-      "patternName": "RS Leader Dip (RS +9.5%, RSI2 4)",
-      "patternName_zh": "強勢領漲股回踩 (相對強弱 +9.5%，RSI2 4)",
-      "signalTime": "22:45 HKT",
-      "price": 697.8,
-      "changePct": -1.05,
-      "rvol": 0.06,
+      "patternName": "RS Leader Dip (RS +9.7%, RSI2 4)",
+      "patternName_zh": "強勢領漲股回踩 (相對強弱 +9.7%，RSI2 4)",
+      "signalTime": "23:01 HKT",
+      "price": 699.81,
+      "changePct": -0.76,
+      "rvol": 0.09,
       "conviction": 7.1,
-      "mlWinProb": 64.6,
-      "expectedRetPct": 0.53,
+      "mlWinProb": 64.7,
+      "expectedRetPct": 0.55,
       "factors": [
         {
           "label": "Market Regime & VIX",
@@ -108,133 +108,122 @@
         },
         {
           "label": "Relative Strength",
-          "score": 8.1
+          "score": 8.2
         },
         {
           "label": "Trend Quality",
           "score": 9.3
         }
       ],
-      "entryLow": 693.62,
-      "entryHigh": 701.99,
-      "entryNote": "Outperforming leader (RS +9.5%) dipping to 10-EMA (708.45)",
-      "entryNote_zh": "跑贏大市領漲股 (RS +9.5%) 回踩 10-EMA (708.45) 低吸窗口",
-      "stopLoss": 656.66,
-      "stopRule": "2.0x ATR volatility floor (-5.90%)",
-      "stopRule_zh": "2.0 倍 ATR 波幅底線止損 (-5.90%)",
-      "target1": 738.95,
-      "target2": 800.67,
-      "exitRule": "Trim 60% on close > 5-EMA (711.29) & move SL to BE; trail 40% to T2 / 10-EMA (max 9-10d)",
-      "exitRule_zh": "收市站上 5-EMA (711.29) 先止盈 60% 並推保本；餘倉看 T2 或 10-EMA 追蹤",
-      "rsi": 54.6,
-      "thesis": "Strong institutional leader (20D RS +9.5%, 60D -5.5%) above 50/200-SMA with brief RSI(2)=4 dip.",
-      "thesis_zh": "機構強勢領漲股 (20日跑贏大市 +9.5%，60日 -5.5%) 穩守 50/200 日線，短線 RSI(2)=4 回踩買點。",
+      "entryLow": 695.61,
+      "entryHigh": 704.01,
+      "entryNote": "Outperforming leader (RS +9.7%) dipping to 10-EMA (708.81)",
+      "entryNote_zh": "跑贏大市領漲股 (RS +9.7%) 回踩 10-EMA (708.81) 低吸窗口",
+      "stopLoss": 658.67,
+      "stopRule": "2.0x ATR volatility floor (-5.88%)",
+      "stopRule_zh": "2.0 倍 ATR 波幅底線止損 (-5.88%)",
+      "target1": 740.95,
+      "target2": 802.66,
+      "exitRule": "Trim 60% on close > 5-EMA (711.96) & move SL to BE; trail 40% to T2 / 10-EMA (max 9-10d)",
+      "exitRule_zh": "收市站上 5-EMA (711.96) 先止盈 60% 並推保本；餘倉看 T2 或 10-EMA 追蹤",
+      "rsi": 55.2,
+      "thesis": "Strong institutional leader (20D RS +9.7%, 60D -5.2%) above 50/200-SMA with brief RSI(2)=4 dip.",
+      "thesis_zh": "機構強勢領漲股 (20日跑贏大市 +9.7%，60日 -5.2%) 穩守 50/200 日線，短線 RSI(2)=4 回踩買點。",
       "patternType": "pullback",
       "seed": 295,
       "bars": [
         {
           "idx": 0,
-          "ts": 1798558200,
-          "open": 727.56,
-          "high": 728.17,
-          "low": 726.5,
-          "close": 727.36,
-          "vol": 0.63,
-          "ema20": 728.77,
-          "sma50": 730.85
-        },
-        {
-          "idx": 1,
           "ts": 1798559100,
           "open": 727.36,
           "high": 727.48,
           "low": 725.07,
           "close": 725.28,
-          "vol": 0.56,
+          "vol": 0.55,
           "ema20": 728.44,
           "sma50": 730.85
         },
         {
-          "idx": 2,
+          "idx": 1,
           "ts": 1798560000,
           "open": 725.23,
           "high": 726.0,
           "low": 724.68,
           "close": 725.13,
-          "vol": 0.6,
+          "vol": 0.59,
           "ema20": 728.12,
           "sma50": 730.85
         },
         {
-          "idx": 3,
+          "idx": 2,
           "ts": 1798560900,
           "open": 724.91,
           "high": 726.52,
           "low": 724.91,
           "close": 726.25,
-          "vol": 0.48,
+          "vol": 0.47,
           "ema20": 727.94,
           "sma50": 730.85
         },
         {
-          "idx": 4,
+          "idx": 3,
           "ts": 1798561800,
           "open": 726.26,
           "high": 726.41,
           "low": 725.49,
           "close": 726.01,
-          "vol": 0.42,
+          "vol": 0.41,
           "ema20": 727.76,
           "sma50": 730.85
         },
         {
-          "idx": 5,
+          "idx": 4,
           "ts": 1798562700,
           "open": 726.09,
           "high": 726.64,
           "low": 725.1,
           "close": 725.36,
-          "vol": 0.66,
+          "vol": 0.65,
           "ema20": 727.53,
           "sma50": 730.85
         },
         {
-          "idx": 6,
+          "idx": 5,
           "ts": 1798563600,
           "open": 725.39,
           "high": 725.45,
           "low": 724.34,
           "close": 724.78,
-          "vol": 0.46,
+          "vol": 0.45,
           "ema20": 727.27,
           "sma50": 730.48
         },
         {
-          "idx": 7,
+          "idx": 6,
           "ts": 1798564500,
           "open": 724.84,
           "high": 725.5,
           "low": 723.85,
           "close": 723.85,
-          "vol": 0.43,
+          "vol": 0.42,
           "ema20": 726.94,
           "sma50": 730.16
         },
         {
-          "idx": 8,
+          "idx": 7,
           "ts": 1798565400,
           "open": 723.79,
           "high": 724.48,
           "low": 723.5,
           "close": 724.44,
-          "vol": 0.47,
+          "vol": 0.46,
           "ema20": 726.71,
           "sma50": 729.84
         },
         {
-          "idx": 9,
+          "idx": 8,
           "ts": 1798566300,
-          "open": 724.51,
+          "open": 724.52,
           "high": 725.09,
           "low": 724.33,
           "close": 724.54,
@@ -243,448 +232,459 @@
           "sma50": 729.56
         },
         {
-          "idx": 10,
+          "idx": 9,
           "ts": 1798567200,
           "open": 724.42,
           "high": 725.19,
           "low": 724.05,
           "close": 724.28,
-          "vol": 0.37,
+          "vol": 0.36,
           "ema20": 726.29,
           "sma50": 729.25
         },
         {
-          "idx": 11,
+          "idx": 10,
           "ts": 1798568100,
           "open": 724.28,
           "high": 724.52,
           "low": 722.61,
           "close": 722.67,
-          "vol": 0.61,
+          "vol": 0.6,
           "ema20": 725.94,
           "sma50": 728.94
         },
         {
-          "idx": 12,
+          "idx": 11,
           "ts": 1798569000,
           "open": 722.75,
           "high": 722.79,
           "low": 721.0,
           "close": 721.25,
-          "vol": 0.79,
+          "vol": 0.77,
           "ema20": 725.5,
           "sma50": 728.58
         },
         {
-          "idx": 13,
+          "idx": 12,
           "ts": 1798569900,
           "open": 721.16,
           "high": 722.64,
           "low": 720.72,
           "close": 721.83,
-          "vol": 0.89,
+          "vol": 0.87,
           "ema20": 725.15,
           "sma50": 728.27
         },
         {
-          "idx": 14,
+          "idx": 13,
           "ts": 1798570800,
           "open": 721.77,
           "high": 722.74,
           "low": 721.77,
           "close": 722.06,
-          "vol": 0.54,
+          "vol": 0.53,
           "ema20": 724.85,
           "sma50": 727.97
         },
         {
-          "idx": 15,
+          "idx": 14,
           "ts": 1798571700,
           "open": 722.15,
           "high": 722.32,
           "low": 721.35,
           "close": 721.86,
-          "vol": 0.37,
+          "vol": 0.36,
           "ema20": 724.57,
           "sma50": 727.66
         },
         {
-          "idx": 16,
+          "idx": 15,
           "ts": 1798572600,
           "open": 721.72,
           "high": 722.4,
           "low": 720.78,
           "close": 722.36,
-          "vol": 0.39,
+          "vol": 0.38,
           "ema20": 724.36,
           "sma50": 727.38
         },
         {
-          "idx": 17,
+          "idx": 16,
           "ts": 1798573500,
-          "open": 722.43,
+          "open": 722.42,
           "high": 722.7,
           "low": 721.5,
           "close": 721.6,
-          "vol": 0.35,
+          "vol": 0.34,
           "ema20": 724.1,
           "sma50": 727.09
         },
         {
-          "idx": 18,
+          "idx": 17,
           "ts": 1798574400,
-          "open": 721.74,
+          "open": 721.51,
           "high": 722.46,
           "low": 721.51,
           "close": 721.8,
-          "vol": 0.5,
+          "vol": 0.49,
           "ema20": 723.88,
           "sma50": 726.81
         },
         {
-          "idx": 19,
+          "idx": 18,
           "ts": 1798575300,
           "open": 721.89,
           "high": 722.75,
           "low": 721.62,
           "close": 722.14,
-          "vol": 0.58,
+          "vol": 0.57,
           "ema20": 723.71,
           "sma50": 726.5
         },
         {
-          "idx": 20,
+          "idx": 19,
           "ts": 1798576200,
           "open": 721.97,
           "high": 722.73,
           "low": 719.61,
           "close": 721.4,
-          "vol": 1.16,
+          "vol": 1.13,
           "ema20": 723.49,
           "sma50": 726.48
         },
         {
-          "idx": 21,
+          "idx": 20,
           "ts": 1798577100,
           "open": 721.46,
           "high": 722.47,
           "low": 720.49,
           "close": 721.95,
-          "vol": 2.16,
+          "vol": 2.12,
           "ema20": 723.34,
           "sma50": 726.31
         },
         {
-          "idx": 22,
+          "idx": 21,
           "ts": 1798641000,
           "open": 720.55,
           "high": 721.4,
           "low": 712.0,
           "close": 715.84,
-          "vol": 3.74,
+          "vol": 3.66,
           "ema20": 722.63,
           "sma50": 726.05
         },
         {
-          "idx": 23,
+          "idx": 22,
           "ts": 1798641900,
           "open": 716.06,
           "high": 716.78,
           "low": 712.26,
           "close": 712.44,
-          "vol": 1.34,
+          "vol": 1.31,
           "ema20": 721.66,
           "sma50": 725.72
         },
         {
-          "idx": 24,
+          "idx": 23,
           "ts": 1798642800,
-          "open": 712.6,
+          "open": 712.59,
           "high": 714.18,
           "low": 711.6,
           "close": 714.03,
-          "vol": 1.61,
+          "vol": 1.57,
           "ema20": 720.93,
           "sma50": 725.47
         },
         {
-          "idx": 25,
+          "idx": 24,
           "ts": 1798643700,
           "open": 714.05,
           "high": 715.79,
           "low": 712.6,
           "close": 712.6,
-          "vol": 1.16,
+          "vol": 1.13,
           "ema20": 720.14,
           "sma50": 725.2
         },
         {
-          "idx": 26,
+          "idx": 25,
           "ts": 1798644600,
           "open": 712.64,
           "high": 713.09,
           "low": 709.0,
           "close": 709.08,
-          "vol": 1.95,
+          "vol": 1.91,
           "ema20": 719.09,
           "sma50": 724.9
         },
         {
-          "idx": 27,
+          "idx": 26,
           "ts": 1798645500,
           "open": 709.09,
           "high": 711.38,
           "low": 708.58,
           "close": 708.58,
-          "vol": 1.42,
+          "vol": 1.39,
           "ema20": 718.09,
           "sma50": 724.56
         },
         {
-          "idx": 28,
+          "idx": 27,
           "ts": 1798646400,
           "open": 708.67,
           "high": 709.97,
           "low": 707.71,
           "close": 708.12,
-          "vol": 1.13,
+          "vol": 1.11,
           "ema20": 717.14,
           "sma50": 724.18
         },
         {
-          "idx": 29,
+          "idx": 28,
           "ts": 1798647300,
           "open": 707.93,
           "high": 709.55,
           "low": 707.93,
           "close": 708.58,
-          "vol": 0.78,
+          "vol": 0.76,
           "ema20": 716.32,
           "sma50": 723.79
         },
         {
-          "idx": 30,
+          "idx": 29,
           "ts": 1798648200,
           "open": 708.62,
           "high": 708.72,
           "low": 707.52,
           "close": 707.7,
-          "vol": 0.8,
+          "vol": 0.79,
           "ema20": 715.5,
           "sma50": 723.36
         },
         {
-          "idx": 31,
+          "idx": 30,
           "ts": 1798649100,
           "open": 707.7,
           "high": 708.14,
           "low": 706.51,
           "close": 706.51,
-          "vol": 1.01,
+          "vol": 0.99,
           "ema20": 714.64,
           "sma50": 722.92
         },
         {
-          "idx": 32,
+          "idx": 31,
           "ts": 1798650000,
-          "open": 706.51,
+          "open": 706.54,
           "high": 706.95,
           "low": 705.31,
           "close": 706.42,
-          "vol": 0.84,
+          "vol": 0.83,
           "ema20": 713.86,
           "sma50": 722.49
         },
         {
-          "idx": 33,
+          "idx": 32,
           "ts": 1798650900,
           "open": 706.48,
           "high": 707.36,
           "low": 705.42,
           "close": 705.99,
-          "vol": 0.77,
+          "vol": 0.76,
           "ema20": 713.11,
           "sma50": 722.03
         },
         {
-          "idx": 34,
+          "idx": 33,
           "ts": 1798651800,
           "open": 705.71,
           "high": 706.28,
           "low": 704.88,
           "close": 705.08,
-          "vol": 0.88,
+          "vol": 0.86,
           "ema20": 712.35,
           "sma50": 721.53
         },
         {
-          "idx": 35,
+          "idx": 34,
           "ts": 1798652700,
           "open": 704.99,
           "high": 705.47,
           "low": 703.56,
           "close": 704.08,
-          "vol": 0.85,
+          "vol": 0.83,
           "ema20": 711.56,
           "sma50": 720.97
         },
         {
-          "idx": 36,
+          "idx": 35,
           "ts": 1798653600,
-          "open": 704.16,
+          "open": 704.08,
           "high": 704.52,
           "low": 702.91,
           "close": 703.11,
-          "vol": 0.96,
+          "vol": 0.94,
           "ema20": 710.75,
           "sma50": 720.39
         },
         {
-          "idx": 37,
+          "idx": 36,
           "ts": 1798654500,
           "open": 703.1,
           "high": 704.44,
           "low": 702.99,
           "close": 703.22,
-          "vol": 0.67,
+          "vol": 0.66,
           "ema20": 710.04,
           "sma50": 719.83
         },
         {
-          "idx": 38,
+          "idx": 37,
           "ts": 1798655400,
           "open": 703.24,
           "high": 704.02,
           "low": 702.97,
           "close": 702.97,
-          "vol": 0.9,
+          "vol": 0.88,
           "ema20": 709.36,
           "sma50": 719.28
         },
         {
-          "idx": 39,
+          "idx": 38,
           "ts": 1798656300,
-          "open": 702.92,
+          "open": 702.91,
           "high": 702.98,
           "low": 701.22,
           "close": 701.47,
-          "vol": 0.91,
+          "vol": 0.89,
           "ema20": 708.61,
           "sma50": 718.7
         },
         {
-          "idx": 40,
+          "idx": 39,
           "ts": 1798657200,
           "open": 701.65,
           "high": 702.09,
           "low": 700.88,
           "close": 701.36,
-          "vol": 1.13,
+          "vol": 1.1,
           "ema20": 707.92,
           "sma50": 718.14
         },
         {
-          "idx": 41,
+          "idx": 40,
           "ts": 1798658100,
           "open": 701.36,
           "high": 701.9,
           "low": 699.62,
           "close": 700.23,
-          "vol": 1.03,
+          "vol": 1.01,
           "ema20": 707.19,
           "sma50": 717.58
         },
         {
-          "idx": 42,
+          "idx": 41,
           "ts": 1798659000,
           "open": 700.08,
           "high": 701.13,
           "low": 699.2,
           "close": 700.91,
-          "vol": 0.86,
+          "vol": 0.84,
           "ema20": 706.59,
           "sma50": 717.01
         },
         {
-          "idx": 43,
+          "idx": 42,
           "ts": 1798659900,
           "open": 700.84,
           "high": 702.24,
           "low": 700.06,
           "close": 701.41,
-          "vol": 1.33,
+          "vol": 1.3,
           "ema20": 706.1,
           "sma50": 716.45
         },
         {
-          "idx": 44,
+          "idx": 43,
           "ts": 1798660800,
           "open": 701.38,
           "high": 701.51,
           "low": 700.02,
           "close": 700.94,
-          "vol": 0.72,
+          "vol": 0.7,
           "ema20": 705.61,
           "sma50": 715.91
         },
         {
-          "idx": 45,
+          "idx": 44,
           "ts": 1798661700,
           "open": 700.88,
           "high": 703.17,
           "low": 700.12,
           "close": 702.46,
-          "vol": 1.08,
+          "vol": 1.06,
           "ema20": 705.31,
           "sma50": 715.37
         },
         {
-          "idx": 46,
+          "idx": 45,
           "ts": 1798662600,
           "open": 702.47,
           "high": 704.47,
           "low": 702.31,
           "close": 703.47,
-          "vol": 1.25,
+          "vol": 1.23,
           "ema20": 705.13,
           "sma50": 714.93
         },
         {
-          "idx": 47,
+          "idx": 46,
           "ts": 1798663500,
           "open": 703.47,
           "high": 706.93,
           "low": 702.93,
           "close": 704.82,
-          "vol": 3.97,
+          "vol": 3.88,
           "ema20": 705.1,
           "sma50": 714.5
         },
         {
-          "idx": 48,
+          "idx": 47,
           "ts": 1798727400,
           "open": 704.09,
           "high": 705.0,
           "low": 696.56,
           "close": 696.56,
-          "vol": 3.13,
+          "vol": 3.06,
           "ema20": 704.29,
           "sma50": 713.88
         },
         {
-          "idx": 49,
+          "idx": 48,
           "ts": 1798728300,
-          "open": 697.8,
-          "high": 697.8,
-          "low": 697.8,
-          "close": 697.8,
-          "vol": 0.0,
-          "ema20": 703.67,
-          "sma50": 713.28
+          "open": 696.7,
+          "high": 701.42,
+          "low": 696.11,
+          "close": 700.82,
+          "vol": 1.59,
+          "ema20": 703.96,
+          "sma50": 713.34
+        },
+        {
+          "idx": 49,
+          "ts": 1798729200,
+          "open": 700.75,
+          "high": 700.96,
+          "low": 699.81,
+          "close": 699.81,
+          "vol": 0.11,
+          "ema20": 703.56,
+          "sma50": 712.79
         }
       ],
       "reddit_buzz": {
-        "rank": 25,
+        "rank": 26,
         "mentions": 15,
         "mentions_24h_ago": 19,
         "chg_pct": -21
@@ -694,20 +694,6 @@
         "days": 27,
         "is_risk": false
       },
-      "news": [
-        {
-          "title": "Meta Stock Slips for 3rd Straight Day: What's Going On?",
-          "source": "Benzinga",
-          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORHZrNUY1X3FIZ1hyampYTXVhVG45eDhwTnYzM21uRThPd191M2pNeElEVm1iR2FZMHJPY3NmSzJLN0RjbHlzZ042Y3d2bi1scmZmcGVpY24xd0hMTW5GNzRqSThTM0p0U3VxNUhNTFljR3hTMHNqM0RGbFJqcU5GT2tXLUcyNG8tVS1MUjRSUDJoYzhiU21QMUwwX2hLQ2c5RlgtRmQ0U2tXb0lDeGlrUnFPVQ?oc=5",
-          "risk_flag": false
-        },
-        {
-          "title": "Meta Stock Once Turned $500,000 Into $116,000",
-          "source": "Yahoo Finance",
-          "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQYUZBRUlJWWdOQlFTc1g3aVFuLWdpMkF5OWRsQWM5ZWVrSHRNRjE3em5BOHBEUmtxdkhOMmRkaTgzWG5rWkZ1a1ZsQVRINW50ek1GRmNfOV8xdnR4UmpUdGI3LTJralBlMEVFT2I2cFU5aFcwWjQ1TGZsbVVaa1ppTk9wR1hlZHNSU2wyTVMwLXk2Q1ZkclE?oc=5",
-          "risk_flag": false
-        }
-      ],
       "whale_flow": {
         "state": "CONFIRMS",
         "label_zh": "流量同方向",
@@ -783,7 +769,7 @@
       "isRadar": true,
       "patternName": "Radar: Bear Bounce Heating Up (RSI2 91, 5D +5.7%)",
       "patternName_zh": "雷達觀察：弱勢反彈升溫 (RSI2 91，5日 +5.7%)",
-      "signalTime": "22:45 HKT",
+      "signalTime": "23:01 HKT",
       "price": 59.8,
       "changePct": 0.93,
       "rvol": 0.77,
@@ -842,7 +828,7 @@
           "low": 56.1,
           "close": 56.1,
           "vol": 0.35,
-          "ema20": 55.59,
+          "ema20": 55.58,
           "sma50": 55.7
         },
         {
@@ -875,7 +861,7 @@
           "low": 55.85,
           "close": 56.05,
           "vol": 0.28,
-          "ema20": 55.71,
+          "ema20": 55.7,
           "sma50": 55.7
         },
         {
@@ -892,7 +878,7 @@
         {
           "idx": 6,
           "ts": 1798522200,
-          "open": 55.9,
+          "open": 55.85,
           "high": 56.1,
           "low": 55.85,
           "close": 55.95,
@@ -941,7 +927,7 @@
           "low": 55.85,
           "close": 55.95,
           "vol": 0.19,
-          "ema20": 55.82,
+          "ema20": 55.81,
           "sma50": 55.7
         },
         {
@@ -963,7 +949,7 @@
           "low": 55.85,
           "close": 55.9,
           "vol": 0.24,
-          "ema20": 55.84,
+          "ema20": 55.83,
           "sma50": 55.66
         },
         {
@@ -985,7 +971,7 @@
           "low": 55.9,
           "close": 55.9,
           "vol": 0.54,
-          "ema20": 55.86,
+          "ema20": 55.85,
           "sma50": 55.63
         },
         {
@@ -997,7 +983,7 @@
           "close": 55.7,
           "vol": 0.69,
           "ema20": 55.84,
-          "sma50": 55.61
+          "sma50": 55.6
         },
         {
           "idx": 16,
@@ -1006,7 +992,7 @@
           "high": 55.7,
           "low": 55.7,
           "close": 55.7,
-          "vol": 1.07,
+          "vol": 0.98,
           "ema20": 55.83,
           "sma50": 55.58
         },
@@ -1063,7 +1049,7 @@
           "close": 58.45,
           "vol": 1.26,
           "ema20": 56.66,
-          "sma50": 55.71
+          "sma50": 55.7
         },
         {
           "idx": 22,
@@ -1083,7 +1069,7 @@
           "high": 58.65,
           "low": 58.2,
           "close": 58.55,
-          "vol": 1.03,
+          "vol": 1.04,
           "ema20": 56.98,
           "sma50": 55.83
         },
@@ -1140,7 +1126,7 @@
           "close": 59.3,
           "vol": 1.38,
           "ema20": 57.67,
-          "sma50": 56.19
+          "sma50": 56.18
         },
         {
           "idx": 29,
@@ -1162,7 +1148,7 @@
           "close": 59.5,
           "vol": 0.89,
           "ema20": 58.01,
-          "sma50": 56.37
+          "sma50": 56.36
         },
         {
           "idx": 31,
@@ -1204,7 +1190,7 @@
           "high": 59.4,
           "low": 59.25,
           "close": 59.3,
-          "vol": 0.91,
+          "vol": 0.92,
           "ema20": 58.44,
           "sma50": 56.73
         },
@@ -1259,7 +1245,7 @@
           "high": 59.25,
           "low": 59.25,
           "close": 59.25,
-          "vol": 1.65,
+          "vol": 1.71,
           "ema20": 58.76,
           "sma50": 57.17
         },
@@ -1305,7 +1291,7 @@
           "close": 59.75,
           "vol": 1.14,
           "ema20": 59.16,
-          "sma50": 57.58
+          "sma50": 57.57
         },
         {
           "idx": 44,
@@ -1357,7 +1343,7 @@
           "open": 59.85,
           "high": 60.05,
           "low": 59.5,
-          "close": 59.55,
+          "close": 59.6,
           "vol": 1.17,
           "ema20": 59.35,
           "sma50": 57.96
@@ -1370,7 +1356,7 @@
           "low": 59.55,
           "close": 59.8,
           "vol": 1.07,
-          "ema20": 59.39,
+          "ema20": 59.4,
           "sma50": 58.03
         }
       ],
@@ -1412,12 +1398,12 @@
       "sector": "E-Commerce",
       "strategy": "Watch Radar",
       "isRadar": true,
-      "patternName": "Radar: RS Leader Pullback Forming (RS +22.6%, RSI2 15)",
-      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +22.6%，RSI2 15)",
-      "signalTime": "22:45 HKT",
-      "price": 172.67,
-      "changePct": -1.93,
-      "rvol": 0.03,
+      "patternName": "Radar: RS Leader Pullback Forming (RS +22.5%, RSI2 15)",
+      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +22.5%，RSI2 15)",
+      "signalTime": "23:01 HKT",
+      "price": 172.74,
+      "changePct": -1.88,
+      "rvol": 0.04,
       "conviction": 6.3,
       "factors": [
         {
@@ -1426,7 +1412,7 @@
         },
         {
           "label": "Stretch / Entry",
-          "score": 7.8
+          "score": 7.7
         },
         {
           "label": "Relative Strength",
@@ -1437,47 +1423,36 @@
           "score": 7.0
         }
       ],
-      "entryLow": 171.63,
-      "entryHigh": 173.71,
-      "entryNote": "Stalking 10-EMA (172.61) dip with RSI2 <= 22 (now 15)",
-      "entryNote_zh": "等待回踩 10-EMA (172.61) 且 RSI2 ≤ 22 (目前 15)",
-      "stopLoss": 156.39,
+      "entryLow": 171.71,
+      "entryHigh": 173.78,
+      "entryNote": "Stalking 10-EMA (172.63) dip with RSI2 <= 22 (now 15)",
+      "entryNote_zh": "等待回踩 10-EMA (172.63) 且 RSI2 ≤ 22 (目前 15)",
+      "stopLoss": 156.46,
       "stopRule": "Reference 2.0x ATR stop once triggered",
       "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
-      "target1": 188.95,
-      "target2": 213.37,
+      "target1": 189.03,
+      "target2": 213.46,
       "exitRule": "Watch only — wait for formal strategy trigger before entering",
       "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
-      "rsi": 59.9,
-      "thesis": "Watch-only RS leader outperforming index by +22.6% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
-      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +22.6%），靜候股價回落至 10-EMA 觸發正式信號。",
+      "rsi": 60.0,
+      "thesis": "Watch-only RS leader outperforming index by +22.5% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
+      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +22.5%），靜候股價回落至 10-EMA 觸發正式信號。",
       "patternType": "pullback",
       "seed": 314,
       "bars": [
         {
           "idx": 0,
-          "ts": 1798558200,
-          "open": 177.29,
-          "high": 177.78,
-          "low": 176.8,
-          "close": 177.41,
-          "vol": 1.11,
-          "ema20": 175.54,
-          "sma50": 176.73
-        },
-        {
-          "idx": 1,
           "ts": 1798559100,
           "open": 177.54,
           "high": 177.63,
           "low": 177.0,
           "close": 177.21,
-          "vol": 0.52,
+          "vol": 0.51,
           "ema20": 175.69,
           "sma50": 176.73
         },
         {
-          "idx": 2,
+          "idx": 1,
           "ts": 1798560000,
           "open": 177.26,
           "high": 177.33,
@@ -1488,7 +1463,7 @@
           "sma50": 176.73
         },
         {
-          "idx": 3,
+          "idx": 2,
           "ts": 1798560900,
           "open": 177.02,
           "high": 177.21,
@@ -1499,7 +1474,7 @@
           "sma50": 176.73
         },
         {
-          "idx": 4,
+          "idx": 3,
           "ts": 1798561800,
           "open": 177.02,
           "high": 177.04,
@@ -1510,18 +1485,18 @@
           "sma50": 176.73
         },
         {
-          "idx": 5,
+          "idx": 4,
           "ts": 1798562700,
           "open": 176.48,
           "high": 176.65,
           "low": 176.33,
           "close": 176.38,
-          "vol": 0.46,
+          "vol": 0.45,
           "ema20": 176.03,
           "sma50": 176.73
         },
         {
-          "idx": 6,
+          "idx": 5,
           "ts": 1798563600,
           "open": 176.4,
           "high": 176.79,
@@ -1532,51 +1507,51 @@
           "sma50": 176.57
         },
         {
-          "idx": 7,
+          "idx": 6,
           "ts": 1798564500,
           "open": 176.28,
           "high": 176.57,
           "low": 175.9,
           "close": 175.91,
-          "vol": 1.13,
+          "vol": 1.12,
           "ema20": 176.05,
           "sma50": 176.45
         },
         {
-          "idx": 8,
+          "idx": 7,
           "ts": 1798565400,
           "open": 175.88,
           "high": 175.97,
           "low": 175.4,
           "close": 175.76,
-          "vol": 0.85,
+          "vol": 0.84,
           "ema20": 176.02,
           "sma50": 176.31
         },
         {
-          "idx": 9,
+          "idx": 8,
           "ts": 1798566300,
           "open": 175.71,
           "high": 176.19,
           "low": 175.71,
           "close": 176.07,
-          "vol": 0.58,
+          "vol": 0.57,
           "ema20": 176.02,
           "sma50": 176.19
         },
         {
-          "idx": 10,
+          "idx": 9,
           "ts": 1798567200,
           "open": 176.07,
           "high": 176.07,
           "low": 175.57,
           "close": 175.79,
-          "vol": 0.45,
+          "vol": 0.44,
           "ema20": 176.0,
           "sma50": 176.06
         },
         {
-          "idx": 11,
+          "idx": 10,
           "ts": 1798568100,
           "open": 175.75,
           "high": 175.9,
@@ -1587,29 +1562,29 @@
           "sma50": 175.93
         },
         {
-          "idx": 12,
+          "idx": 11,
           "ts": 1798569000,
           "open": 175.3,
           "high": 175.49,
           "low": 175.15,
           "close": 175.43,
-          "vol": 0.58,
+          "vol": 0.57,
           "ema20": 175.89,
           "sma50": 175.8
         },
         {
-          "idx": 13,
+          "idx": 12,
           "ts": 1798569900,
           "open": 175.43,
           "high": 175.9,
           "low": 175.32,
           "close": 175.75,
-          "vol": 0.53,
+          "vol": 0.52,
           "ema20": 175.87,
           "sma50": 175.68
         },
         {
-          "idx": 14,
+          "idx": 13,
           "ts": 1798570800,
           "open": 175.76,
           "high": 175.78,
@@ -1620,7 +1595,7 @@
           "sma50": 175.55
         },
         {
-          "idx": 15,
+          "idx": 14,
           "ts": 1798571700,
           "open": 175.62,
           "high": 175.68,
@@ -1631,7 +1606,7 @@
           "sma50": 175.42
         },
         {
-          "idx": 16,
+          "idx": 15,
           "ts": 1798572600,
           "open": 175.28,
           "high": 175.73,
@@ -1642,7 +1617,7 @@
           "sma50": 175.31
         },
         {
-          "idx": 17,
+          "idx": 16,
           "ts": 1798573500,
           "open": 175.65,
           "high": 175.98,
@@ -1653,7 +1628,7 @@
           "sma50": 175.21
         },
         {
-          "idx": 18,
+          "idx": 17,
           "ts": 1798574400,
           "open": 175.8,
           "high": 176.47,
@@ -1664,62 +1639,62 @@
           "sma50": 175.13
         },
         {
-          "idx": 19,
+          "idx": 18,
           "ts": 1798575300,
           "open": 176.38,
           "high": 176.71,
           "low": 176.22,
           "close": 176.39,
-          "vol": 0.95,
+          "vol": 0.94,
           "ema20": 175.89,
           "sma50": 175.06
         },
         {
-          "idx": 20,
+          "idx": 19,
           "ts": 1798576200,
           "open": 176.38,
           "high": 176.6,
           "low": 176.36,
           "close": 176.54,
-          "vol": 0.99,
+          "vol": 0.98,
           "ema20": 175.95,
           "sma50": 175.12
         },
         {
-          "idx": 21,
+          "idx": 20,
           "ts": 1798577100,
           "open": 176.5,
           "high": 177.54,
           "low": 176.34,
           "close": 177.28,
-          "vol": 4.67,
+          "vol": 4.65,
           "ema20": 176.08,
           "sma50": 175.2
         },
         {
-          "idx": 22,
+          "idx": 21,
           "ts": 1798641000,
           "open": 177.37,
           "high": 179.41,
           "low": 177.16,
           "close": 179.28,
-          "vol": 2.47,
+          "vol": 2.45,
           "ema20": 176.38,
           "sma50": 175.33
         },
         {
-          "idx": 23,
+          "idx": 22,
           "ts": 1798641900,
           "open": 179.25,
           "high": 179.85,
           "low": 178.42,
           "close": 178.56,
-          "vol": 1.3,
+          "vol": 1.29,
           "ema20": 176.59,
           "sma50": 175.44
         },
         {
-          "idx": 24,
+          "idx": 23,
           "ts": 1798642800,
           "open": 178.66,
           "high": 179.61,
@@ -1730,40 +1705,40 @@
           "sma50": 175.54
         },
         {
-          "idx": 25,
+          "idx": 24,
           "ts": 1798643700,
           "open": 179.15,
           "high": 180.43,
           "low": 178.95,
           "close": 179.67,
-          "vol": 1.58,
+          "vol": 1.57,
           "ema20": 177.12,
           "sma50": 175.64
         },
         {
-          "idx": 26,
+          "idx": 25,
           "ts": 1798644600,
           "open": 179.67,
           "high": 180.3,
           "low": 179.06,
           "close": 179.2,
-          "vol": 0.9,
+          "vol": 0.89,
           "ema20": 177.31,
           "sma50": 175.74
         },
         {
-          "idx": 27,
+          "idx": 26,
           "ts": 1798645500,
           "open": 179.18,
           "high": 179.81,
           "low": 178.85,
           "close": 179.04,
-          "vol": 0.93,
+          "vol": 0.92,
           "ema20": 177.48,
           "sma50": 175.83
         },
         {
-          "idx": 28,
+          "idx": 27,
           "ts": 1798646400,
           "open": 179.06,
           "high": 179.21,
@@ -1774,29 +1749,29 @@
           "sma50": 175.89
         },
         {
-          "idx": 29,
+          "idx": 28,
           "ts": 1798647300,
           "open": 177.93,
           "high": 178.12,
           "low": 177.67,
           "close": 177.96,
-          "vol": 1.1,
+          "vol": 1.09,
           "ema20": 177.56,
           "sma50": 175.96
         },
         {
-          "idx": 30,
+          "idx": 29,
           "ts": 1798648200,
           "open": 177.96,
           "high": 178.06,
           "low": 177.14,
           "close": 177.3,
-          "vol": 1.24,
+          "vol": 1.23,
           "ema20": 177.54,
           "sma50": 176.01
         },
         {
-          "idx": 31,
+          "idx": 30,
           "ts": 1798649100,
           "open": 177.33,
           "high": 177.42,
@@ -1807,7 +1782,7 @@
           "sma50": 176.07
         },
         {
-          "idx": 32,
+          "idx": 31,
           "ts": 1798650000,
           "open": 177.2,
           "high": 177.63,
@@ -1818,18 +1793,18 @@
           "sma50": 176.13
         },
         {
-          "idx": 33,
+          "idx": 32,
           "ts": 1798650900,
           "open": 176.99,
           "high": 177.39,
           "low": 176.9,
           "close": 176.92,
-          "vol": 0.7,
+          "vol": 0.69,
           "ema20": 177.4,
           "sma50": 176.19
         },
         {
-          "idx": 34,
+          "idx": 33,
           "ts": 1798651800,
           "open": 176.89,
           "high": 177.0,
@@ -1840,18 +1815,18 @@
           "sma50": 176.25
         },
         {
-          "idx": 35,
+          "idx": 34,
           "ts": 1798652700,
           "open": 176.69,
           "high": 176.79,
           "low": 175.89,
           "close": 176.26,
-          "vol": 0.85,
+          "vol": 0.84,
           "ema20": 177.23,
           "sma50": 176.3
         },
         {
-          "idx": 36,
+          "idx": 35,
           "ts": 1798653600,
           "open": 176.25,
           "high": 176.62,
@@ -1862,7 +1837,7 @@
           "sma50": 176.33
         },
         {
-          "idx": 37,
+          "idx": 36,
           "ts": 1798654500,
           "open": 175.71,
           "high": 176.26,
@@ -1873,18 +1848,18 @@
           "sma50": 176.38
         },
         {
-          "idx": 38,
+          "idx": 37,
           "ts": 1798655400,
           "open": 176.1,
           "high": 176.38,
           "low": 176.04,
           "close": 176.04,
-          "vol": 0.52,
+          "vol": 0.51,
           "ema20": 176.91,
           "sma50": 176.43
         },
         {
-          "idx": 39,
+          "idx": 38,
           "ts": 1798656300,
           "open": 175.99,
           "high": 176.09,
@@ -1895,7 +1870,7 @@
           "sma50": 176.46
         },
         {
-          "idx": 40,
+          "idx": 39,
           "ts": 1798657200,
           "open": 175.6,
           "high": 175.84,
@@ -1906,7 +1881,7 @@
           "sma50": 176.49
         },
         {
-          "idx": 41,
+          "idx": 40,
           "ts": 1798658100,
           "open": 175.47,
           "high": 175.69,
@@ -1917,40 +1892,40 @@
           "sma50": 176.52
         },
         {
-          "idx": 42,
+          "idx": 41,
           "ts": 1798659000,
-          "open": 174.9,
+          "open": 174.73,
           "high": 175.19,
           "low": 174.41,
           "close": 175.1,
-          "vol": 0.85,
+          "vol": 0.84,
           "ema20": 176.34,
           "sma50": 176.56
         },
         {
-          "idx": 43,
+          "idx": 42,
           "ts": 1798659900,
           "open": 175.1,
           "high": 175.31,
           "low": 174.62,
           "close": 174.93,
-          "vol": 1.23,
+          "vol": 1.22,
           "ema20": 176.21,
           "sma50": 176.59
         },
         {
-          "idx": 44,
+          "idx": 43,
           "ts": 1798660800,
           "open": 174.85,
           "high": 175.0,
           "low": 174.53,
           "close": 174.82,
-          "vol": 0.9,
+          "vol": 0.89,
           "ema20": 176.08,
           "sma50": 176.61
         },
         {
-          "idx": 45,
+          "idx": 44,
           "ts": 1798661700,
           "open": 174.87,
           "high": 175.49,
@@ -1961,48 +1936,59 @@
           "sma50": 176.61
         },
         {
-          "idx": 46,
+          "idx": 45,
           "ts": 1798662600,
           "open": 175.31,
           "high": 175.66,
           "low": 175.13,
           "close": 175.43,
-          "vol": 1.28,
+          "vol": 1.27,
           "ema20": 175.95,
           "sma50": 176.6
         },
         {
-          "idx": 47,
+          "idx": 46,
           "ts": 1798663500,
           "open": 175.47,
           "high": 176.23,
           "low": 175.16,
           "close": 176.01,
-          "vol": 4.59,
+          "vol": 4.56,
           "ema20": 175.95,
           "sma50": 176.58
         },
         {
-          "idx": 48,
+          "idx": 47,
           "ts": 1798727400,
           "open": 174.58,
           "high": 174.93,
           "low": 170.54,
           "close": 172.35,
-          "vol": 2.9,
+          "vol": 2.89,
           "ema20": 175.61,
           "sma50": 176.48
         },
         {
-          "idx": 49,
+          "idx": 48,
           "ts": 1798728300,
-          "open": 172.67,
-          "high": 172.67,
-          "low": 172.67,
-          "close": 172.67,
-          "vol": 0.0,
-          "ema20": 175.33,
+          "open": 172.54,
+          "high": 173.29,
+          "low": 172.32,
+          "close": 172.52,
+          "vol": 1.26,
+          "ema20": 175.32,
           "sma50": 176.39
+        },
+        {
+          "idx": 49,
+          "ts": 1798729200,
+          "open": 172.45,
+          "high": 172.79,
+          "low": 172.33,
+          "close": 172.74,
+          "vol": 0.13,
+          "ema20": 175.07,
+          "sma50": 176.29
         }
       ],
       "reddit_buzz": {
@@ -2016,20 +2002,6 @@
         "days": 41,
         "is_risk": false
       },
-      "news": [
-        {
-          "title": "Shopify (SHOP) Stock Could Be Fully Priced After Shell Launch",
-          "source": "Yahoo Finance",
-          "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOMFFzMjBKenRqbThZaXpUNUV3U3BDRmdHdm5NaG5TZXowUDVjdkRadFJBVElDeDk1MWNlMlc2SEdfU2xSMENLWm9WM3J5akxRT0dnNkI3Tmg2NDl0aE93RWJuaHphak5paDJZXzZFYjZEdmxIai1kdnVmNU9abmo0OHNoYmV2QkRtWXIwQW02OWhXc0FnOUxycXNDWQ?oc=5",
-          "risk_flag": false
-        },
-        {
-          "title": "Home Depot vs. Target: Which Stock Is a Better Buy for 2027?",
-          "source": "Nasdaq",
-          "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPNy1BWjhOR1NHdG9HS0xJOVk1RGVuUjlHOEZHYUNlZHFGM01RRjh4Njk0QXp0Mlp5Y0NLbjRrejVESXcxOGdlcWpLYjdhNk9OeXU0bFU0b0QycnhobllKa1U5ZFZnRzRNWldCbDlsZFNiRkNNdlAwenplZE9nYXlJYnVoQndvQjg?oc=5",
-          "risk_flag": false
-        }
-      ],
       "whale_flow": {
         "state": "NO_OPINION",
         "label_zh": "流量冇意見",
@@ -2049,13 +2021,13 @@
       "sector": "AI/Infra",
       "strategy": "Watch Radar",
       "isRadar": true,
-      "patternName": "Radar: RS Leader Pullback Forming (RS +17.4%, RSI2 18)",
-      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +17.4%，RSI2 18)",
-      "signalTime": "22:45 HKT",
-      "price": 230.58,
-      "changePct": -1.14,
-      "rvol": 0.06,
-      "conviction": 6.2,
+      "patternName": "Radar: RS Leader Pullback Forming (RS +17.7%, RSI2 25)",
+      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +17.7%，RSI2 25)",
+      "signalTime": "23:01 HKT",
+      "price": 231.57,
+      "changePct": -0.71,
+      "rvol": 0.08,
+      "conviction": 6.1,
       "factors": [
         {
           "label": "Market Regime & VIX",
@@ -2063,7 +2035,7 @@
         },
         {
           "label": "Stretch / Entry",
-          "score": 7.3
+          "score": 7.1
         },
         {
           "label": "Relative Strength",
@@ -2074,36 +2046,25 @@
           "score": 7.0
         }
       ],
-      "entryLow": 229.2,
-      "entryHigh": 231.96,
-      "entryNote": "Stalking 10-EMA (226.25) dip with RSI2 <= 22 (now 18)",
-      "entryNote_zh": "等待回踩 10-EMA (226.25) 且 RSI2 ≤ 22 (目前 18)",
-      "stopLoss": 213.17,
+      "entryLow": 230.19,
+      "entryHigh": 232.96,
+      "entryNote": "Stalking 10-EMA (226.43) dip with RSI2 <= 22 (now 25)",
+      "entryNote_zh": "等待回踩 10-EMA (226.43) 且 RSI2 ≤ 22 (目前 25)",
+      "stopLoss": 214.18,
       "stopRule": "Reference 2.0x ATR stop once triggered",
       "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
-      "target1": 247.99,
-      "target2": 274.11,
+      "target1": 248.97,
+      "target2": 275.06,
       "exitRule": "Watch only — wait for formal strategy trigger before entering",
       "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
-      "rsi": 65.3,
-      "thesis": "Watch-only RS leader outperforming index by +17.4% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
-      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +17.4%），靜候股價回落至 10-EMA 觸發正式信號。",
+      "rsi": 66.3,
+      "thesis": "Watch-only RS leader outperforming index by +17.7% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
+      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +17.7%），靜候股價回落至 10-EMA 觸發正式信號。",
       "patternType": "pullback",
       "seed": 296,
       "bars": [
         {
           "idx": 0,
-          "ts": 1798558200,
-          "open": 235.54,
-          "high": 235.97,
-          "low": 235.2,
-          "close": 235.76,
-          "vol": 0.75,
-          "ema20": 234.99,
-          "sma50": 234.72
-        },
-        {
-          "idx": 1,
           "ts": 1798559100,
           "open": 235.71,
           "high": 235.76,
@@ -2114,7 +2075,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 2,
+          "idx": 1,
           "ts": 1798560000,
           "open": 235.76,
           "high": 236.35,
@@ -2125,7 +2086,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 3,
+          "idx": 2,
           "ts": 1798560900,
           "open": 236.04,
           "high": 236.04,
@@ -2136,7 +2097,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 4,
+          "idx": 3,
           "ts": 1798561800,
           "open": 235.43,
           "high": 235.87,
@@ -2147,7 +2108,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 5,
+          "idx": 4,
           "ts": 1798562700,
           "open": 235.87,
           "high": 235.93,
@@ -2158,7 +2119,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 6,
+          "idx": 5,
           "ts": 1798563600,
           "open": 235.15,
           "high": 235.15,
@@ -2169,7 +2130,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 7,
+          "idx": 6,
           "ts": 1798564500,
           "open": 234.1,
           "high": 234.21,
@@ -2180,7 +2141,7 @@
           "sma50": 234.68
         },
         {
-          "idx": 8,
+          "idx": 7,
           "ts": 1798565400,
           "open": 233.27,
           "high": 234.02,
@@ -2191,7 +2152,7 @@
           "sma50": 234.66
         },
         {
-          "idx": 9,
+          "idx": 8,
           "ts": 1798566300,
           "open": 233.79,
           "high": 233.98,
@@ -2202,7 +2163,7 @@
           "sma50": 234.63
         },
         {
-          "idx": 10,
+          "idx": 9,
           "ts": 1798567200,
           "open": 233.49,
           "high": 233.72,
@@ -2213,7 +2174,7 @@
           "sma50": 234.59
         },
         {
-          "idx": 11,
+          "idx": 10,
           "ts": 1798568100,
           "open": 233.27,
           "high": 233.93,
@@ -2224,7 +2185,7 @@
           "sma50": 234.56
         },
         {
-          "idx": 12,
+          "idx": 11,
           "ts": 1798569000,
           "open": 233.66,
           "high": 233.66,
@@ -2235,7 +2196,7 @@
           "sma50": 234.52
         },
         {
-          "idx": 13,
+          "idx": 12,
           "ts": 1798569900,
           "open": 233.21,
           "high": 233.59,
@@ -2246,18 +2207,18 @@
           "sma50": 234.48
         },
         {
-          "idx": 14,
+          "idx": 13,
           "ts": 1798570800,
           "open": 233.53,
           "high": 233.64,
           "low": 232.4,
           "close": 232.49,
-          "vol": 1.95,
+          "vol": 1.94,
           "ema20": 234.12,
           "sma50": 234.43
         },
         {
-          "idx": 15,
+          "idx": 14,
           "ts": 1798571700,
           "open": 232.55,
           "high": 233.12,
@@ -2268,9 +2229,9 @@
           "sma50": 234.39
         },
         {
-          "idx": 16,
+          "idx": 15,
           "ts": 1798572600,
-          "open": 232.82,
+          "open": 233.03,
           "high": 233.73,
           "low": 232.82,
           "close": 233.67,
@@ -2279,7 +2240,7 @@
           "sma50": 234.36
         },
         {
-          "idx": 17,
+          "idx": 16,
           "ts": 1798573500,
           "open": 233.74,
           "high": 233.86,
@@ -2290,7 +2251,7 @@
           "sma50": 234.32
         },
         {
-          "idx": 18,
+          "idx": 17,
           "ts": 1798574400,
           "open": 233.6,
           "high": 234.0,
@@ -2301,40 +2262,40 @@
           "sma50": 234.31
         },
         {
-          "idx": 19,
+          "idx": 18,
           "ts": 1798575300,
           "open": 233.74,
           "high": 233.99,
           "low": 233.5,
           "close": 233.71,
-          "vol": 0.79,
+          "vol": 0.78,
           "ema20": 233.9,
           "sma50": 234.3
         },
         {
-          "idx": 20,
+          "idx": 19,
           "ts": 1798576200,
           "open": 233.71,
           "high": 234.27,
           "low": 233.67,
           "close": 233.76,
-          "vol": 1.37,
+          "vol": 1.36,
           "ema20": 233.88,
           "sma50": 234.29
         },
         {
-          "idx": 21,
+          "idx": 20,
           "ts": 1798577100,
           "open": 233.7,
           "high": 233.89,
           "low": 232.35,
           "close": 232.79,
-          "vol": 5.66,
+          "vol": 5.65,
           "ema20": 233.78,
           "sma50": 234.26
         },
         {
-          "idx": 22,
+          "idx": 21,
           "ts": 1798641000,
           "open": 233.44,
           "high": 236.57,
@@ -2345,9 +2306,9 @@
           "sma50": 234.29
         },
         {
-          "idx": 23,
+          "idx": 22,
           "ts": 1798641900,
-          "open": 236.61,
+          "open": 236.62,
           "high": 237.2,
           "low": 236.15,
           "close": 236.98,
@@ -2356,7 +2317,7 @@
           "sma50": 234.36
         },
         {
-          "idx": 24,
+          "idx": 23,
           "ts": 1798642800,
           "open": 236.92,
           "high": 237.19,
@@ -2367,7 +2328,7 @@
           "sma50": 234.42
         },
         {
-          "idx": 25,
+          "idx": 24,
           "ts": 1798643700,
           "open": 236.4,
           "high": 238.27,
@@ -2378,7 +2339,7 @@
           "sma50": 234.52
         },
         {
-          "idx": 26,
+          "idx": 25,
           "ts": 1798644600,
           "open": 238.18,
           "high": 238.28,
@@ -2389,18 +2350,18 @@
           "sma50": 234.57
         },
         {
-          "idx": 27,
+          "idx": 26,
           "ts": 1798645500,
           "open": 235.88,
           "high": 237.26,
           "low": 235.84,
           "close": 236.48,
-          "vol": 2.1,
+          "vol": 2.09,
           "ema20": 235.09,
           "sma50": 234.64
         },
         {
-          "idx": 28,
+          "idx": 27,
           "ts": 1798646400,
           "open": 236.51,
           "high": 236.64,
@@ -2411,7 +2372,7 @@
           "sma50": 234.67
         },
         {
-          "idx": 29,
+          "idx": 28,
           "ts": 1798647300,
           "open": 234.91,
           "high": 235.63,
@@ -2422,7 +2383,7 @@
           "sma50": 234.69
         },
         {
-          "idx": 30,
+          "idx": 29,
           "ts": 1798648200,
           "open": 235.09,
           "high": 235.68,
@@ -2433,7 +2394,7 @@
           "sma50": 234.71
         },
         {
-          "idx": 31,
+          "idx": 30,
           "ts": 1798649100,
           "open": 235.59,
           "high": 235.83,
@@ -2444,9 +2405,9 @@
           "sma50": 234.74
         },
         {
-          "idx": 32,
+          "idx": 31,
           "ts": 1798650000,
-          "open": 235.27,
+          "open": 235.29,
           "high": 235.52,
           "low": 234.8,
           "close": 234.97,
@@ -2455,7 +2416,7 @@
           "sma50": 234.76
         },
         {
-          "idx": 33,
+          "idx": 32,
           "ts": 1798650900,
           "open": 234.96,
           "high": 235.6,
@@ -2466,7 +2427,7 @@
           "sma50": 234.79
         },
         {
-          "idx": 34,
+          "idx": 33,
           "ts": 1798651800,
           "open": 235.27,
           "high": 235.37,
@@ -2477,7 +2438,7 @@
           "sma50": 234.8
         },
         {
-          "idx": 35,
+          "idx": 34,
           "ts": 1798652700,
           "open": 234.34,
           "high": 234.43,
@@ -2488,7 +2449,7 @@
           "sma50": 234.78
         },
         {
-          "idx": 36,
+          "idx": 35,
           "ts": 1798653600,
           "open": 233.46,
           "high": 233.93,
@@ -2499,7 +2460,7 @@
           "sma50": 234.75
         },
         {
-          "idx": 37,
+          "idx": 36,
           "ts": 1798654500,
           "open": 233.05,
           "high": 233.61,
@@ -2510,7 +2471,7 @@
           "sma50": 234.72
         },
         {
-          "idx": 38,
+          "idx": 37,
           "ts": 1798655400,
           "open": 233.38,
           "high": 233.56,
@@ -2521,7 +2482,7 @@
           "sma50": 234.69
         },
         {
-          "idx": 39,
+          "idx": 38,
           "ts": 1798656300,
           "open": 233.26,
           "high": 233.37,
@@ -2532,7 +2493,7 @@
           "sma50": 234.65
         },
         {
-          "idx": 40,
+          "idx": 39,
           "ts": 1798657200,
           "open": 233.18,
           "high": 233.53,
@@ -2543,18 +2504,18 @@
           "sma50": 234.62
         },
         {
-          "idx": 41,
+          "idx": 40,
           "ts": 1798658100,
           "open": 233.21,
           "high": 233.27,
           "low": 232.17,
           "close": 232.17,
-          "vol": 1.34,
+          "vol": 1.33,
           "ema20": 234.06,
           "sma50": 234.57
         },
         {
-          "idx": 42,
+          "idx": 41,
           "ts": 1798659000,
           "open": 232.21,
           "high": 232.73,
@@ -2565,18 +2526,18 @@
           "sma50": 234.52
         },
         {
-          "idx": 43,
+          "idx": 42,
           "ts": 1798659900,
           "open": 232.67,
           "high": 233.24,
           "low": 232.39,
           "close": 233.11,
-          "vol": 0.86,
+          "vol": 0.85,
           "ema20": 233.85,
           "sma50": 234.49
         },
         {
-          "idx": 44,
+          "idx": 43,
           "ts": 1798660800,
           "open": 233.18,
           "high": 233.18,
@@ -2587,7 +2548,7 @@
           "sma50": 234.46
         },
         {
-          "idx": 45,
+          "idx": 44,
           "ts": 1798661700,
           "open": 232.51,
           "high": 233.34,
@@ -2598,7 +2559,7 @@
           "sma50": 234.42
         },
         {
-          "idx": 46,
+          "idx": 45,
           "ts": 1798662600,
           "open": 232.92,
           "high": 233.38,
@@ -2609,7 +2570,7 @@
           "sma50": 234.35
         },
         {
-          "idx": 47,
+          "idx": 46,
           "ts": 1798663500,
           "open": 232.88,
           "high": 234.05,
@@ -2620,10 +2581,10 @@
           "sma50": 234.29
         },
         {
-          "idx": 48,
+          "idx": 47,
           "ts": 1798727400,
-          "open": 232.02,
-          "high": 233.0,
+          "open": 232.44,
+          "high": 233.24,
           "low": 229.41,
           "close": 230.32,
           "vol": 2.8,
@@ -2631,15 +2592,26 @@
           "sma50": 234.19
         },
         {
-          "idx": 49,
+          "idx": 48,
           "ts": 1798728300,
-          "open": 230.58,
-          "high": 230.58,
-          "low": 230.58,
-          "close": 230.58,
+          "open": 230.63,
+          "high": 232.15,
+          "low": 230.0,
+          "close": 232.09,
+          "vol": 0.81,
+          "ema20": 233.12,
+          "sma50": 234.12
+        },
+        {
+          "idx": 49,
+          "ts": 1798729200,
+          "open": 231.57,
+          "high": 231.57,
+          "low": 231.57,
+          "close": 231.57,
           "vol": 0.0,
           "ema20": 232.98,
-          "sma50": 234.09
+          "sma50": 234.04
         }
       ],
       "earnings": {
@@ -2682,10 +2654,10 @@
       "isRadar": true,
       "patternName": "Radar: Approaching Oversold (RSI14 32, RSI2 2)",
       "patternName_zh": "雷達觀察：接近超賣反彈區 (RSI14 32，RSI2 2)",
-      "signalTime": "22:45 HKT",
-      "price": 318.36,
-      "changePct": -1.89,
-      "rvol": 0.05,
+      "signalTime": "23:01 HKT",
+      "price": 318.59,
+      "changePct": -1.82,
+      "rvol": 0.08,
       "conviction": 6.1,
       "factors": [
         {
@@ -2705,18 +2677,18 @@
           "score": 5.5
         }
       ],
-      "entryLow": 316.44,
-      "entryHigh": 320.27,
+      "entryLow": 316.68,
+      "entryHigh": 320.5,
       "entryNote": "Stalking Oversold trigger: needs RSI14 <= 34 & 5D <= -4.5% (now -3.9%)",
       "entryNote_zh": "等待超賣觸發：需 RSI14 ≤ 34 且 5日跌幅 ≤ -4.5% (目前 -3.9%)",
-      "stopLoss": 305.62,
+      "stopLoss": 305.85,
       "stopRule": "Reference 2.0x ATR stop once triggered",
       "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
-      "target1": 331.09,
-      "target2": 350.19,
+      "target1": 331.33,
+      "target2": 350.44,
       "exitRule": "Watch only — wait for formal strategy trigger before entering",
       "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
-      "rsi": 31.7,
+      "rsi": 31.9,
       "thesis": "Watch-only radar candidate above 200-SMA (323.87). Not yet a full buy signal — wait for final flush before entering.",
       "thesis_zh": "純觀察雷達標的（穩守 200 日線 323.87），尚未達到正式買入條件，建議靜候最後急跌確認。",
       "patternType": "pullback",
@@ -2724,553 +2696,553 @@
       "bars": [
         {
           "idx": 0,
-          "ts": 1798558200,
-          "open": 329.48,
-          "high": 329.77,
-          "low": 328.9,
-          "close": 329.46,
-          "vol": 0.9,
-          "ema20": 331.19,
-          "sma50": 331.56
-        },
-        {
-          "idx": 1,
           "ts": 1798559100,
           "open": 329.42,
           "high": 329.68,
           "low": 329.01,
           "close": 329.09,
-          "vol": 0.6,
+          "vol": 0.59,
           "ema20": 330.99,
           "sma50": 331.56
         },
         {
-          "idx": 2,
+          "idx": 1,
           "ts": 1798560000,
           "open": 329.06,
           "high": 329.58,
           "low": 328.95,
           "close": 329.29,
-          "vol": 0.69,
+          "vol": 0.67,
           "ema20": 330.83,
           "sma50": 331.56
         },
         {
-          "idx": 3,
+          "idx": 2,
           "ts": 1798560900,
           "open": 329.33,
           "high": 329.37,
           "low": 328.81,
           "close": 328.99,
-          "vol": 0.99,
+          "vol": 0.97,
           "ema20": 330.65,
           "sma50": 331.56
         },
         {
-          "idx": 4,
+          "idx": 3,
           "ts": 1798561800,
           "open": 329.02,
           "high": 329.05,
           "low": 328.12,
           "close": 328.98,
-          "vol": 1.29,
+          "vol": 1.26,
           "ema20": 330.49,
           "sma50": 331.56
         },
         {
-          "idx": 5,
+          "idx": 4,
           "ts": 1798562700,
           "open": 328.98,
           "high": 329.36,
           "low": 328.98,
           "close": 329.36,
-          "vol": 0.78,
+          "vol": 0.77,
           "ema20": 330.39,
           "sma50": 331.56
         },
         {
-          "idx": 6,
+          "idx": 5,
           "ts": 1798563600,
           "open": 329.19,
           "high": 329.61,
           "low": 329.15,
           "close": 329.61,
-          "vol": 0.51,
+          "vol": 0.5,
           "ema20": 330.31,
           "sma50": 331.51
         },
         {
-          "idx": 7,
+          "idx": 6,
           "ts": 1798564500,
           "open": 329.62,
           "high": 329.65,
           "low": 329.25,
           "close": 329.44,
-          "vol": 0.53,
+          "vol": 0.51,
           "ema20": 330.23,
           "sma50": 331.45
         },
         {
-          "idx": 8,
+          "idx": 7,
           "ts": 1798565400,
           "open": 329.48,
           "high": 329.6,
           "low": 329.35,
           "close": 329.51,
-          "vol": 0.59,
+          "vol": 0.58,
           "ema20": 330.16,
           "sma50": 331.4
         },
         {
-          "idx": 9,
+          "idx": 8,
           "ts": 1798566300,
           "open": 329.51,
           "high": 329.51,
           "low": 329.22,
           "close": 329.47,
-          "vol": 0.55,
+          "vol": 0.54,
           "ema20": 330.09,
           "sma50": 331.34
         },
         {
-          "idx": 10,
+          "idx": 9,
           "ts": 1798567200,
-          "open": 329.35,
+          "open": 329.36,
           "high": 329.56,
           "low": 329.17,
           "close": 329.45,
-          "vol": 0.6,
+          "vol": 0.58,
           "ema20": 330.03,
           "sma50": 331.28
         },
         {
-          "idx": 11,
+          "idx": 10,
           "ts": 1798568100,
           "open": 329.48,
           "high": 329.52,
           "low": 329.03,
           "close": 329.15,
-          "vol": 0.62,
+          "vol": 0.61,
           "ema20": 329.95,
           "sma50": 331.21
         },
         {
-          "idx": 12,
+          "idx": 11,
           "ts": 1798569000,
           "open": 329.15,
           "high": 329.48,
           "low": 329.14,
           "close": 329.21,
-          "vol": 1.07,
+          "vol": 1.04,
           "ema20": 329.88,
           "sma50": 331.14
         },
         {
-          "idx": 13,
+          "idx": 12,
           "ts": 1798569900,
           "open": 329.13,
           "high": 329.48,
           "low": 329.03,
           "close": 329.36,
-          "vol": 0.69,
+          "vol": 0.68,
           "ema20": 329.83,
           "sma50": 331.07
         },
         {
-          "idx": 14,
+          "idx": 13,
           "ts": 1798570800,
           "open": 329.4,
           "high": 329.8,
           "low": 329.4,
           "close": 329.75,
-          "vol": 0.85,
+          "vol": 0.83,
           "ema20": 329.82,
           "sma50": 331.01
         },
         {
-          "idx": 15,
+          "idx": 14,
           "ts": 1798571700,
           "open": 329.74,
           "high": 329.92,
           "low": 329.53,
           "close": 329.58,
-          "vol": 0.72,
+          "vol": 0.7,
           "ema20": 329.8,
           "sma50": 330.95
         },
         {
-          "idx": 16,
+          "idx": 15,
           "ts": 1798572600,
           "open": 329.58,
           "high": 329.79,
           "low": 329.2,
           "close": 329.26,
-          "vol": 0.97,
+          "vol": 0.95,
           "ema20": 329.75,
           "sma50": 330.89
         },
         {
-          "idx": 17,
+          "idx": 16,
           "ts": 1798573500,
           "open": 329.3,
           "high": 329.72,
           "low": 329.3,
           "close": 329.64,
-          "vol": 0.8,
+          "vol": 0.78,
           "ema20": 329.74,
           "sma50": 330.82
         },
         {
-          "idx": 18,
+          "idx": 17,
           "ts": 1798574400,
-          "open": 329.58,
+          "open": 329.61,
           "high": 329.81,
           "low": 329.51,
           "close": 329.64,
-          "vol": 0.86,
+          "vol": 0.84,
           "ema20": 329.73,
           "sma50": 330.77
         },
         {
-          "idx": 19,
+          "idx": 18,
           "ts": 1798575300,
           "open": 329.66,
           "high": 329.98,
           "low": 329.44,
           "close": 329.93,
-          "vol": 0.83,
+          "vol": 0.81,
           "ema20": 329.75,
           "sma50": 330.71
         },
         {
-          "idx": 20,
+          "idx": 19,
           "ts": 1798576200,
           "open": 329.93,
           "high": 330.19,
           "low": 329.82,
           "close": 330.07,
-          "vol": 1.64,
+          "vol": 1.6,
           "ema20": 329.78,
           "sma50": 330.68
         },
         {
-          "idx": 21,
+          "idx": 20,
           "ts": 1798577100,
           "open": 330.04,
           "high": 330.63,
           "low": 330.0,
           "close": 330.35,
-          "vol": 3.39,
+          "vol": 3.3,
           "ema20": 329.83,
           "sma50": 330.65
         },
         {
-          "idx": 22,
+          "idx": 21,
           "ts": 1798641000,
           "open": 329.91,
           "high": 330.49,
           "low": 328.65,
           "close": 328.93,
-          "vol": 2.05,
+          "vol": 2.0,
           "ema20": 329.75,
           "sma50": 330.59
         },
         {
-          "idx": 23,
+          "idx": 22,
           "ts": 1798641900,
           "open": 328.74,
           "high": 328.95,
           "low": 326.86,
           "close": 327.61,
-          "vol": 1.08,
+          "vol": 1.05,
           "ema20": 329.54,
           "sma50": 330.5
         },
         {
-          "idx": 24,
+          "idx": 23,
           "ts": 1798642800,
           "open": 327.33,
           "high": 328.56,
           "low": 327.02,
           "close": 328.56,
-          "vol": 0.9,
+          "vol": 0.88,
           "ema20": 329.45,
           "sma50": 330.42
         },
         {
-          "idx": 25,
+          "idx": 24,
           "ts": 1798643700,
           "open": 328.56,
           "high": 328.58,
           "low": 327.29,
           "close": 327.29,
-          "vol": 0.51,
+          "vol": 0.49,
           "ema20": 329.24,
           "sma50": 330.32
         },
         {
-          "idx": 26,
+          "idx": 25,
           "ts": 1798644600,
           "open": 327.27,
           "high": 327.65,
           "low": 327.13,
           "close": 327.18,
-          "vol": 0.89,
+          "vol": 0.87,
           "ema20": 329.05,
           "sma50": 330.22
         },
         {
-          "idx": 27,
+          "idx": 26,
           "ts": 1798645500,
           "open": 327.08,
           "high": 327.43,
           "low": 326.59,
           "close": 327.08,
-          "vol": 0.94,
+          "vol": 0.91,
           "ema20": 328.86,
           "sma50": 330.12
         },
         {
-          "idx": 28,
+          "idx": 27,
           "ts": 1798646400,
           "open": 327.04,
           "high": 327.34,
           "low": 326.91,
           "close": 326.97,
-          "vol": 0.51,
+          "vol": 0.5,
           "ema20": 328.68,
           "sma50": 330.02
         },
         {
-          "idx": 29,
+          "idx": 28,
           "ts": 1798647300,
-          "open": 326.96,
+          "open": 326.85,
           "high": 327.25,
           "low": 326.5,
           "close": 326.75,
-          "vol": 1.1,
+          "vol": 1.07,
           "ema20": 328.5,
           "sma50": 329.92
         },
         {
-          "idx": 30,
+          "idx": 29,
           "ts": 1798648200,
           "open": 326.8,
           "high": 326.96,
           "low": 326.39,
           "close": 326.41,
-          "vol": 0.81,
+          "vol": 0.79,
           "ema20": 328.3,
           "sma50": 329.83
         },
         {
-          "idx": 31,
+          "idx": 30,
           "ts": 1798649100,
           "open": 326.39,
           "high": 326.41,
           "low": 325.9,
           "close": 326.07,
-          "vol": 0.8,
+          "vol": 0.78,
           "ema20": 328.09,
           "sma50": 329.72
         },
         {
-          "idx": 32,
+          "idx": 31,
           "ts": 1798650000,
           "open": 326.04,
           "high": 326.59,
           "low": 325.92,
           "close": 326.42,
-          "vol": 0.85,
+          "vol": 0.83,
           "ema20": 327.93,
           "sma50": 329.61
         },
         {
-          "idx": 33,
+          "idx": 32,
           "ts": 1798650900,
           "open": 326.4,
           "high": 326.48,
           "low": 326.06,
           "close": 326.26,
-          "vol": 0.65,
+          "vol": 0.64,
           "ema20": 327.77,
           "sma50": 329.51
         },
         {
-          "idx": 34,
+          "idx": 33,
           "ts": 1798651800,
           "open": 326.26,
           "high": 326.52,
           "low": 326.05,
           "close": 326.13,
-          "vol": 0.62,
+          "vol": 0.6,
           "ema20": 327.61,
           "sma50": 329.42
         },
         {
-          "idx": 35,
+          "idx": 34,
           "ts": 1798652700,
           "open": 326.21,
           "high": 326.3,
           "low": 325.9,
           "close": 326.1,
-          "vol": 0.57,
+          "vol": 0.56,
           "ema20": 327.47,
           "sma50": 329.33
         },
         {
-          "idx": 36,
+          "idx": 35,
           "ts": 1798653600,
           "open": 326.08,
           "high": 326.56,
           "low": 326.08,
           "close": 326.35,
-          "vol": 0.76,
+          "vol": 0.75,
           "ema20": 327.36,
           "sma50": 329.22
         },
         {
-          "idx": 37,
+          "idx": 36,
           "ts": 1798654500,
           "open": 326.31,
           "high": 326.42,
           "low": 325.96,
           "close": 326.14,
-          "vol": 0.75,
+          "vol": 0.73,
           "ema20": 327.25,
           "sma50": 329.12
         },
         {
-          "idx": 38,
+          "idx": 37,
           "ts": 1798655400,
           "open": 326.15,
           "high": 326.45,
           "low": 326.09,
           "close": 326.23,
-          "vol": 0.77,
+          "vol": 0.75,
           "ema20": 327.15,
           "sma50": 329.01
         },
         {
-          "idx": 39,
+          "idx": 38,
           "ts": 1798656300,
           "open": 326.23,
           "high": 326.32,
           "low": 325.52,
           "close": 325.62,
-          "vol": 0.82,
+          "vol": 0.8,
           "ema20": 327.0,
           "sma50": 328.89
         },
         {
-          "idx": 40,
+          "idx": 39,
           "ts": 1798657200,
           "open": 325.62,
           "high": 326.26,
           "low": 325.62,
           "close": 325.71,
-          "vol": 1.02,
+          "vol": 0.99,
           "ema20": 326.88,
           "sma50": 328.77
         },
         {
-          "idx": 41,
+          "idx": 40,
           "ts": 1798658100,
           "open": 325.73,
           "high": 325.92,
           "low": 325.28,
           "close": 325.38,
-          "vol": 1.34,
+          "vol": 1.31,
           "ema20": 326.74,
           "sma50": 328.64
         },
         {
-          "idx": 42,
+          "idx": 41,
           "ts": 1798659000,
           "open": 325.45,
           "high": 325.65,
           "low": 325.07,
           "close": 325.21,
-          "vol": 0.93,
+          "vol": 0.91,
           "ema20": 326.59,
           "sma50": 328.5
         },
         {
-          "idx": 43,
+          "idx": 42,
           "ts": 1798659900,
           "open": 325.21,
           "high": 325.35,
           "low": 324.96,
           "close": 325.13,
-          "vol": 0.77,
+          "vol": 0.75,
           "ema20": 326.45,
           "sma50": 328.37
         },
         {
-          "idx": 44,
+          "idx": 43,
           "ts": 1798660800,
           "open": 325.07,
           "high": 325.15,
           "low": 324.66,
           "close": 324.85,
-          "vol": 1.04,
+          "vol": 1.01,
           "ema20": 326.3,
           "sma50": 328.23
         },
         {
-          "idx": 45,
+          "idx": 44,
           "ts": 1798661700,
           "open": 324.84,
           "high": 325.75,
           "low": 324.84,
           "close": 325.6,
-          "vol": 1.24,
+          "vol": 1.21,
           "ema20": 326.23,
           "sma50": 328.11
         },
         {
-          "idx": 46,
+          "idx": 45,
           "ts": 1798662600,
           "open": 325.65,
           "high": 325.7,
           "low": 325.22,
           "close": 325.35,
-          "vol": 1.38,
+          "vol": 1.35,
           "ema20": 326.15,
           "sma50": 327.99
         },
         {
-          "idx": 47,
+          "idx": 46,
           "ts": 1798663500,
           "open": 325.35,
           "high": 325.57,
           "low": 323.89,
           "close": 324.35,
-          "vol": 4.37,
+          "vol": 4.26,
           "ema20": 325.98,
           "sma50": 327.83
         },
         {
-          "idx": 48,
+          "idx": 47,
           "ts": 1798727400,
-          "open": 321.95,
+          "open": 322.0,
           "high": 322.97,
           "low": 317.1,
           "close": 317.96,
-          "vol": 2.05,
+          "vol": 2.54,
           "ema20": 325.21,
           "sma50": 327.59
         },
         {
-          "idx": 49,
+          "idx": 48,
           "ts": 1798728300,
-          "open": 318.36,
-          "high": 318.36,
-          "low": 318.36,
-          "close": 318.36,
-          "vol": 0.0,
-          "ema20": 324.56,
-          "sma50": 327.37
+          "open": 317.96,
+          "high": 321.54,
+          "low": 317.49,
+          "close": 318.57,
+          "vol": 1.52,
+          "ema20": 324.58,
+          "sma50": 327.38
+        },
+        {
+          "idx": 49,
+          "ts": 1798729200,
+          "open": 318.57,
+          "high": 318.65,
+          "low": 317.96,
+          "close": 318.59,
+          "vol": 0.07,
+          "ema20": 324.01,
+          "sma50": 327.16
         }
       ],
       "earnings": {
@@ -3278,6 +3250,657 @@
         "days": 54,
         "is_risk": false
       },
+      "news": [
+        {
+          "title": "Home Depot Stock Needs Sales, Not A Housing Rebound",
+          "source": "Trefis",
+          "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNWEdpdkh2ZXNUUWdEMmlnOW5UWDNYNDJOUkl6MWJOUlV1WGhYT1pqNXdraG5OeWt6RkMyQkdjbTk3RFNRcmU3Unk4eHB4bzU0cDFHalRBQ1ZNNGFGQlM0Tk5ubzBOQWVKSUNkUWxTSjJhT0t4U29xWDhlcnlVaVN2NWE1N0RVRXMwcGtVZXhoZGVzYnRxOE0zZ1dwTHdyZzZiT0RCOENPTnNKaHpVRmc?oc=5",
+          "risk_flag": false
+        },
+        {
+          "title": "Home Depot (HD) Detracted in Q3 Amid Frozen Housing Market Conditions",
+          "source": "Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPbVVsUUh6Wl93M2JBVW5VTTdPXzdWaG9icGp6dXhIUjNXM2lFX08tMlFscmlJeVh2TFRLdVV2ZFJqUHdCR1g0WHozTE1hcXlZTHZ2MHRuX2NwVHAwSnVtMzNDQTFxN093clRZb3gtd3BkN0FPaU4zWXlVM1RtUVZwWWxYQXZiUVVZZWNicmduX2NvSlh3VlE?oc=5",
+          "risk_flag": false
+        }
+      ],
+      "whale_flow": {
+        "state": "NO_OPINION",
+        "label_zh": "流量冇意見",
+        "reason": "no_recent_flow",
+        "detail_zh": "近期冇達到門檻嘅期權流量。"
+      }
+    },
+    {
+      "id": "radar-AMZN",
+      "ticker": "AMZN",
+      "name": "Amazon.com Inc",
+      "name_zh": "亞馬遜",
+      "region": "US",
+      "currency": "USD",
+      "direction": "LONG",
+      "instrumentType": "STOCK",
+      "sector": "Megacap Tech",
+      "strategy": "Watch Radar",
+      "isRadar": true,
+      "patternName": "Radar: RS Leader Pullback Forming (RS +4.1%, RSI2 6)",
+      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +4.1%，RSI2 6)",
+      "signalTime": "23:01 HKT",
+      "price": 269.8,
+      "changePct": -0.75,
+      "rvol": 0.07,
+      "conviction": 6.0,
+      "factors": [
+        {
+          "label": "Market Regime & VIX",
+          "score": 6.5
+        },
+        {
+          "label": "Stretch / Entry",
+          "score": 6.7
+        },
+        {
+          "label": "Relative Strength",
+          "score": 7.3
+        },
+        {
+          "label": "Trend Quality",
+          "score": 7.0
+        }
+      ],
+      "entryLow": 268.18,
+      "entryHigh": 271.42,
+      "entryNote": "Stalking 10-EMA (269.09) dip with RSI2 <= 22 (now 6)",
+      "entryNote_zh": "等待回踩 10-EMA (269.09) 且 RSI2 ≤ 22 (目前 6)",
+      "stopLoss": 259.01,
+      "stopRule": "Reference 2.0x ATR stop once triggered",
+      "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
+      "target1": 280.59,
+      "target2": 296.77,
+      "exitRule": "Watch only — wait for formal strategy trigger before entering",
+      "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
+      "rsi": 57.6,
+      "thesis": "Watch-only RS leader outperforming index by +4.1% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
+      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +4.1%），靜候股價回落至 10-EMA 觸發正式信號。",
+      "patternType": "pullback",
+      "seed": 310,
+      "bars": [
+        {
+          "idx": 0,
+          "ts": 1798559100,
+          "open": 273.23,
+          "high": 273.29,
+          "low": 272.56,
+          "close": 272.65,
+          "vol": 0.9,
+          "ema20": 273.63,
+          "sma50": 273.67
+        },
+        {
+          "idx": 1,
+          "ts": 1798560000,
+          "open": 272.64,
+          "high": 272.78,
+          "low": 272.39,
+          "close": 272.66,
+          "vol": 0.82,
+          "ema20": 273.54,
+          "sma50": 273.67
+        },
+        {
+          "idx": 2,
+          "ts": 1798560900,
+          "open": 272.68,
+          "high": 273.17,
+          "low": 272.64,
+          "close": 273.16,
+          "vol": 0.85,
+          "ema20": 273.5,
+          "sma50": 273.67
+        },
+        {
+          "idx": 3,
+          "ts": 1798561800,
+          "open": 273.17,
+          "high": 273.28,
+          "low": 272.93,
+          "close": 273.23,
+          "vol": 0.59,
+          "ema20": 273.48,
+          "sma50": 273.67
+        },
+        {
+          "idx": 4,
+          "ts": 1798562700,
+          "open": 273.24,
+          "high": 273.3,
+          "low": 272.89,
+          "close": 272.98,
+          "vol": 0.53,
+          "ema20": 273.43,
+          "sma50": 273.67
+        },
+        {
+          "idx": 5,
+          "ts": 1798563600,
+          "open": 272.97,
+          "high": 273.03,
+          "low": 272.7,
+          "close": 272.95,
+          "vol": 0.69,
+          "ema20": 273.38,
+          "sma50": 273.65
+        },
+        {
+          "idx": 6,
+          "ts": 1798564500,
+          "open": 272.95,
+          "high": 273.19,
+          "low": 272.87,
+          "close": 272.92,
+          "vol": 0.4,
+          "ema20": 273.34,
+          "sma50": 273.63
+        },
+        {
+          "idx": 7,
+          "ts": 1798565400,
+          "open": 272.93,
+          "high": 273.1,
+          "low": 272.89,
+          "close": 273.04,
+          "vol": 0.37,
+          "ema20": 273.31,
+          "sma50": 273.61
+        },
+        {
+          "idx": 8,
+          "ts": 1798566300,
+          "open": 273.05,
+          "high": 273.19,
+          "low": 272.72,
+          "close": 272.72,
+          "vol": 1.07,
+          "ema20": 273.25,
+          "sma50": 273.59
+        },
+        {
+          "idx": 9,
+          "ts": 1798567200,
+          "open": 272.72,
+          "high": 273.29,
+          "low": 272.66,
+          "close": 272.9,
+          "vol": 0.91,
+          "ema20": 273.22,
+          "sma50": 273.56
+        },
+        {
+          "idx": 10,
+          "ts": 1798568100,
+          "open": 272.9,
+          "high": 272.99,
+          "low": 272.7,
+          "close": 272.76,
+          "vol": 0.56,
+          "ema20": 273.18,
+          "sma50": 273.53
+        },
+        {
+          "idx": 11,
+          "ts": 1798569000,
+          "open": 272.76,
+          "high": 272.79,
+          "low": 272.37,
+          "close": 272.62,
+          "vol": 0.53,
+          "ema20": 273.12,
+          "sma50": 273.5
+        },
+        {
+          "idx": 12,
+          "ts": 1798569900,
+          "open": 272.64,
+          "high": 273.17,
+          "low": 272.59,
+          "close": 273.15,
+          "vol": 0.57,
+          "ema20": 273.13,
+          "sma50": 273.48
+        },
+        {
+          "idx": 13,
+          "ts": 1798570800,
+          "open": 273.15,
+          "high": 273.75,
+          "low": 273.13,
+          "close": 273.48,
+          "vol": 0.8,
+          "ema20": 273.16,
+          "sma50": 273.48
+        },
+        {
+          "idx": 14,
+          "ts": 1798571700,
+          "open": 273.53,
+          "high": 273.63,
+          "low": 273.31,
+          "close": 273.38,
+          "vol": 0.9,
+          "ema20": 273.18,
+          "sma50": 273.47
+        },
+        {
+          "idx": 15,
+          "ts": 1798572600,
+          "open": 273.38,
+          "high": 273.57,
+          "low": 273.31,
+          "close": 273.44,
+          "vol": 0.56,
+          "ema20": 273.21,
+          "sma50": 273.47
+        },
+        {
+          "idx": 16,
+          "ts": 1798573500,
+          "open": 273.46,
+          "high": 273.66,
+          "low": 273.36,
+          "close": 273.37,
+          "vol": 0.48,
+          "ema20": 273.22,
+          "sma50": 273.47
+        },
+        {
+          "idx": 17,
+          "ts": 1798574400,
+          "open": 273.36,
+          "high": 273.65,
+          "low": 273.32,
+          "close": 273.61,
+          "vol": 0.97,
+          "ema20": 273.26,
+          "sma50": 273.48
+        },
+        {
+          "idx": 18,
+          "ts": 1798575300,
+          "open": 273.62,
+          "high": 273.8,
+          "low": 273.6,
+          "close": 273.77,
+          "vol": 0.63,
+          "ema20": 273.31,
+          "sma50": 273.46
+        },
+        {
+          "idx": 19,
+          "ts": 1798576200,
+          "open": 273.75,
+          "high": 273.92,
+          "low": 273.68,
+          "close": 273.88,
+          "vol": 0.82,
+          "ema20": 273.36,
+          "sma50": 273.49
+        },
+        {
+          "idx": 20,
+          "ts": 1798577100,
+          "open": 273.87,
+          "high": 274.23,
+          "low": 273.8,
+          "close": 274.01,
+          "vol": 2.46,
+          "ema20": 273.42,
+          "sma50": 273.51
+        },
+        {
+          "idx": 21,
+          "ts": 1798641000,
+          "open": 274.22,
+          "high": 274.85,
+          "low": 273.34,
+          "close": 274.62,
+          "vol": 2.77,
+          "ema20": 273.54,
+          "sma50": 273.52
+        },
+        {
+          "idx": 22,
+          "ts": 1798641900,
+          "open": 274.6,
+          "high": 275.14,
+          "low": 273.37,
+          "close": 273.68,
+          "vol": 1.68,
+          "ema20": 273.55,
+          "sma50": 273.5
+        },
+        {
+          "idx": 23,
+          "ts": 1798642800,
+          "open": 273.71,
+          "high": 274.63,
+          "low": 273.62,
+          "close": 274.59,
+          "vol": 0.93,
+          "ema20": 273.65,
+          "sma50": 273.52
+        },
+        {
+          "idx": 24,
+          "ts": 1798643700,
+          "open": 274.57,
+          "high": 275.43,
+          "low": 274.27,
+          "close": 274.66,
+          "vol": 1.47,
+          "ema20": 273.75,
+          "sma50": 273.55
+        },
+        {
+          "idx": 25,
+          "ts": 1798644600,
+          "open": 274.63,
+          "high": 274.85,
+          "low": 273.78,
+          "close": 273.97,
+          "vol": 1.34,
+          "ema20": 273.77,
+          "sma50": 273.57
+        },
+        {
+          "idx": 26,
+          "ts": 1798645500,
+          "open": 273.95,
+          "high": 274.38,
+          "low": 273.54,
+          "close": 273.58,
+          "vol": 0.88,
+          "ema20": 273.75,
+          "sma50": 273.58
+        },
+        {
+          "idx": 27,
+          "ts": 1798646400,
+          "open": 273.58,
+          "high": 274.02,
+          "low": 273.39,
+          "close": 273.53,
+          "vol": 0.78,
+          "ema20": 273.73,
+          "sma50": 273.58
+        },
+        {
+          "idx": 28,
+          "ts": 1798647300,
+          "open": 273.53,
+          "high": 273.72,
+          "low": 272.98,
+          "close": 273.02,
+          "vol": 0.76,
+          "ema20": 273.66,
+          "sma50": 273.57
+        },
+        {
+          "idx": 29,
+          "ts": 1798648200,
+          "open": 273.0,
+          "high": 273.4,
+          "low": 272.84,
+          "close": 273.27,
+          "vol": 0.75,
+          "ema20": 273.62,
+          "sma50": 273.56
+        },
+        {
+          "idx": 30,
+          "ts": 1798649100,
+          "open": 273.26,
+          "high": 273.42,
+          "low": 273.0,
+          "close": 273.0,
+          "vol": 0.61,
+          "ema20": 273.56,
+          "sma50": 273.56
+        },
+        {
+          "idx": 31,
+          "ts": 1798650000,
+          "open": 273.03,
+          "high": 273.18,
+          "low": 272.74,
+          "close": 273.08,
+          "vol": 0.62,
+          "ema20": 273.52,
+          "sma50": 273.55
+        },
+        {
+          "idx": 32,
+          "ts": 1798650900,
+          "open": 273.08,
+          "high": 273.36,
+          "low": 273.05,
+          "close": 273.19,
+          "vol": 0.43,
+          "ema20": 273.49,
+          "sma50": 273.54
+        },
+        {
+          "idx": 33,
+          "ts": 1798651800,
+          "open": 273.19,
+          "high": 273.32,
+          "low": 272.6,
+          "close": 272.6,
+          "vol": 0.56,
+          "ema20": 273.4,
+          "sma50": 273.52
+        },
+        {
+          "idx": 34,
+          "ts": 1798652700,
+          "open": 272.6,
+          "high": 272.7,
+          "low": 271.83,
+          "close": 272.02,
+          "vol": 1.06,
+          "ema20": 273.27,
+          "sma50": 273.48
+        },
+        {
+          "idx": 35,
+          "ts": 1798653600,
+          "open": 272.01,
+          "high": 272.25,
+          "low": 271.11,
+          "close": 271.12,
+          "vol": 0.97,
+          "ema20": 273.07,
+          "sma50": 273.41
+        },
+        {
+          "idx": 36,
+          "ts": 1798654500,
+          "open": 271.1,
+          "high": 271.46,
+          "low": 270.88,
+          "close": 271.04,
+          "vol": 1.32,
+          "ema20": 272.87,
+          "sma50": 273.35
+        },
+        {
+          "idx": 37,
+          "ts": 1798655400,
+          "open": 271.05,
+          "high": 271.52,
+          "low": 271.04,
+          "close": 271.14,
+          "vol": 0.64,
+          "ema20": 272.71,
+          "sma50": 273.29
+        },
+        {
+          "idx": 38,
+          "ts": 1798656300,
+          "open": 271.13,
+          "high": 271.16,
+          "low": 270.83,
+          "close": 270.93,
+          "vol": 0.71,
+          "ema20": 272.54,
+          "sma50": 273.22
+        },
+        {
+          "idx": 39,
+          "ts": 1798657200,
+          "open": 270.98,
+          "high": 271.21,
+          "low": 270.75,
+          "close": 270.77,
+          "vol": 0.62,
+          "ema20": 272.37,
+          "sma50": 273.16
+        },
+        {
+          "idx": 40,
+          "ts": 1798658100,
+          "open": 270.79,
+          "high": 270.96,
+          "low": 270.24,
+          "close": 270.36,
+          "vol": 1.06,
+          "ema20": 272.18,
+          "sma50": 273.09
+        },
+        {
+          "idx": 41,
+          "ts": 1798659000,
+          "open": 270.35,
+          "high": 270.76,
+          "low": 269.94,
+          "close": 270.76,
+          "vol": 1.16,
+          "ema20": 272.04,
+          "sma50": 273.02
+        },
+        {
+          "idx": 42,
+          "ts": 1798659900,
+          "open": 270.73,
+          "high": 270.91,
+          "low": 270.64,
+          "close": 270.84,
+          "vol": 0.62,
+          "ema20": 271.93,
+          "sma50": 272.97
+        },
+        {
+          "idx": 43,
+          "ts": 1798660800,
+          "open": 270.8,
+          "high": 271.01,
+          "low": 270.56,
+          "close": 270.83,
+          "vol": 1.18,
+          "ema20": 271.82,
+          "sma50": 272.9
+        },
+        {
+          "idx": 44,
+          "ts": 1798661700,
+          "open": 270.81,
+          "high": 271.63,
+          "low": 270.7,
+          "close": 271.4,
+          "vol": 0.95,
+          "ema20": 271.78,
+          "sma50": 272.85
+        },
+        {
+          "idx": 45,
+          "ts": 1798662600,
+          "open": 271.41,
+          "high": 271.65,
+          "low": 271.23,
+          "close": 271.38,
+          "vol": 1.26,
+          "ema20": 271.74,
+          "sma50": 272.79
+        },
+        {
+          "idx": 46,
+          "ts": 1798663500,
+          "open": 271.42,
+          "high": 272.35,
+          "low": 271.26,
+          "close": 271.71,
+          "vol": 4.3,
+          "ema20": 271.74,
+          "sma50": 272.75
+        },
+        {
+          "idx": 47,
+          "ts": 1798727400,
+          "open": 271.65,
+          "high": 271.97,
+          "low": 268.65,
+          "close": 268.84,
+          "vol": 2.89,
+          "ema20": 271.46,
+          "sma50": 272.66
+        },
+        {
+          "idx": 48,
+          "ts": 1798728300,
+          "open": 268.86,
+          "high": 270.19,
+          "low": 268.74,
+          "close": 270.08,
+          "vol": 1.21,
+          "ema20": 271.33,
+          "sma50": 272.6
+        },
+        {
+          "idx": 49,
+          "ts": 1798729200,
+          "open": 270.08,
+          "high": 270.08,
+          "low": 269.71,
+          "close": 269.8,
+          "vol": 0.08,
+          "ema20": 271.19,
+          "sma50": 272.53
+        }
+      ],
+      "reddit_buzz": {
+        "rank": 57,
+        "mentions": 5,
+        "mentions_24h_ago": 10,
+        "chg_pct": -50
+      },
+      "earnings": {
+        "date": "2027-02-04",
+        "days": 35,
+        "is_risk": false
+      },
+      "news": [
+        {
+          "title": "Amazon Just Locked Up 20 Years of Nuclear Power. Here's the Stock to Research Before Investing More in AMZN",
+          "source": "24/7 Wall St.",
+          "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPWWNxZF9iNmlNdE5NMkY4YXA4MGtQLVZPdXNMcU9PYTQxWjhwaFpCdkk1elRuTWdZTGI4ajhiWk1NYUN0Z3BFeWhMNjNFLXNsbWdXQWpSWFVRaGF3YnExLWpndF9mVGRiQ0MxNkxHQnlyREF6YmNESkFmQTZjS080ZTJCYTVSMlpJNDBScDhIdHRTUjItSHVKSXcza2lxRHNzR0dLSWEyOUthbGZFSzVRbGp5SnhjSFU3ZEpNNDF6TXhnTVNwY2tSNkFwRnNRQ2drZV9oQlByY0I0YzBYVWh2NHl0dw?oc=5",
+          "risk_flag": false
+        },
+        {
+          "title": "AMZN Stock Alert: What to Know as Claude Forecasts Amazon Layoffs in 2027",
+          "source": "Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPek9EeTdlQmQwTTdPUmVXNGdXN0hVTTJOcmlSNkh3Wm9RaWlDZUZqcndTUTdJS1FjNnhHSGlYdTd0bl9rd3RjWGxIeTE4a0JnTEhyRXdWWndXRjE4M0pxY0RuSFAzMVN4TU1xNzVPclRyQ25IN041NEc1aEF2TFJQLWc1Vm5RallhSVY0UWVicUhzWG9mb0NhQg?oc=5",
+          "risk_flag": false
+        }
+      ],
       "whale_flow": {
         "state": "NO_OPINION",
         "label_zh": "流量冇意見",
@@ -3297,13 +3920,13 @@
       "sector": "Consumer Tech",
       "strategy": "Watch Radar",
       "isRadar": true,
-      "patternName": "Radar: RS Leader Pullback Forming (RS +13.0%, RSI2 27)",
-      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +13.0%，RSI2 27)",
-      "signalTime": "22:45 HKT",
-      "price": 169.15,
-      "changePct": -1.12,
-      "rvol": 0.03,
-      "conviction": 6.0,
+      "patternName": "Radar: RS Leader Pullback Forming (RS +13.2%, RSI2 31)",
+      "patternName_zh": "雷達觀察：強勢股回踩醞釀中 (RS +13.2%，RSI2 31)",
+      "signalTime": "23:01 HKT",
+      "price": 169.66,
+      "changePct": -0.83,
+      "rvol": 0.04,
+      "conviction": 5.9,
       "factors": [
         {
           "label": "Market Regime & VIX",
@@ -3311,7 +3934,7 @@
         },
         {
           "label": "Stretch / Entry",
-          "score": 6.7
+          "score": 6.6
         },
         {
           "label": "Relative Strength",
@@ -3322,36 +3945,25 @@
           "score": 7.0
         }
       ],
-      "entryLow": 168.14,
-      "entryHigh": 170.16,
-      "entryNote": "Stalking 10-EMA (169.77) dip with RSI2 <= 22 (now 27)",
-      "entryNote_zh": "等待回踩 10-EMA (169.77) 且 RSI2 ≤ 22 (目前 27)",
-      "stopLoss": 155.2,
+      "entryLow": 168.64,
+      "entryHigh": 170.67,
+      "entryNote": "Stalking 10-EMA (169.86) dip with RSI2 <= 22 (now 31)",
+      "entryNote_zh": "等待回踩 10-EMA (169.86) 且 RSI2 ≤ 22 (目前 31)",
+      "stopLoss": 155.7,
       "stopRule": "Reference 2.0x ATR stop once triggered",
       "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
-      "target1": 183.1,
-      "target2": 204.02,
+      "target1": 183.61,
+      "target2": 204.55,
       "exitRule": "Watch only — wait for formal strategy trigger before entering",
       "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
-      "rsi": 54.5,
-      "thesis": "Watch-only RS leader outperforming index by +13.0% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
-      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +13.0%），靜候股價回落至 10-EMA 觸發正式信號。",
+      "rsi": 55.0,
+      "thesis": "Watch-only RS leader outperforming index by +13.2% above 50/200-SMA. Wait for price to kiss 10-EMA before entering.",
+      "thesis_zh": "純觀察強勢領漲股（跑贏大市 +13.2%），靜候股價回落至 10-EMA 觸發正式信號。",
       "patternType": "pullback",
       "seed": 308,
       "bars": [
         {
           "idx": 0,
-          "ts": 1798558200,
-          "open": 169.5,
-          "high": 170.35,
-          "low": 168.73,
-          "close": 170.04,
-          "vol": 1.08,
-          "ema20": 170.92,
-          "sma50": 169.96
-        },
-        {
-          "idx": 1,
           "ts": 1798559100,
           "open": 169.61,
           "high": 169.61,
@@ -3362,18 +3974,18 @@
           "sma50": 169.96
         },
         {
-          "idx": 2,
+          "idx": 1,
           "ts": 1798560000,
           "open": 168.8,
           "high": 169.02,
           "low": 168.63,
           "close": 168.71,
-          "vol": 0.62,
+          "vol": 0.61,
           "ema20": 170.53,
           "sma50": 169.96
         },
         {
-          "idx": 3,
+          "idx": 2,
           "ts": 1798560900,
           "open": 168.7,
           "high": 168.7,
@@ -3384,18 +3996,18 @@
           "sma50": 169.96
         },
         {
-          "idx": 4,
+          "idx": 3,
           "ts": 1798561800,
           "open": 168.17,
           "high": 168.55,
           "low": 167.99,
           "close": 168.49,
-          "vol": 1.62,
+          "vol": 1.61,
           "ema20": 170.15,
           "sma50": 169.96
         },
         {
-          "idx": 5,
+          "idx": 4,
           "ts": 1798562700,
           "open": 168.28,
           "high": 168.91,
@@ -3406,18 +4018,18 @@
           "sma50": 169.96
         },
         {
-          "idx": 6,
+          "idx": 5,
           "ts": 1798563600,
           "open": 168.38,
           "high": 168.38,
           "low": 167.99,
           "close": 167.99,
-          "vol": 0.33,
+          "vol": 0.32,
           "ema20": 169.81,
           "sma50": 169.91
         },
         {
-          "idx": 7,
+          "idx": 6,
           "ts": 1798564500,
           "open": 167.95,
           "high": 168.0,
@@ -3428,18 +4040,18 @@
           "sma50": 169.88
         },
         {
-          "idx": 8,
+          "idx": 7,
           "ts": 1798565400,
           "open": 167.71,
           "high": 167.95,
           "low": 167.1,
           "close": 167.74,
-          "vol": 1.18,
+          "vol": 1.17,
           "ema20": 169.44,
           "sma50": 169.84
         },
         {
-          "idx": 9,
+          "idx": 8,
           "ts": 1798566300,
           "open": 167.94,
           "high": 168.15,
@@ -3450,18 +4062,18 @@
           "sma50": 169.85
         },
         {
-          "idx": 10,
+          "idx": 9,
           "ts": 1798567200,
           "open": 168.03,
           "high": 168.07,
           "low": 167.9,
           "close": 167.95,
-          "vol": 0.61,
+          "vol": 0.6,
           "ema20": 169.18,
           "sma50": 169.83
         },
         {
-          "idx": 11,
+          "idx": 10,
           "ts": 1798568100,
           "open": 168.0,
           "high": 168.09,
@@ -3472,7 +4084,7 @@
           "sma50": 169.81
         },
         {
-          "idx": 12,
+          "idx": 11,
           "ts": 1798569000,
           "open": 167.76,
           "high": 167.86,
@@ -3483,7 +4095,7 @@
           "sma50": 169.79
         },
         {
-          "idx": 13,
+          "idx": 12,
           "ts": 1798569900,
           "open": 167.82,
           "high": 168.68,
@@ -3494,40 +4106,40 @@
           "sma50": 169.78
         },
         {
-          "idx": 14,
+          "idx": 13,
           "ts": 1798570800,
           "open": 168.95,
           "high": 168.98,
           "low": 168.79,
           "close": 168.85,
-          "vol": 0.48,
+          "vol": 0.47,
           "ema20": 168.9,
           "sma50": 169.78
         },
         {
-          "idx": 15,
+          "idx": 14,
           "ts": 1798571700,
           "open": 168.7,
           "high": 168.76,
           "low": 168.53,
           "close": 168.53,
-          "vol": 0.42,
+          "vol": 0.41,
           "ema20": 168.86,
           "sma50": 169.78
         },
         {
-          "idx": 16,
+          "idx": 15,
           "ts": 1798572600,
           "open": 168.57,
           "high": 168.66,
           "low": 168.28,
           "close": 168.28,
-          "vol": 0.69,
+          "vol": 0.68,
           "ema20": 168.81,
           "sma50": 169.78
         },
         {
-          "idx": 17,
+          "idx": 16,
           "ts": 1798573500,
           "open": 168.51,
           "high": 168.77,
@@ -3538,18 +4150,18 @@
           "sma50": 169.77
         },
         {
-          "idx": 18,
+          "idx": 17,
           "ts": 1798574400,
           "open": 168.77,
           "high": 168.9,
           "low": 168.33,
           "close": 168.9,
-          "vol": 0.48,
+          "vol": 0.47,
           "ema20": 168.81,
           "sma50": 169.76
         },
         {
-          "idx": 19,
+          "idx": 18,
           "ts": 1798575300,
           "open": 168.88,
           "high": 168.88,
@@ -3560,40 +4172,40 @@
           "sma50": 169.75
         },
         {
-          "idx": 20,
+          "idx": 19,
           "ts": 1798576200,
           "open": 168.82,
           "high": 169.08,
           "low": 168.55,
           "close": 168.78,
-          "vol": 1.73,
+          "vol": 1.72,
           "ema20": 168.79,
           "sma50": 169.79
         },
         {
-          "idx": 21,
+          "idx": 20,
           "ts": 1798577100,
           "open": 168.89,
           "high": 170.26,
           "low": 168.83,
           "close": 170.01,
-          "vol": 6.18,
+          "vol": 6.14,
           "ema20": 168.91,
           "sma50": 169.83
         },
         {
-          "idx": 22,
+          "idx": 21,
           "ts": 1798641000,
           "open": 170.38,
           "high": 172.34,
           "low": 170.12,
           "close": 172.34,
-          "vol": 2.05,
+          "vol": 2.04,
           "ema20": 169.23,
           "sma50": 169.9
         },
         {
-          "idx": 23,
+          "idx": 22,
           "ts": 1798641900,
           "open": 172.31,
           "high": 172.73,
@@ -3604,51 +4216,51 @@
           "sma50": 169.94
         },
         {
-          "idx": 24,
+          "idx": 23,
           "ts": 1798642800,
           "open": 170.99,
           "high": 172.25,
           "low": 170.9,
           "close": 171.7,
-          "vol": 0.74,
+          "vol": 0.73,
           "ema20": 169.68,
           "sma50": 169.99
         },
         {
-          "idx": 25,
+          "idx": 24,
           "ts": 1798643700,
           "open": 172.28,
           "high": 174.35,
           "low": 172.26,
           "close": 173.16,
-          "vol": 1.93,
+          "vol": 1.92,
           "ema20": 170.01,
           "sma50": 170.04
         },
         {
-          "idx": 26,
+          "idx": 25,
           "ts": 1798644600,
-          "open": 173.32,
+          "open": 173.5,
           "high": 173.54,
           "low": 172.45,
           "close": 172.45,
-          "vol": 0.72,
+          "vol": 0.71,
           "ema20": 170.24,
           "sma50": 170.1
         },
         {
-          "idx": 27,
+          "idx": 26,
           "ts": 1798645500,
           "open": 172.29,
           "high": 172.72,
           "low": 172.29,
           "close": 172.5,
-          "vol": 0.59,
+          "vol": 0.58,
           "ema20": 170.46,
           "sma50": 170.14
         },
         {
-          "idx": 28,
+          "idx": 27,
           "ts": 1798646400,
           "open": 172.8,
           "high": 172.8,
@@ -3659,7 +4271,7 @@
           "sma50": 170.19
         },
         {
-          "idx": 29,
+          "idx": 28,
           "ts": 1798647300,
           "open": 172.0,
           "high": 172.37,
@@ -3670,7 +4282,7 @@
           "sma50": 170.24
         },
         {
-          "idx": 30,
+          "idx": 29,
           "ts": 1798648200,
           "open": 171.48,
           "high": 172.0,
@@ -3681,18 +4293,18 @@
           "sma50": 170.27
         },
         {
-          "idx": 31,
+          "idx": 30,
           "ts": 1798649100,
           "open": 171.25,
           "high": 171.97,
           "low": 171.25,
           "close": 171.97,
-          "vol": 0.99,
+          "vol": 0.98,
           "ema20": 170.96,
           "sma50": 170.3
         },
         {
-          "idx": 32,
+          "idx": 31,
           "ts": 1798650000,
           "open": 172.0,
           "high": 172.6,
@@ -3703,18 +4315,18 @@
           "sma50": 170.34
         },
         {
-          "idx": 33,
+          "idx": 32,
           "ts": 1798650900,
           "open": 172.62,
           "high": 172.71,
           "low": 172.4,
           "close": 172.59,
-          "vol": 0.49,
+          "vol": 0.48,
           "ema20": 171.24,
           "sma50": 170.39
         },
         {
-          "idx": 34,
+          "idx": 33,
           "ts": 1798651800,
           "open": 171.97,
           "high": 172.46,
@@ -3725,7 +4337,7 @@
           "sma50": 170.42
         },
         {
-          "idx": 35,
+          "idx": 34,
           "ts": 1798652700,
           "open": 171.93,
           "high": 172.3,
@@ -3736,7 +4348,7 @@
           "sma50": 170.42
         },
         {
-          "idx": 36,
+          "idx": 35,
           "ts": 1798653600,
           "open": 171.72,
           "high": 171.74,
@@ -3747,29 +4359,29 @@
           "sma50": 170.41
         },
         {
-          "idx": 37,
+          "idx": 36,
           "ts": 1798654500,
-          "open": 171.57,
+          "open": 171.54,
           "high": 172.01,
           "low": 171.52,
           "close": 171.79,
-          "vol": 0.49,
+          "vol": 0.48,
           "ema20": 171.39,
           "sma50": 170.4
         },
         {
-          "idx": 38,
+          "idx": 37,
           "ts": 1798655400,
           "open": 171.92,
           "high": 172.15,
           "low": 171.85,
           "close": 172.11,
-          "vol": 0.52,
+          "vol": 0.53,
           "ema20": 171.46,
           "sma50": 170.4
         },
         {
-          "idx": 39,
+          "idx": 38,
           "ts": 1798656300,
           "open": 171.87,
           "high": 172.14,
@@ -3780,7 +4392,7 @@
           "sma50": 170.39
         },
         {
-          "idx": 40,
+          "idx": 39,
           "ts": 1798657200,
           "open": 171.3,
           "high": 171.59,
@@ -3791,7 +4403,7 @@
           "sma50": 170.38
         },
         {
-          "idx": 41,
+          "idx": 40,
           "ts": 1798658100,
           "open": 171.24,
           "high": 171.24,
@@ -3802,18 +4414,18 @@
           "sma50": 170.34
         },
         {
-          "idx": 42,
+          "idx": 41,
           "ts": 1798659000,
           "open": 171.06,
           "high": 171.2,
           "low": 170.46,
           "close": 171.0,
-          "vol": 1.02,
+          "vol": 1.01,
           "ema20": 171.38,
           "sma50": 170.32
         },
         {
-          "idx": 43,
+          "idx": 42,
           "ts": 1798659900,
           "open": 170.89,
           "high": 170.99,
@@ -3824,7 +4436,7 @@
           "sma50": 170.29
         },
         {
-          "idx": 44,
+          "idx": 43,
           "ts": 1798660800,
           "open": 170.71,
           "high": 170.91,
@@ -3835,59 +4447,70 @@
           "sma50": 170.28
         },
         {
-          "idx": 45,
+          "idx": 44,
           "ts": 1798661700,
           "open": 170.73,
           "high": 170.78,
           "low": 170.17,
           "close": 170.72,
-          "vol": 1.48,
+          "vol": 1.47,
           "ema20": 171.22,
           "sma50": 170.24
         },
         {
-          "idx": 46,
+          "idx": 45,
           "ts": 1798662600,
           "open": 170.48,
           "high": 170.87,
           "low": 170.24,
           "close": 170.53,
-          "vol": 1.38,
+          "vol": 1.37,
           "ema20": 171.16,
           "sma50": 170.24
         },
         {
-          "idx": 47,
+          "idx": 46,
           "ts": 1798663500,
           "open": 170.84,
           "high": 171.4,
           "low": 170.07,
           "close": 170.97,
-          "vol": 6.7,
+          "vol": 6.66,
           "ema20": 171.14,
           "sma50": 170.24
         },
         {
-          "idx": 48,
+          "idx": 47,
           "ts": 1798727400,
           "open": 171.29,
           "high": 172.62,
           "low": 168.35,
           "close": 170.02,
-          "vol": 2.21,
+          "vol": 2.2,
           "ema20": 171.03,
           "sma50": 170.25
         },
         {
-          "idx": 49,
+          "idx": 48,
           "ts": 1798728300,
-          "open": 169.15,
-          "high": 169.15,
-          "low": 169.15,
-          "close": 169.15,
+          "open": 170.27,
+          "high": 170.41,
+          "low": 169.14,
+          "close": 169.62,
+          "vol": 1.36,
+          "ema20": 170.9,
+          "sma50": 170.23
+        },
+        {
+          "idx": 49,
+          "ts": 1798729200,
+          "open": 169.66,
+          "high": 169.66,
+          "low": 169.66,
+          "close": 169.66,
           "vol": 0.0,
-          "ema20": 170.85,
-          "sma50": 170.22
+          "ema20": 170.78,
+          "sma50": 170.23
         }
       ],
       "earnings": {
@@ -3915,643 +4538,12 @@
         "reason": "not_covered_us",
         "detail_zh": "呢隻美股唔喺 whale flow 掃描名單入面。"
       }
-    },
-    {
-      "id": "radar-VST",
-      "ticker": "VST",
-      "name": "Vistra Corp",
-      "name_zh": "Vistra 能源",
-      "region": "US",
-      "currency": "USD",
-      "direction": "LONG",
-      "instrumentType": "STOCK",
-      "sector": "AI/Power",
-      "strategy": "Watch Radar",
-      "isRadar": true,
-      "patternName": "Radar: Approaching Oversold (RSI14 54, RSI2 3)",
-      "patternName_zh": "雷達觀察：接近超賣反彈區 (RSI14 54，RSI2 3)",
-      "signalTime": "22:45 HKT",
-      "price": 140.77,
-      "changePct": -1.2,
-      "rvol": 0.03,
-      "conviction": 5.8,
-      "factors": [
-        {
-          "label": "Market Regime & VIX",
-          "score": 6.5
-        },
-        {
-          "label": "Stretch / Entry",
-          "score": 6.4
-        },
-        {
-          "label": "Relative Strength",
-          "score": 7.6
-        },
-        {
-          "label": "Trend Quality",
-          "score": 5.5
-        }
-      ],
-      "entryLow": 139.93,
-      "entryHigh": 141.62,
-      "entryNote": "Stalking Oversold trigger: needs RSI14 <= 34 & 5D <= -4.5% (now -4.8%)",
-      "entryNote_zh": "等待超賣觸發：需 RSI14 ≤ 34 且 5日跌幅 ≤ -4.5% (目前 -4.8%)",
-      "stopLoss": 130.55,
-      "stopRule": "Reference 2.0x ATR stop once triggered",
-      "stopRule_zh": "正式觸發後之參考 2.0 倍 ATR 止損位",
-      "target1": 151.0,
-      "target2": 166.34,
-      "exitRule": "Watch only — wait for formal strategy trigger before entering",
-      "exitRule_zh": "純雷達觀察 — 請待正式策略觸發後再入場",
-      "rsi": 53.7,
-      "thesis": "Watch-only radar candidate above 200-SMA (146.69). Not yet a full buy signal — wait for final flush before entering.",
-      "thesis_zh": "純觀察雷達標的（穩守 200 日線 146.69），尚未達到正式買入條件，建議靜候最後急跌確認。",
-      "patternType": "pullback",
-      "seed": 253,
-      "bars": [
-        {
-          "idx": 0,
-          "ts": 1798558200,
-          "open": 148.08,
-          "high": 148.39,
-          "low": 147.63,
-          "close": 147.85,
-          "vol": 0.69,
-          "ema20": 147.71,
-          "sma50": 147.8
-        },
-        {
-          "idx": 1,
-          "ts": 1798559100,
-          "open": 147.78,
-          "high": 147.85,
-          "low": 147.24,
-          "close": 147.24,
-          "vol": 0.71,
-          "ema20": 147.66,
-          "sma50": 147.8
-        },
-        {
-          "idx": 2,
-          "ts": 1798560000,
-          "open": 147.24,
-          "high": 147.44,
-          "low": 146.74,
-          "close": 146.8,
-          "vol": 0.63,
-          "ema20": 147.58,
-          "sma50": 147.8
-        },
-        {
-          "idx": 3,
-          "ts": 1798560900,
-          "open": 146.92,
-          "high": 147.46,
-          "low": 146.89,
-          "close": 147.28,
-          "vol": 0.8,
-          "ema20": 147.55,
-          "sma50": 147.8
-        },
-        {
-          "idx": 4,
-          "ts": 1798561800,
-          "open": 147.23,
-          "high": 148.19,
-          "low": 147.23,
-          "close": 148.18,
-          "vol": 0.53,
-          "ema20": 147.61,
-          "sma50": 147.8
-        },
-        {
-          "idx": 5,
-          "ts": 1798562700,
-          "open": 148.2,
-          "high": 148.44,
-          "low": 148.1,
-          "close": 148.24,
-          "vol": 0.67,
-          "ema20": 147.67,
-          "sma50": 147.8
-        },
-        {
-          "idx": 6,
-          "ts": 1798563600,
-          "open": 148.23,
-          "high": 148.23,
-          "low": 147.85,
-          "close": 147.95,
-          "vol": 0.65,
-          "ema20": 147.7,
-          "sma50": 147.8
-        },
-        {
-          "idx": 7,
-          "ts": 1798564500,
-          "open": 147.95,
-          "high": 148.0,
-          "low": 147.84,
-          "close": 147.94,
-          "vol": 0.32,
-          "ema20": 147.72,
-          "sma50": 147.78
-        },
-        {
-          "idx": 8,
-          "ts": 1798565400,
-          "open": 147.91,
-          "high": 148.1,
-          "low": 147.77,
-          "close": 148.05,
-          "vol": 0.39,
-          "ema20": 147.75,
-          "sma50": 147.77
-        },
-        {
-          "idx": 9,
-          "ts": 1798566300,
-          "open": 148.06,
-          "high": 148.35,
-          "low": 147.96,
-          "close": 148.32,
-          "vol": 0.49,
-          "ema20": 147.81,
-          "sma50": 147.76
-        },
-        {
-          "idx": 10,
-          "ts": 1798567200,
-          "open": 148.35,
-          "high": 148.35,
-          "low": 147.7,
-          "close": 147.71,
-          "vol": 0.72,
-          "ema20": 147.8,
-          "sma50": 147.73
-        },
-        {
-          "idx": 11,
-          "ts": 1798568100,
-          "open": 147.74,
-          "high": 147.77,
-          "low": 147.28,
-          "close": 147.29,
-          "vol": 0.6,
-          "ema20": 147.75,
-          "sma50": 147.69
-        },
-        {
-          "idx": 12,
-          "ts": 1798569000,
-          "open": 147.29,
-          "high": 147.3,
-          "low": 146.95,
-          "close": 147.09,
-          "vol": 0.73,
-          "ema20": 147.69,
-          "sma50": 147.64
-        },
-        {
-          "idx": 13,
-          "ts": 1798569900,
-          "open": 147.09,
-          "high": 147.29,
-          "low": 146.97,
-          "close": 147.29,
-          "vol": 0.43,
-          "ema20": 147.65,
-          "sma50": 147.6
-        },
-        {
-          "idx": 14,
-          "ts": 1798570800,
-          "open": 147.26,
-          "high": 147.36,
-          "low": 146.87,
-          "close": 146.88,
-          "vol": 1.13,
-          "ema20": 147.58,
-          "sma50": 147.55
-        },
-        {
-          "idx": 15,
-          "ts": 1798571700,
-          "open": 146.92,
-          "high": 147.09,
-          "low": 146.89,
-          "close": 147.0,
-          "vol": 0.51,
-          "ema20": 147.52,
-          "sma50": 147.5
-        },
-        {
-          "idx": 16,
-          "ts": 1798572600,
-          "open": 147.01,
-          "high": 147.29,
-          "low": 146.89,
-          "close": 147.29,
-          "vol": 0.46,
-          "ema20": 147.5,
-          "sma50": 147.46
-        },
-        {
-          "idx": 17,
-          "ts": 1798573500,
-          "open": 147.29,
-          "high": 147.34,
-          "low": 146.8,
-          "close": 146.96,
-          "vol": 0.58,
-          "ema20": 147.45,
-          "sma50": 147.42
-        },
-        {
-          "idx": 18,
-          "ts": 1798574400,
-          "open": 146.92,
-          "high": 147.14,
-          "low": 146.7,
-          "close": 146.72,
-          "vol": 0.58,
-          "ema20": 147.38,
-          "sma50": 147.38
-        },
-        {
-          "idx": 19,
-          "ts": 1798575300,
-          "open": 146.75,
-          "high": 146.87,
-          "low": 146.6,
-          "close": 146.87,
-          "vol": 0.71,
-          "ema20": 147.33,
-          "sma50": 147.33
-        },
-        {
-          "idx": 20,
-          "ts": 1798576200,
-          "open": 146.83,
-          "high": 147.28,
-          "low": 146.78,
-          "close": 147.15,
-          "vol": 1.04,
-          "ema20": 147.31,
-          "sma50": 147.33
-        },
-        {
-          "idx": 21,
-          "ts": 1798577100,
-          "open": 147.13,
-          "high": 147.16,
-          "low": 146.64,
-          "close": 146.82,
-          "vol": 3.56,
-          "ema20": 147.27,
-          "sma50": 147.34
-        },
-        {
-          "idx": 22,
-          "ts": 1798641000,
-          "open": 148.5,
-          "high": 148.5,
-          "low": 146.65,
-          "close": 147.59,
-          "vol": 1.17,
-          "ema20": 147.3,
-          "sma50": 147.35
-        },
-        {
-          "idx": 23,
-          "ts": 1798641900,
-          "open": 147.6,
-          "high": 147.62,
-          "low": 146.55,
-          "close": 146.8,
-          "vol": 0.83,
-          "ema20": 147.25,
-          "sma50": 147.35
-        },
-        {
-          "idx": 24,
-          "ts": 1798642800,
-          "open": 146.69,
-          "high": 146.76,
-          "low": 146.16,
-          "close": 146.22,
-          "vol": 0.8,
-          "ema20": 147.15,
-          "sma50": 147.33
-        },
-        {
-          "idx": 25,
-          "ts": 1798643700,
-          "open": 146.22,
-          "high": 146.32,
-          "low": 145.41,
-          "close": 145.69,
-          "vol": 0.87,
-          "ema20": 147.01,
-          "sma50": 147.32
-        },
-        {
-          "idx": 26,
-          "ts": 1798644600,
-          "open": 145.62,
-          "high": 145.62,
-          "low": 144.17,
-          "close": 144.17,
-          "vol": 2.56,
-          "ema20": 146.74,
-          "sma50": 147.27
-        },
-        {
-          "idx": 27,
-          "ts": 1798645500,
-          "open": 144.17,
-          "high": 144.49,
-          "low": 143.88,
-          "close": 143.98,
-          "vol": 0.98,
-          "ema20": 146.48,
-          "sma50": 147.22
-        },
-        {
-          "idx": 28,
-          "ts": 1798646400,
-          "open": 143.91,
-          "high": 144.07,
-          "low": 143.31,
-          "close": 143.41,
-          "vol": 0.92,
-          "ema20": 146.19,
-          "sma50": 147.16
-        },
-        {
-          "idx": 29,
-          "ts": 1798647300,
-          "open": 143.3,
-          "high": 143.52,
-          "low": 142.78,
-          "close": 142.79,
-          "vol": 0.91,
-          "ema20": 145.86,
-          "sma50": 147.07
-        },
-        {
-          "idx": 30,
-          "ts": 1798648200,
-          "open": 142.76,
-          "high": 143.05,
-          "low": 142.63,
-          "close": 142.82,
-          "vol": 0.71,
-          "ema20": 145.57,
-          "sma50": 146.99
-        },
-        {
-          "idx": 31,
-          "ts": 1798649100,
-          "open": 142.72,
-          "high": 142.98,
-          "low": 142.45,
-          "close": 142.93,
-          "vol": 0.83,
-          "ema20": 145.32,
-          "sma50": 146.9
-        },
-        {
-          "idx": 32,
-          "ts": 1798650000,
-          "open": 142.89,
-          "high": 142.89,
-          "low": 142.56,
-          "close": 142.56,
-          "vol": 0.46,
-          "ema20": 145.06,
-          "sma50": 146.81
-        },
-        {
-          "idx": 33,
-          "ts": 1798650900,
-          "open": 142.52,
-          "high": 142.7,
-          "low": 142.09,
-          "close": 142.2,
-          "vol": 1.15,
-          "ema20": 144.79,
-          "sma50": 146.72
-        },
-        {
-          "idx": 34,
-          "ts": 1798651800,
-          "open": 142.23,
-          "high": 142.41,
-          "low": 142.14,
-          "close": 142.32,
-          "vol": 0.76,
-          "ema20": 144.55,
-          "sma50": 146.62
-        },
-        {
-          "idx": 35,
-          "ts": 1798652700,
-          "open": 142.36,
-          "high": 142.39,
-          "low": 141.81,
-          "close": 142.23,
-          "vol": 1.22,
-          "ema20": 144.33,
-          "sma50": 146.52
-        },
-        {
-          "idx": 36,
-          "ts": 1798653600,
-          "open": 142.23,
-          "high": 142.59,
-          "low": 142.18,
-          "close": 142.31,
-          "vol": 0.64,
-          "ema20": 144.14,
-          "sma50": 146.42
-        },
-        {
-          "idx": 37,
-          "ts": 1798654500,
-          "open": 142.27,
-          "high": 142.4,
-          "low": 142.22,
-          "close": 142.27,
-          "vol": 0.77,
-          "ema20": 143.96,
-          "sma50": 146.33
-        },
-        {
-          "idx": 38,
-          "ts": 1798655400,
-          "open": 142.22,
-          "high": 142.42,
-          "low": 142.2,
-          "close": 142.22,
-          "vol": 0.72,
-          "ema20": 143.79,
-          "sma50": 146.23
-        },
-        {
-          "idx": 39,
-          "ts": 1798656300,
-          "open": 142.21,
-          "high": 142.21,
-          "low": 141.84,
-          "close": 142.04,
-          "vol": 0.71,
-          "ema20": 143.63,
-          "sma50": 146.12
-        },
-        {
-          "idx": 40,
-          "ts": 1798657200,
-          "open": 141.98,
-          "high": 142.35,
-          "low": 141.88,
-          "close": 141.91,
-          "vol": 0.86,
-          "ema20": 143.46,
-          "sma50": 146.01
-        },
-        {
-          "idx": 41,
-          "ts": 1798658100,
-          "open": 141.89,
-          "high": 142.15,
-          "low": 141.73,
-          "close": 141.78,
-          "vol": 0.92,
-          "ema20": 143.3,
-          "sma50": 145.9
-        },
-        {
-          "idx": 42,
-          "ts": 1798659000,
-          "open": 141.9,
-          "high": 141.96,
-          "low": 141.36,
-          "close": 141.76,
-          "vol": 1.17,
-          "ema20": 143.16,
-          "sma50": 145.78
-        },
-        {
-          "idx": 43,
-          "ts": 1798659900,
-          "open": 141.8,
-          "high": 142.07,
-          "low": 141.62,
-          "close": 142.04,
-          "vol": 1.31,
-          "ema20": 143.05,
-          "sma50": 145.66
-        },
-        {
-          "idx": 44,
-          "ts": 1798660800,
-          "open": 142.05,
-          "high": 142.07,
-          "low": 141.62,
-          "close": 141.74,
-          "vol": 0.85,
-          "ema20": 142.93,
-          "sma50": 145.54
-        },
-        {
-          "idx": 45,
-          "ts": 1798661700,
-          "open": 141.84,
-          "high": 142.76,
-          "low": 141.73,
-          "close": 142.76,
-          "vol": 1.83,
-          "ema20": 142.91,
-          "sma50": 145.43
-        },
-        {
-          "idx": 46,
-          "ts": 1798662600,
-          "open": 142.77,
-          "high": 142.93,
-          "low": 142.46,
-          "close": 142.7,
-          "vol": 2.75,
-          "ema20": 142.89,
-          "sma50": 145.34
-        },
-        {
-          "idx": 47,
-          "ts": 1798663500,
-          "open": 142.76,
-          "high": 143.13,
-          "low": 142.45,
-          "close": 142.49,
-          "vol": 5.37,
-          "ema20": 142.85,
-          "sma50": 145.22
-        },
-        {
-          "idx": 48,
-          "ts": 1798727400,
-          "open": 142.0,
-          "high": 142.56,
-          "low": 140.59,
-          "close": 140.75,
-          "vol": 1.0,
-          "ema20": 142.65,
-          "sma50": 145.07
-        },
-        {
-          "idx": 49,
-          "ts": 1798728300,
-          "open": 140.77,
-          "high": 140.77,
-          "low": 140.77,
-          "close": 140.77,
-          "vol": 0.0,
-          "ema20": 142.47,
-          "sma50": 144.92
-        }
-      ],
-      "earnings": {
-        "date": "2027-02-25",
-        "days": 56,
-        "is_risk": false
-      },
-      "news": [
-        {
-          "title": "Vistra (VST) Stock Looks Reasonable After Fresh Nuclear Power Deals",
-          "source": "Yahoo Finance",
-          "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNZ3RQQzczdWFmdjl1Qkg1akJTbWdxSFdkUkNjSzBDMXNvVXd5TXVFUXFPeVRTakpuQUczVmZERllWU0djb24yUFhaejRYckhQanl1dy1tdWtnaWpZS0tDV25MXzNWRi1TbjlWX3NUMTFyZU0ySDRZZG1vVHhhbTBxMHV6U3B5Q2Y3YlBvRUtFU3ZrMnI3akpxZVlaRklWajg?oc=5",
-          "risk_flag": false
-        },
-        {
-          "title": "Why Vistra (VST) Stock Is Down Today",
-          "source": "Quiver Quantitative",
-          "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9ld0xaQ1NUWGpBRWp0dkZkb0padDFrU0g3RTVhaGtqTmlVVTRWbmoxd0w1VmlKSFNNWDI3TmxmVGhuck9uZHIxOWN4VC1fRGxiV01CQzA4c05vRnJSMjFqQVp3WmNQS1Z0VkxoTHN5U1FiOTYyQTBlV0VMMzh6UQ?oc=5",
-          "risk_flag": false
-        }
-      ],
-      "whale_flow": {
-        "state": "NO_OPINION",
-        "label_zh": "流量冇意見",
-        "reason": "no_recent_flow",
-        "detail_zh": "近期冇達到門檻嘅期權流量。"
-      }
     }
   ],
   "recent_alerts": [],
   "signal_lifecycle": {
     "version": 1,
-    "last_scan_at": "2026-12-31T22:45:49.901783+08:00",
+    "last_scan_at": "2026-12-31T23:01:10.477111+08:00",
     "open": [
       {
         "id": "0268.HK|RS Pullback|2026-12-28T10:00:54.780611+08:00",
@@ -4594,9 +4586,9 @@
         "last_seen_at": "2026-12-30T09:45:55.745137+08:00",
         "last_score": 7.3,
         "last_price": 8.73,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 39,
-        "absent_count": 154,
+        "absent_count": 155,
         "missing_price_count": 0,
         "max_favourable_pct": 6.91,
         "max_adverse_pct": -1.67,
@@ -4649,9 +4641,9 @@
         "last_seen_at": "2026-12-30T05:31:09.250528+08:00",
         "last_score": 7.1,
         "last_price": 6.225,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 86,
-        "absent_count": 171,
+        "absent_count": 172,
         "missing_price_count": 0,
         "max_favourable_pct": 1.22,
         "max_adverse_pct": -3.74,
@@ -4704,9 +4696,9 @@
         "last_seen_at": "2026-12-30T05:31:09.250528+08:00",
         "last_score": 7.4,
         "last_price": 82.65,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 63,
-        "absent_count": 171,
+        "absent_count": 172,
         "missing_price_count": 0,
         "max_favourable_pct": 0.87,
         "max_adverse_pct": -2.85,
@@ -4759,9 +4751,9 @@
         "last_seen_at": "2026-12-28T23:46:29.727817+08:00",
         "last_score": 7.4,
         "last_price": 278.4,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 48,
-        "absent_count": 285,
+        "absent_count": 286,
         "missing_price_count": 0,
         "max_favourable_pct": 3.87,
         "max_adverse_pct": -0.82,
@@ -4814,9 +4806,9 @@
         "last_seen_at": "2026-12-31T09:31:05.686636+08:00",
         "last_score": 7.0,
         "last_price": 241.0,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 97,
-        "absent_count": 54,
+        "absent_count": 55,
         "missing_price_count": 0,
         "max_favourable_pct": 1.75,
         "max_adverse_pct": -2.16,
@@ -4868,14 +4860,14 @@
         "ml_win_prob_at_entry": 44.2,
         "last_seen_at": "2026-12-24T23:00:55.876385+08:00",
         "last_score": 9.9,
-        "last_price": 64.47,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 64.415,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 2,
-        "absent_count": 673,
+        "absent_count": 674,
         "missing_price_count": 0,
         "max_favourable_pct": 0.0,
-        "max_adverse_pct": -8.82,
-        "max_drawdown_pct": -8.82,
+        "max_adverse_pct": -8.9,
+        "max_drawdown_pct": -8.9,
         "t1_hit_at": null,
         "closed_at": null,
         "exit_price": null,
@@ -4923,10 +4915,10 @@
         "ml_win_prob_at_entry": 43.6,
         "last_seen_at": "2026-12-29T10:31:02.766147+08:00",
         "last_score": 9.7,
-        "last_price": 268.91,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 269.8,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 379,
-        "absent_count": 250,
+        "absent_count": 251,
         "missing_price_count": 0,
         "max_favourable_pct": 0.0,
         "max_adverse_pct": -2.32,
@@ -4978,10 +4970,10 @@
         "ml_win_prob_at_entry": 42.4,
         "last_seen_at": "2026-12-29T10:31:02.766147+08:00",
         "last_score": 9.6,
-        "last_price": 230.58,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 231.575,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 383,
-        "absent_count": 250,
+        "absent_count": 251,
         "missing_price_count": 0,
         "max_favourable_pct": 1.82,
         "max_adverse_pct": -1.41,
@@ -5033,10 +5025,10 @@
         "ml_win_prob_at_entry": 40.6,
         "last_seen_at": "2026-12-28T22:16:39.471217+08:00",
         "last_score": 9.5,
-        "last_price": 481.8001,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 489.8999,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 378,
-        "absent_count": 290,
+        "absent_count": 291,
         "missing_price_count": 0,
         "max_favourable_pct": 0.22,
         "max_adverse_pct": -5.0,
@@ -5088,10 +5080,10 @@
         "ml_win_prob_at_entry": 41.9,
         "last_seen_at": "2026-12-29T22:16:00.016974+08:00",
         "last_score": 9.9,
-        "last_price": 389.235,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 390.91,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 67,
-        "absent_count": 202,
+        "absent_count": 203,
         "missing_price_count": 0,
         "max_favourable_pct": 0.49,
         "max_adverse_pct": -3.42,
@@ -5143,10 +5135,10 @@
         "ml_win_prob_at_entry": 64.2,
         "last_seen_at": "2026-12-28T23:10:52.683343+08:00",
         "last_score": 7.6,
-        "last_price": 169.15,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 169.6568,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 43,
-        "absent_count": 287,
+        "absent_count": 288,
         "missing_price_count": 0,
         "max_favourable_pct": 2.8,
         "max_adverse_pct": -1.13,
@@ -5198,10 +5190,10 @@
         "ml_win_prob_at_entry": 43.6,
         "last_seen_at": "2026-12-29T10:31:02.766147+08:00",
         "last_score": 9.8,
-        "last_price": 342.73,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 343.7697,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 383,
-        "absent_count": 250,
+        "absent_count": 251,
         "missing_price_count": 0,
         "max_favourable_pct": 0.7,
         "max_adverse_pct": -4.51,
@@ -5253,10 +5245,10 @@
         "ml_win_prob_at_entry": 42.1,
         "last_seen_at": "2026-12-29T23:01:05.499558+08:00",
         "last_score": 9.9,
-        "last_price": 287.05,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 287.12,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 1,
-        "absent_count": 199,
+        "absent_count": 200,
         "missing_price_count": 0,
         "max_favourable_pct": 0.14,
         "max_adverse_pct": -0.9,
@@ -5308,10 +5300,10 @@
         "ml_win_prob_at_entry": 43.2,
         "last_seen_at": "2026-12-28T22:16:39.471217+08:00",
         "last_score": 9.9,
-        "last_price": 697.805,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 699.8101,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 374,
-        "absent_count": 290,
+        "absent_count": 291,
         "missing_price_count": 0,
         "max_favourable_pct": 0.0,
         "max_adverse_pct": -5.96,
@@ -5361,11 +5353,11 @@
           }
         ],
         "ml_win_prob_at_entry": 63.9,
-        "last_seen_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_seen_at": "2026-12-31T23:01:10.477111+08:00",
         "last_score": 7.1,
-        "last_price": 697.805,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
-        "seen_count": 96,
+        "last_price": 699.8101,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
+        "seen_count": 97,
         "absent_count": 0,
         "missing_price_count": 0,
         "max_favourable_pct": 0.0,
@@ -5418,10 +5410,10 @@
         "ml_win_prob_at_entry": 40.7,
         "last_seen_at": "2026-12-24T23:45:42.345056+08:00",
         "last_score": 9.6,
-        "last_price": 418.35,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 419.79,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 3,
-        "absent_count": 669,
+        "absent_count": 670,
         "missing_price_count": 0,
         "max_favourable_pct": 6.95,
         "max_adverse_pct": -2.66,
@@ -5473,10 +5465,10 @@
         "ml_win_prob_at_entry": 39.8,
         "last_seen_at": "2026-12-30T10:31:13.902558+08:00",
         "last_score": 9.8,
-        "last_price": 526.15,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 528.32,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 12,
-        "absent_count": 150,
+        "absent_count": 151,
         "missing_price_count": 0,
         "max_favourable_pct": 6.08,
         "max_adverse_pct": -1.68,
@@ -5528,10 +5520,10 @@
         "ml_win_prob_at_entry": 43.4,
         "last_seen_at": "2026-12-29T10:31:02.766147+08:00",
         "last_score": 9.7,
-        "last_price": 207.57,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 208.39,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 384,
-        "absent_count": 250,
+        "absent_count": 251,
         "missing_price_count": 0,
         "max_favourable_pct": 0.97,
         "max_adverse_pct": -1.19,
@@ -5583,10 +5575,10 @@
         "ml_win_prob_at_entry": 40.0,
         "last_seen_at": "2026-12-28T22:16:39.471217+08:00",
         "last_score": 9.2,
-        "last_price": 172.67,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 172.745,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 378,
-        "absent_count": 290,
+        "absent_count": 291,
         "missing_price_count": 0,
         "max_favourable_pct": 2.08,
         "max_adverse_pct": -4.18,
@@ -5638,10 +5630,10 @@
         "ml_win_prob_at_entry": null,
         "last_seen_at": "2026-12-23T22:15:58.134660+08:00",
         "last_score": 9.3,
-        "last_price": 27.155,
-        "last_price_at": "2026-12-31T22:45:49.901783+08:00",
+        "last_price": 27.295,
+        "last_price_at": "2026-12-31T23:01:10.477111+08:00",
         "seen_count": 142,
-        "absent_count": 776,
+        "absent_count": 777,
         "missing_price_count": 0,
         "max_favourable_pct": 10.61,
         "max_adverse_pct": 0.0,
@@ -5729,7 +5721,7 @@
     "status": "OK",
     "active_tickets": [],
     "ticket_count": 0,
-    "checked_at_hkt": "2026-12-31 22:46 HKT",
+    "checked_at_hkt": "2026-12-31 23:01 HKT",
     "issues_url": "https://github.com/trumanlau/Alpha-Screener/issues?q=is%3Aissue+is%3Aopen+label%3Aops-ticket"
   }
 }
